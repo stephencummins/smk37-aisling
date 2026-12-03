@@ -162,8 +162,8 @@ The Elite's keys have no lights, so the FM-1's lit key for the note the Lead sou
   when the last pad is up.
 
 - **Their lights:** each pad glows in its group's
-  colour, orange for the rhythm effects (Stutter to Roll), sea green for the echoes (Repeat to Reverse), heather for
-  the space (Reverb to Wash) and yellow for the colour (Flange to Crush). A pad is bright while it is held and beats
+  colour, the screen's four: orange for the rhythm effects (Stutter to Roll), green for the echoes (Repeat to Reverse), dark blue for
+  the space (Reverb to Wash) and white for the colour (Flange to Crush). (Until 1.8 they were orange, sea green, heather and yellow.) A pad is bright while it is held and beats
   while it is latched. They are dark while the instrument sleeps.
 
 **The 4 faders** are the mix, left to right: the Drone, the Sequence, Sequence 2 and the Lead. FADER BANK (lit) makes

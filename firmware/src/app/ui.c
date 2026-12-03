@@ -2106,12 +2106,14 @@ static int pad_throw(int i, int32_t e)           /* KNOB 1-4 (i 0..3) turned by 
 }
 #if CAP_RGB
 /* the pads' lights (the user, 2026-11-13: "can the pads be lit up when pressed?"): each pad glows in its group's
- * colour (PERFORM's four: rhythm orange, echo sea green, space heather, colour gorse yellow), bright while it is
+ * colour (the user, 2026-12-03: "green, orange white and dark blue like the theme": rhythm orange, echo green,
+ * space dark blue, colour white; the white is held under full so it draws no more than the others; they were
+ * orange, sea green, heather and gorse yellow), bright while it is
  * held, and beats while latched. Dark asleep (sleep_fall). (The user, on the Elite: "the default a bit brighter so
  * I can see the colours": the glow an eighth, was a twentieth.) The levels are low: sixteen of them
  * full on would draw more than the battery should give */
 #define PAD_BEAT 256u                            /* ms: a latched pad's light, each half of its beat */
-static const uint32_t PAD_RGB[4] = {0xFF5A10u, 0x00D2AAu, 0xA050FFu, 0xFFBE00u};
+static const uint32_t PAD_RGB[4] = {0xFF5A10u, 0x10DC50u, 0x1428FFu, 0xB4AA96u};
 static uint32_t pad_shade(uint32_t rgb, uint32_t n)      /* n of 64 */
 {
     return ((rgb >> 16 & 255u) * n >> 6) << 16 | ((rgb >> 8 & 255u) * n >> 6) << 8 | ((rgb & 255u) * n >> 6);

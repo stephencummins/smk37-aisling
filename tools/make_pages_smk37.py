@@ -421,8 +421,8 @@ __TABLE__
   <li><b>The 16 pads:</b> PERFORM's effects, on any page, each on while its pad is down. Top row: Stutter, Half time,
   Gate, Roll, Repeat, Macalla, Tape stop, Reverse. Bottom row: Reverb, Shimmer, Freeze, Wash, Flange, Phaser, Drive,
   Crush.</li>
-  <li><b>The pads' lights:</b> each glows in its group's colour: orange for the rhythm effects, sea green for the
-  echoes, heather for the space, yellow for the colour. Bright while held, beating while latched, dark asleep.</li>
+  <li><b>The pads' lights:</b> each glows in its group's colour: orange for the rhythm effects, green for the
+  echoes, dark blue for the space, white for the colour. Bright while held, beating while latched, dark asleep.</li>
   <li><b>&gt; held, a pad hit:</b> that effect stays on; the same again lets it go. &gt; is lit while any is
   latched.</li>
   <li><b>&lt; tapped:</b> every pad and latch let go.</li>
