@@ -205,7 +205,7 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <main class="bench">
 <div class="strip">
 <p class="lab"><b>aisling</b> · Irish ambient for the M-VAVE SMK-37 Elite</p>
-<p class="lab">v1.6 · __BY__</p>
+<p class="lab">v1.8 · __BY__</p>
 </div>
 
 <div class="mg-cover">
@@ -269,15 +269,15 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <li><b>The way back</b> to M-VAVE's firmware is proven: off, and on again.</li>
 </ol>
 <p class="mg-go"><a class="btn go big" href="manual/#s11">How to install</a></p>
-<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.6</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
+<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.8</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
 </section>
 
 <section class="mg-fold" aria-label="More about AISLING on the Elite">
-<details><summary>1.6 <small>on one Elite</small></summary><div class="mg-in">
-<p><strong>1.6 has been tested on one Elite.</strong> It is the FM-1's AISLING 1.6 on the Elite's controls: sound packs
-(Saints &amp; Sinners the first), Screen's Auto, a Blues scale and a Slide for the Lead, and Patch voices.
-1.6's package was installed on one Elite on 23 November 2026, from a computer, over a 1.5 build that was never released: it started and reported its identity, and the saved pieces were the same bytes before and after. By 26 November 2026 it had been tested on that Elite, all OK, and the Elite reported the Saints &amp; Sinners pack installed.
-Going to 1.6 straight from 1.4.1 hasn't been tried. A pack is kept in four more sectors of the stock presets, so take the
+<details><summary>1.8 <small>on one Elite</small></summary><div class="mg-in">
+<p><strong>1.8 is installed on one Elite.</strong> It is the FM-1's AISLING 1.8 on the Elite's controls: 1.7's RUN4 controller mode
+(OCTAVE− and OCTAVE+ tapped together) and 1.8's screens, on top of 1.6.
+1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints &amp; Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4.
+1.6 was tested on that Elite by 26 November 2026, all OK. A pack is kept in four more sectors of the stock presets, so take the
 <a href="manual/#s11">backup</a> first.</p>
 <p>The check of each control was done with 1.3.1: in November 2026 it was installed on an SMK-37 Elite, played, taken
 off again with M-VAVE's own firmware, and installed again. It installs from a computer for now, as the
