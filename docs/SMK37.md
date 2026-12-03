@@ -1,7 +1,7 @@
 # AISLING on the SMK-37 Elite
 
-**Status.** This is 1.8: the FM-1's AISLING 1.8 on the Elite's controls (section 2 has what 1.7 and 1.8 added, and
-1.5, 1.6, 1.4 and 1.4.1 before them), with Screen on Setup as well and 1.3.2's shorter identity (section 8). 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. 1.6 had been tested on that Elite by 26 November 2026, all OK. The keys,
+**Status.** This is 1.8.1: the FM-1's AISLING 1.8 on the Elite's controls (section 2 has what 1.7 and 1.8 added, and
+1.5, 1.6, 1.4 and 1.4.1 before them), with Screen on Setup as well and 1.3.2's shorter identity (section 8). 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. 1.8.1, the same with the pads' lights in the screen's four colours (orange, green, dark blue, white), was installed on that Elite the same day, over 1.8, with the saved pieces and the pack as they were; the lights' new colours were not recorded as looked at. 1.6 had been tested on that Elite by 26 November 2026, all OK. The keys,
 buttons, knobs, pads, faders, lights, screen and sound were each checked by hand with 1.3.1, installed over M-VAVE's
 V016 firmware in November 2026, played, taken off again with M-VAVE's own package, and installed again. Section 12 says
 what was checked and what is still open. It is one unit's evidence, so take the backup in section 11 before a first
@@ -163,7 +163,7 @@ The Elite's keys have no lights, so the FM-1's lit key for the note the Lead sou
 
 - **Their lights:** each pad glows in its group's
   colour, the screen's four: orange for the rhythm effects (Stutter to Roll), green for the echoes (Repeat to Reverse), dark blue for
-  the space (Reverb to Wash) and white for the colour (Flange to Crush). (Until 1.8 they were orange, sea green, heather and yellow.) A pad is bright while it is held and beats
+  the space (Reverb to Wash) and white for the colour (Flange to Crush). (Until 1.8.1 they were orange, sea green, heather and yellow.) A pad is bright while it is held and beats
   while it is latched. They are dark while the instrument sleeps.
 
 **The 4 faders** are the mix, left to right: the Drone, the Sequence, Sequence 2 and the Lead. FADER BANK (lit) makes
@@ -229,7 +229,7 @@ The default board is the FM-1: `./build.sh` makes the same bytes it always has, 
 into `build/smk37/` with the same file names (`amb.bin`, `loader/ota.bin`, the package), and its own checks: the app
 must fit the Elite's app area (0x4000–0x9CFFF), leave at least 1.5 KiB of RAM (2 KiB until 1.8) and 8 KiB of the pool spare, and pass the
 pin guard. A release's identity is `SMK-37 Elite_353` and the version's three numbers, one digit each (1.4.1 is
-`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
+`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
 has. (1.3.1's, `SMK-37 Elite_353010301` in 36 blocks, was cut short by tools that read 20.)
 
 `tools/mini_build.sh --board smk37` does the same on another Mac over ssh and fetches the package back.
@@ -295,7 +295,7 @@ sudo python3 tools/fm1_rescue.py --location LOCATION "SMK-37 Elite_016.fwsc"
 The first starts a loader that writes nothing and leaves the chip in its own update mode; the second, with no
 `--write`, reads the flash to a file. Switch the Elite off and on afterwards. Keep the file private: it is that unit's.
 
-**Installing:** `python3 tools/fm1_install.py aisling-smk37-elite-1.8.fwsc --port "SMK-37 Elite"`; over an AISLING
+**Installing:** `python3 tools/fm1_install.py aisling-smk37-elite-1.8.1.fwsc --port "SMK-37 Elite"`; over an AISLING
 already on the Elite, use `--port "DUB-1"` (1.6's package went on one Elite this way on 23 November 2026, and 1.8's on 3 December; the installs
 over M-VAVE's firmware were 1.3.1's). The backup's dry loader above is in the
 [1.4.1 release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.4.1). On M-VAVE's
@@ -338,7 +338,7 @@ Settled, on one Elite on V016 (November 2026):
 
 Still open:
 
-- **1.8 on an Elite.** 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. (`SMK-37 Elite_353180`; the copy of the saved pieces was taken over the link just before.)
+- **1.8 on an Elite.** 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. (`SMK-37 Elite_353180`; the copy of the saved pieces was taken over the link just before.) 1.8.1, the same with the pads' lights in the screen's four colours (orange, green, dark blue, white), was installed on that Elite the same day, over 1.8, with the saved pieces and the pack as they were; the lights' new colours were not recorded as looked at.
 
 - **1.6 on an Elite.** 1.6's package was installed on one Elite on 23 November 2026, from a computer, over a 1.5 build that was never released: it started and reported its identity, and the saved pieces were the same bytes before and after. By 26 November 2026 it had been tested on that Elite, all OK, and the Elite reported the Saints & Sinners pack installed. Not recorded: an install straight over 1.4.1, a pack kept through a power-off, a
   flash read showing that only the pack's four sectors are newly written, and the Packs web page with an Elite.
