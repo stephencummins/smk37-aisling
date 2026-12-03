@@ -232,6 +232,8 @@ extern volatile uint8_t en_seq_len[2];          /* each sequence's return point 
 extern volatile int8_t en_s2oct_shift;          /* Sequence 2's octave away from its knob's (home): -1, 0, 1 (Motion's,
                                                  * at the section changes; the UI shows the knob as home + it) */
 int en_dd_off(void);                             /* (host tests) Density's slow drift now, in its units */
+extern volatile uint8_t en_seq_pitch[2][16];     /* (1.8) each sequence's steps' notes (MIDI), as at the last bar line */
+extern volatile int8_t en_seq_now[2];           /* (1.8) the note each sequence played on its last step (-1: a rest) */
 extern volatile uint16_t en_seq_lane[5], en_seq_acc[2];   /* the Pattern page's lanes as Auto plays them: the
                                                           * Sequence's and Sequence 2's steps, their octaves, the
                                                           * Sequence's skips; their accents */

@@ -132,7 +132,7 @@ expect par21 1
 release OCT-
 wait 200
 expect par21 0
-# both together: nothing (no mute any more, no step)
+# both together: no step, no mute; tapped, it is RUN4's mode (app/run4.c), and tapped again, back
 press OCT-
 wait 50
 press OCT+
@@ -142,6 +142,15 @@ release OCT+
 wait 300
 expect par21 0
 expect mutes 0
+run4expect on_mode 1
+press OCT-
+press OCT+
+wait 120
+release OCT-
+release OCT+
+wait 300
+run4expect on_mode 0
+expect par21 0
 # the Lead (LFO): -2 .. 1 (Samhain's low, at -1)
 tap LFO
 wait 300

@@ -156,6 +156,21 @@ static int ann_wire_send(const uint8_t *p, uint32_t n)   /* never waits: no room
     return ota_wire_send(p, n);
 }
 static int link_wire_send(const uint8_t *p, uint32_t n) { return ann_wire_send(p, n); }   /* the USB link's (app/link.c) */
+/* (RUN4 CTL, app/run4.c) a whole frame or nothing, never waiting: 1 sent. A note (one USB-MIDI packet) goes in the
+ * SysEx ring too, behind any frame: the main loop is that ring's only writer (the notes' ring is the audio ISR's) */
+static int run4_wire_send(const uint8_t *p, uint32_t n) { return ann_wire_send(p, n) == 0; }
+static int run4_usb_up(void) { return usb.config && !usb.suspended; }
+static int run4_pkt_send(uint32_t pkt)
+{
+    if (!run4_usb_up() || so_w - so_r >= SXQ)
+        return 0;
+    sx_out_q[so_w % SXQ] = pkt;
+    RING_PUBLISH();
+    so_w++;
+    return 1;
+}
+static int run4_frame_take(const uint8_t **p, uint32_t *n) { return ota_frame_get(p, n); }
+static void run4_frame_done(void) { ota_frame_done(); }
 #include "app/panel.c"
 #include "app/plat_fm1.c"
 #include "app/project.c"

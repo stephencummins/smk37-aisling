@@ -92,7 +92,7 @@ remembers and answers) and changes what it plays:
   **Fras** (FRASS, a burst of rain);
 - a green triskele on the launch screen and the main page.
 
-**Status: 1.6** (see [the releases](https://github.com/stephencummins/fm1-aisling/releases)).
+**Status: 1.8** (see [the releases](https://github.com/stephencummins/fm1-aisling/releases)).
 It runs on the FM-1, installed from the [web installer](https://aisling.stephen8n.com/install/), and
 in the [browser emulator](https://aisling.stephen8n.com/emu/), from the same code.
 
@@ -124,6 +124,28 @@ AMB-1. It doesn't read what they saved (it starts with its own eight recipes), a
 after you change something, replaces theirs; they ignore AISLING's in the same way and replace it when they save.
 Installing another firmware may lose what AISLING saved. AISLING uses no samples.
 
+## What's new in 1.8
+
+- **New screens.** The FM-1's screen in green, white and orange with dark blue, and Fraunces, a softer, older-looking face, for the big type (labels stay Barlow, names stay uncial).
+- **A dial while you turn.** Turning a knob shows its value large, as a dial, with its help line under it, until a second and a half after you stop.
+- **The Key and Chords pages on a keyboard.** Two octaves: the scale's notes lit, the root marked, the drone's notes under them. The Chords page shows the slot's chord large, its notes as voiced, and the eight slots below.
+- **The Sequence pages as step bars.** Each step a bar as high as its note, the playing step lit. The Repeats page shows each step's repeats outlined where they land, as tall as their level (Repeat A green, Repeat B blue).
+- **The REC grid** in the four colours, a row each, with the held notes named.
+- **A quilt.** Left alone for ten seconds, the Aisling page becomes a patchwork quilt, its own for each piece, a block pieced again every three seconds and at each chord, and stitched afresh at a new section. Touch anything and the page is back (and the touch still acts).
+- **AISLING's own eight are dark** under Auto (they were light in 1.6 and 1.7).
+- The large page name flashes only on the pages that don't show it already.
+- Nothing else is changed: the sound, the pieces and what is saved are 1.7's.
+
+## What's new in 1.7
+
+- **The FM-1 plays RUN4.** Tap OCT− and OCT+ together (let go of both within a second and a half) and the FM-1 becomes a controller for RUN4 – Tape & Texture Machine on an iPad (RUN4 1.9 or later, over USB). RUN4's page shows on the FM-1's screen, the four knobs turn its values, the keys play it, and AISLING keeps playing underneath. Tap the pair again to come back. Holding them for five seconds is still the update mode. See [RUN4](https://aisling.stephen8n.com/manual/#run4) in the manual, and the [13-second video](docs/img/run4.mp4).
+- Tried on one FM-1 with RUN4 1.9 on an iPad: the page, the knobs, the keys and changing pages work. RUN4's lists and its lights are untried. Not in the browser emulator or the plugin. It uses Eugen Schott's [RUN4 CTL SDK](https://github.com/ha1dcre/run4-ctl) 0.2.1 (MIT licence).
+- Nothing else is changed: the sound, the pieces and what is saved are 1.6.1's.
+
+## What's new in 1.6.1
+
+- **A richer screen.** At start-up AISLING now gives the screen M-VAVE's own full settings (its voltages and its gamma), not the short start-up it had from Felucca. On the two FM-1s it was tried on, one with each flash chip, black is stronger and the colours richer; on the newer one the screen had been pale. Those were development builds; the released package has since been installed on the older of the two, and its screen looks the same good way. Nothing else is changed: the sound, the pieces and what is saved are 1.6's.
+
 ## What's new in 1.6
 
 On the Elite, 1.5 and 1.6 arrive together, its first release since 1.4.1. The sound packs (below, under 1.5) and the
@@ -134,6 +156,7 @@ as it is while an update is written. FM-1 1.6.1's screen start-up change is not 
 - **AISLING as a plugin.** The FM-1's engine, the same C, as a VST3, an Audio Unit and an app: load a pack, shape a piece's patches by ear in a DAW, and save them into the pack. With an FM-1 on USB it plays each patch on the FM-1 as you shape it. It is built from source ([plugin/](plugin/README.md)); there is no download yet.
 - **A piece at a time.** The Packs page lists the sixteen pieces on a connected FM-1, and adds or removes the pack's pieces one by one, from any pack. PRESETS and the Journey pass over an empty place.
 - **Screen: Auto is light for the eight.** AISLING's own eight show light on a new FM-1; a pack's pieces say which they are, as before. An FM-1 with saved pieces keeps the screen it had.
+- **The update shows on the screen.** While a later update is written, the FM-1 shows UPDATING, how far it has got and a bar.
 - With no pack, or a pack without patches, the sound is 1.5's.
 
 ## What's new in 1.5
@@ -177,7 +200,7 @@ as it is while an update is written. FM-1 1.6.1's screen start-up change is not 
 
 - **The effects grid in PERFORM's look.** Hold REC and the grid has a colour for each group (Echo, Filter, Space, Moves), its name in the uncial hand and a plaited rule under each group's name; a held effect's cell fills with its colour. Only the drawing changed: the keys, the effects and the sound are 1.3's.
 - **PERFORM, from 1.3, played:** every key an effect on the whole music for as long as you hold it, with the screen flashing its colour and name. [Watch a short demo](https://youtube.com/shorts/WtvuUBjDFCo).
-- **[Photos and videos](https://aisling.stephen8n.com/screen/)** are on the touch screen's page: AISLING playing, PERFORM's flash, and the VOXBOX, the box that gives the FM-1 a second, bigger screen.
+- **[Photos and videos](https://aisling.stephen8n.com/voxbox/)** are on the touch screen's page: AISLING playing, PERFORM's flash, and the VOXBOX, the box that gives the FM-1 a second, bigger screen.
 - Everything else 1.3 brought is in [its release notes](https://github.com/stephencummins/fm1-aisling/releases/tag/v1.3), and listed below.
 
 ## What's new in 1.3
@@ -189,7 +212,7 @@ as it is while an update is written. FM-1 1.6.1's screen start-up change is not 
 - **Effects over MIDI.** Each effect has a CC (20 to 31 and 102 to 116), on any channel: 64 or more holds it, less lets it go, on any page. An effect played by hand sends its CC on channel 16, so a DAW can record a performance and play it back. CC 80 is Chorus.
 - **A more Celtic screen.** A plaited rule over the knobs on every page, page names in the uncial hand, and a small green triskele in PERFORM's map that turns with the music.
 - **Gone from PERFORM:** the mutes and solos (a layer's level is SELECT on its own page), and SAVE tapped there is now Forget, which clears what the Lead remembers.
-- **[The touch screen](https://aisling.stephen8n.com/screen/)** (the VOXBOX) build for 1.3 follows all of this: Chorus under your finger, the flash of a held effect, and it now shows as a serial port on a Mac, so it can be reloaded without its BOOT button.
+- **[The touch screen](https://aisling.stephen8n.com/voxbox/)** (the VOXBOX) build for 1.3 follows all of this: Chorus under your finger, the flash of a held effect, and it now shows as a serial port on a Mac, so it can be reloaded without its BOOT button.
 
 ## What's new in 1.2
 

@@ -266,6 +266,36 @@ static int ann_wire_send(const uint8_t *p, uint32_t n)
     return 0;
 }
 #include "link_client.h"
+#ifndef EN_WEB
+/* (RUN4 CTL, app/run4.c) what would go to RUN4, read back with the SDK's own codec (the `run4*` commands, below) */
+#include "run4ctl/r4p.h"
+static uint32_t r4h_got[128];                    /* frames by command */
+static int r4h_btn = -1, r4h_btn_down, r4h_enc = -1, r4h_enc_delta, r4h_mode = -1;
+static uint32_t r4h_pkt, r4h_pkts, r4h_pot;
+static int r4h_usb = 1;
+static int run4_wire_send(const uint8_t *p, uint32_t n)
+{
+    r4p_msg_t m;
+    if (!r4h_usb)
+        return 0;
+    if (r4p_parse(p, n, &m) == 1 && m.cmd < 128u) {
+        r4h_got[m.cmd]++;
+        if (m.cmd == R4P_BTN)
+            r4h_btn = m.u.btn.id, r4h_btn_down = m.u.btn.state;
+        else if (m.cmd == R4P_ENC)
+            r4h_enc = m.u.enc.id, r4h_enc_delta = m.u.enc.delta;
+        else if (m.cmd == R4P_HELLO)
+            r4h_mode = m.u.hello.mode;
+        else if (m.cmd == R4P_POT)
+            r4h_pot = m.u.pot.value;
+    }
+    return 1;
+}
+static int run4_pkt_send(uint32_t pkt) { if (!r4h_usb) return 0; r4h_pkt = pkt; r4h_pkts++; return 1; }
+static int run4_usb_up(void) { return r4h_usb; }
+static int run4_frame_take(const uint8_t **p, uint32_t *n) { (void)p, (void)n; return 0; }
+static void run4_frame_done(void) {}
+#endif
 #include "../firmware/src/app/project.c"
 #include "../firmware/src/app/ui.c"
 
@@ -518,6 +548,7 @@ static void boot(void)
     project_apply();
     lcd_fill(0, 0, 240, 240, 0);
     ui_init();
+    quilt_ok = 0;                                 /* (1.8: a script asks for the quilt, `quilt 1`) */
 }
 
 static void run_ms(uint32_t ms)
@@ -708,13 +739,16 @@ static int expect(const char *what, const char *val)
         got = last_note[(atoi(what + 11) + 15) % 16];
     else if (!strncmp(what, "act", 3) && what[3] >= '0' && what[3] <= '4')   /* (BERLIN) actN: layer N's activity x100 */
         got = (int)(en_layer_act[what[3] - '0'] * 100.0f);
+    else if (!strcmp(what, "quilt"))              /* (1.8) the idle quilt on the screen */
+        got = quilt_on;
     else if (!strcmp(what, "pflash"))             /* (1.3) PERFORM's flash on the screen */
         got = pflash_showing();
     else if (!strcmp(what, "pfcontrast")) {       /* (1.3) the flash's colours whose black lettering reads under 4.5:1 */
         int k, c;
         got = 0;
         for (k = 0; k < PERF_N; k++) {
-            uint16_t q[2] = {pflash_col(k), proj.light ? K_BG : K_PANEL};   /* (1.4.1) light: its lettering is K_BG, white */
+            uint16_t q[2] = {pflash_col(k), screen_light() ? K_BG : K_PANEL};   /* (1.4.1) light: its lettering is K_BG, white;
+                                                             * (1.8) light as shown, not the setting: Auto is 2 */
             double l[2];
             for (c = 0; c < 2; c++) {
                 double ch[3] = {(q[c] >> 11) / 31.0, ((q[c] >> 5) & 63) / 63.0, (q[c] & 31) / 31.0};
@@ -723,7 +757,7 @@ static int expect(const char *what, const char *val)
                     ch[i] = ch[i] <= 0.03928 ? ch[i] / 12.92 : pow((ch[i] + 0.055) / 1.055, 2.4);
                 l[c] = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
             }
-            got += (proj.light ? (l[1] + 0.05) / (l[0] + 0.05) : (l[0] + 0.05) / (l[1] + 0.05)) < 4.5;
+            got += (screen_light() ? (l[1] + 0.05) / (l[0] + 0.05) : (l[0] + 0.05) / (l[1] + 0.05)) < 4.5;
         }
     } else if (!strcmp(what, "pffit")) {          /* (1.3) the names and lines wider than the flash allows */
         int k;
@@ -1209,6 +1243,136 @@ static void link_write(int area, int sumbad)
     link_send_op(LK_COMMIT, a, 3);
 }
 
+#ifndef EN_WEB
+/* (RUN4 CTL) RUN4's side, for the scenarios: its frames made with the SDK's codec, given to app/run4.c as the
+ * firmware's main loop gives them (the bytes between F0 and F7) */
+static void r4h_text(char *d, const char *s)     /* '_' a space; 24 characters at most */
+{
+    int i;
+    for (i = 0; i < R4P_STR_MAX && s[i]; i++)
+        d[i] = s[i] == '_' ? ' ' : s[i];
+    d[i] = 0;
+}
+static void r4h_send(const r4p_msg_t *m)
+{
+    uint8_t f[R4P_FRAME_MAX + 2];
+    size_t n = r4p_encode(f, sizeof f, m);
+    if (n >= 6u)
+        run4_frame(f + 1, (uint32_t)(n - 2u));
+}
+static int r4h_host(const char *line)            /* 0: done */
+{
+    static r4p_msg_t m;
+    char what[32] = {0}, t[64] = {0};
+    int x = 0, y = 0, z = 0, w = 0;
+    sscanf(line, "%*s %31s", what);
+    memset(&m, 0, sizeof m);
+    if (!strcmp(what, "ack")) {
+        m.cmd = R4P_HELLO_ACK;
+        m.u.ack.proto = R4P_VER;
+        m.u.ack.minor = R4P_MINOR;
+    } else if (!strcmp(what, "page")) {          /* run4 page [TITLE]: a page of four, one of each kind */
+        static const char *const NAME[4] = {"CUTOFF", "PAN", "WAVE", "SYNC"}, *const TEXT[4] = {"62%", "L12", "Saw", "On"};
+        static const uint8_t KIND[4] = {R4P_KIND_UNI, R4P_KIND_BI, R4P_KIND_ENUM, R4P_KIND_TOGGLE};
+        static const uint16_t VAL[4] = {10158, 6000, 4u << 7 | 2u, 1};
+        int i;
+        m.cmd = R4P_PAGE;
+        if (sscanf(line, "%*s %*s %63s", t) == 1)
+            r4h_text(m.u.page.title, t);
+        else
+            r4h_text(m.u.page.title, "Synth_1");
+        r4h_text(m.u.page.track, "Track_1");
+        m.u.page.r = 20, m.u.page.g = 90, m.u.page.b = 127;
+        m.u.page.page_count = 3, m.u.page.bank_count = 1;
+        for (i = 0; i < 4; i++) {
+            r4h_text(m.u.page.slot[i].name, NAME[i]);
+            r4h_text(m.u.page.slot[i].text, TEXT[i]);
+            m.u.page.slot[i].kind = KIND[i];
+            m.u.page.slot[i].value = VAL[i];
+        }
+        m.u.page.v12 = 1;
+        m.u.page.cursor = R4P_CURSOR_NONE;
+        r4h_text(m.u.page.path, "Synth_>_Filter");
+    } else if (!strcmp(what, "value") || !strcmp(what, "big")) {   /* run4 value|big SLOT V TEXT */
+        m.cmd = R4P_VALUE;
+        if (sscanf(line, "%*s %*s %d %d %63s", &x, &y, t) != 3)
+            return 1;
+        m.u.value.slot = (uint8_t)x, m.u.value.value = (uint16_t)y;
+        r4h_text(m.u.value.text, t);
+        m.u.value.flags = what[0] == 'b' ? R4P_VF_BIG : 0;
+    } else if (!strcmp(what, "list")) {          /* run4 list SEL: twelve presets, from the window holding SEL */
+        int i;
+        if (sscanf(line, "%*s %*s %d", &x) != 1)
+            x = 0;
+        m.cmd = R4P_LIST;
+        r4h_text(m.u.list.title, "PRESETS");
+        m.u.list.r = 120, m.u.list.g = 60, m.u.list.b = 20;
+        m.u.list.total = 12, m.u.list.sel = (uint8_t)x, m.u.list.first = (uint8_t)(x < 7 ? 0 : 5), m.u.list.n = 7;
+        for (i = 0; i < 7; i++)
+            snprintf(m.u.list.item[i], sizeof m.u.list.item[i], "Preset %d", m.u.list.first + i + 1);
+    } else if (!strcmp(what, "close")) {
+        m.cmd = R4P_LIST;
+    } else if (!strcmp(what, "toast")) {         /* run4 toast TEXT [DUR100MS] */
+        m.cmd = R4P_TOAST;
+        if (sscanf(line, "%*s %*s %63s %d", t, &x) < 1)
+            return 1;
+        r4h_text(m.u.toast.text, t);
+        m.u.toast.dur100ms = (uint8_t)x;
+    } else if (!strcmp(what, "status")) {        /* run4 status BPM10 BAR BEAT FLAGS */
+        if (sscanf(line, "%*s %*s %d %d %d %d", &x, &y, &z, &w) != 4)
+            return 1;
+        m.cmd = R4P_STATUS;
+        m.u.status.bpm10 = (uint16_t)x, m.u.status.bar = (uint16_t)y;
+        m.u.status.beat = (uint8_t)z, m.u.status.flags = (uint8_t)w;
+    } else if (!strcmp(what, "leds")) {          /* run4 leds BTN STATE: one button's (the rest off) */
+        if (sscanf(line, "%*s %*s %d %d", &x, &y) != 2 || x < 0 || x >= R4P_NBTN)
+            return 1;
+        m.cmd = R4P_LEDS;
+        m.u.leds.btn[x] = (uint8_t)y;
+    } else if (!strcmp(what, "usb")) {           /* run4 usb 0|1: the cable */
+        if (sscanf(line, "%*s %*s %d", &x) != 1)
+            return 1;
+        r4h_usb = x;
+        return 0;
+    } else if (!strcmp(what, "zero")) {          /* the counts start again */
+        memset(r4h_got, 0, sizeof r4h_got);
+        r4h_btn = r4h_enc = r4h_mode = -1;
+        r4h_pkts = r4h_pkt = 0;
+        return 0;
+    } else
+        return 1;
+    r4h_send(&m);
+    return 0;
+}
+static int r4h_expect(const char *line)          /* 1: as said */
+{
+    char what[32] = {0};
+    int x = 0, y = 0;
+    const int n = sscanf(line, "%*s %31s %d %d", what, &x, &y);
+    if (!strcmp(what, "got"))                    /* got CMD MIN: at least MIN frames of a command (decimal) */
+        return n == 3 && r4h_got[x & 127] >= (uint32_t)y;
+    if (!strcmp(what, "none"))                   /* none CMD */
+        return r4h_got[x & 127] == 0;
+    if (!strcmp(what, "btn"))                    /* btn ID STATE: the last button frame */
+        return r4h_btn == x && r4h_btn_down == y;
+    if (!strcmp(what, "enc"))                    /* enc ID SIGN: the last knob frame, its direction */
+        return r4h_enc == x && (y > 0 ? r4h_enc_delta > 0 : r4h_enc_delta < 0);
+    if (!strcmp(what, "on"))                     /* on NOTE: the last note was this note's note-on, channel 1 */
+        return (r4h_pkt & 0xFFFFu) == 0x9009u && (int)(r4h_pkt >> 16 & 127u) == x && (r4h_pkt >> 24) != 0;
+    if (!strcmp(what, "off"))
+        return (r4h_pkt & 0xFFFFu) == 0x8008u && (int)(r4h_pkt >> 16 & 127u) == x;
+    if (!strcmp(what, "notes"))                  /* notes N: packets sent */
+        return r4h_pkts == (uint32_t)x;
+    if (!strcmp(what, "mode"))                   /* mode M: the last HELLO's (0 controller, 1 local: the SDK's) */
+        return r4h_mode == x;
+    if (!strcmp(what, "on_mode"))                /* on_mode 0|1: RUN4's mode on the FM-1 */
+        return run4_on() == x;
+    if (!strcmp(what, "connected"))
+        return r4.connected == x;
+    return 0;
+}
+#endif
+
 int main(int argc, char **argv)
 {
     FILE *sc;
@@ -1442,6 +1606,8 @@ int main(int argc, char **argv)
             mark_pool = proj.pool;
         } else if (!strcmp(cmd, "peakreset"))
             peak_out = 0.0f, memset(notes_ch, 0, sizeof notes_ch), seq_apart = 0;
+        else if (!strcmp(cmd, "quilt"))           /* (1.8) the idle quilt: 1 allowed (the tests keep it off) */
+            quilt_ok = (uint8_t)atoi(a);
         else if (!strcmp(cmd, "shot")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             png_write(out);
@@ -1458,6 +1624,16 @@ int main(int argc, char **argv)
             for (i = 0; i < 11; i++)
                 printf("%c", (lit_keys >> BLACK_K[i] & 1u) ? '#' : '.');
             printf("\n");
+#ifndef EN_WEB
+        } else if (!strcmp(cmd, "run4")) {         /* (RUN4 CTL) RUN4's side: r4h_host */
+            if (r4h_host(line)) {
+                printf("line %d: run4 %s?\n", lineno, a);
+                return 2;
+            }
+        } else if (!strcmp(cmd, "run4expect")) {
+            if (!r4h_expect(line))
+                printf("FAIL line %d: %s", lineno, line), fails++;
+#endif
         } else if (!strcmp(cmd, "expect"))
             fails += expect(a, b);
         else if (!strcmp(cmd, "film")) {

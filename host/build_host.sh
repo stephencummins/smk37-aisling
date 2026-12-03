@@ -11,10 +11,12 @@ mkdir -p build/gen build/host
 python3 tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 $CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wno-unused-parameter \
     -DEN_HOST -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -o build/host/amb_host host/amb_host.c \
-    firmware/src/dsp/amb.c -lm
+    firmware/src/dsp/amb.c \
+    firmware/src/run4ctl/run4ctl.c firmware/src/run4ctl/r4p.c -lm
 echo "host: build/host/amb_host"
 # the same app on the SMK-37 Elite: its controls' names, K1 as MASTER, 37 keys (tests/scenarios_smk37/)
 $CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wno-unused-parameter \
     -DEN_HOST -DAISLING_BOARD_SMK37=1 -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -o build/host/amb_host_smk37 \
-    host/amb_host.c firmware/src/dsp/amb.c -lm
+    host/amb_host.c firmware/src/dsp/amb.c \
+    firmware/src/run4ctl/run4ctl.c firmware/src/run4ctl/r4p.c -lm
 echo "host: build/host/amb_host_smk37"

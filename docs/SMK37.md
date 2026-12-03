@@ -87,6 +87,17 @@ REC.
 
 The site's [controls page](https://aisling.stephen8n.com/smk37/controls/) has what each one does.
 
+### What 1.7 and 1.8 added, on the Elite
+
+Built and run in the Elite's simulator (section 10); not yet on an Elite (section 12).
+
+| 1.6.1, 1.7, 1.8 | On the Elite |
+| --- | --- |
+| 1.8's screens: the colours and Fraunces, the dial while a knob turns, the Key and Chords pages on a keyboard, the Sequence pages as step bars, the REC grid, the quilt | The same picture. A pad or a fader moved is a touch, as a key is |
+| 1.7's RUN4 controller mode: OCT− and OCT+ tapped together | OCTAVE− and OCTAVE+ tapped together; held five seconds they are still the update mode. The buttons go to RUN4 by their FM-1 jobs, K2 to K8 as the FM-1's seven knobs, K1 as MASTER, and the middle 27 keys as its notes. The keys have no lights, so RUN4's key lights have nowhere to show. The pads, faders, wheels, the four more buttons and the outer keys are not sent to RUN4. The FM-1's simulated RUN4 session passes in the Elite's simulator; not tried with RUN4 itself |
+| 1.6.1's screen start-up (M-VAVE's voltages and gamma for the FM-1's panel) | Not on the Elite: its screen starts as it has since 1.3.1 (`lcd.c`). That table has not been on an Elite's panel |
+| RAM | RUN4's state leaves 1,724 B of the RAM area spare, so the build's guard for the Elite is 1.5 KiB (2 KiB until 1.8). The stacks are elsewhere |
+
 ### What 1.5 and 1.6 added, on the Elite
 
 | 1.5, 1.6 | On the Elite |
@@ -216,7 +227,7 @@ The toolchain and the SDK are the FM-1's ([BUILDING.md](../BUILDING.md)). Then:
 
 The default board is the FM-1: `./build.sh` makes the same bytes it always has, in `build/`. The Elite's build goes
 into `build/smk37/` with the same file names (`amb.bin`, `loader/ota.bin`, the package), and its own checks: the app
-must fit the Elite's app area (0x4000–0x9CFFF), leave at least 2 KiB of RAM and 8 KiB of the pool spare, and pass the
+must fit the Elite's app area (0x4000–0x9CFFF), leave at least 1.5 KiB of RAM (2 KiB until 1.8) and 8 KiB of the pool spare, and pass the
 pin guard. A release's identity is `SMK-37 Elite_353` and the version's three numbers, one digit each (1.4.1 is
 `SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
 has. (1.3.1's, `SMK-37 Elite_353010301` in 36 blocks, was cut short by tools that read 20.)
@@ -326,6 +337,8 @@ Settled, on one Elite on V016 (November 2026):
   no missed conversions in the analog scan; the heaviest audio block took 96% of its time.
 
 Still open:
+
+- **1.8 on an Elite.** 1.8's package (`SMK-37 Elite_353180`: 1.7's RUN4 mode and 1.8's screens, over 1.6) builds and passes the simulator's tests. It has not been installed on an Elite.
 
 - **1.6 on an Elite.** 1.6's package was installed on one Elite on 23 November 2026, from a computer, over a 1.5 build that was never released: it started and reported its identity, and the saved pieces were the same bytes before and after. By 26 November 2026 it had been tested on that Elite, all OK, and the Elite reported the Saints & Sinners pack installed. Not recorded: an install straight over 1.4.1, a pack kept through a power-off, a
   flash read showing that only the pack's four sectors are newly written, and the Packs web page with an Elite.

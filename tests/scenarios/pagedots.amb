@@ -1,4 +1,5 @@
 # 0.5: where you are. A dot per page of the button's own walk, and the page's name large for a moment on a press
+# (1.8: only the pages that don't say it already: Key, Pattern, Chords, PERFORM, the Set list)
 wait 300
 expect view 0
 expect pagedots 2
@@ -20,7 +21,8 @@ wait 40
 expect view 1
 expect pagedots 3
 expect pagedot 0
-expect flash 1
+# (1.8) a page that says its name, top right, doesn't flash it too (the user: "the same word twice")
+expect flash 0
 tap ENV
 wait 40
 expect pagedot 1

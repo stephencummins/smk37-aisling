@@ -35,6 +35,16 @@ FONTSETS = {
                ("M", "BarlowSemiCondensed-SemiBold.ttf", 23, 1, False, 32, 95),
                ("L", "BarlowSemiCondensed-Bold.ttf", 31, 1, False, 32, 126),
                ("C", "BarlowSemiCondensed-Bold.ttf", 20, 1, False, 32, 126)],
+    # (AISLING 1.8) Fraunces, a soft old-style serif, for the big sizes: names, values, readouts, the chord and the
+    # dial; Barlow stays for the small labels (XS, S), which need to stay crisp at 12-15 px. Optical size = the pixel
+    # size, as a browser sets it; Softness and Wonky at their defaults. Sizes chosen so each line height
+    # stays within Barlow's (16 / 24 / 32 / 21): Fraunces is wider, so the layout's width checks fall back sooner.
+    "aisling": [("XS", "BarlowSemiCondensed-SemiBold.ttf", 12, 1, False, 32, 126),
+                ("S", "BarlowSemiCondensed-Medium.ttf", 15, 1, False, 32, 126),
+                ("B", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=14", 14, 1, False, 32, 126),
+                ("M", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=600,opsz=21", 21, 1, False, 32, 95),
+                ("L", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=28", 28, 1, False, 32, 126),
+                ("C", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=19", 19, 1, False, 32, 126)],
     "inter": [("XS", "Inter[opsz,wght].ttf@wght=600", 11, 1, False, 32, 126),
               ("S", "Inter[opsz,wght].ttf@wght=500", 14, 1, False, 32, 126),
               ("B", "Inter[opsz,wght].ttf@wght=700", 14, 1, False, 32, 126),
@@ -55,7 +65,7 @@ FONTSETS = {
                ("C", "ChakraPetch-Bold.ttf", 19, 1, False, 32, 126)],
 }
 import os  # noqa: E402
-FONTSET = os.environ.get("X0X_FONTSET", "barlow")    # the others need X0X_FONT_DIRS (not in assets/)
+FONTSET = os.environ.get("X0X_FONTSET", "aisling")    # the others need X0X_FONT_DIRS (not in assets/)
 FONTDIRS = [Path(p) for p in os.environ.get("X0X_FONT_DIRS", "").split(":") if p]
 SIZES = FONTSETS[FONTSET]
 # (AISLING 1.3) PERFORM's flash names an effect in an uncial hand: Uncial Antiqua (SIL OFL 1.1), capitals, figures and
@@ -152,8 +162,9 @@ def render(ttf, px, scale, pixel, first, last):
     if var:                                            # a variable font: "wght=600"
         axes = dict(kv.split("=") for kv in var.split(","))
         names = [a["name"] if isinstance(a["name"], str) else a["name"].decode() for a in font.get_variation_axes()]
-        font.set_variation_by_axes([float(axes.get(n.lower()[:4], axes.get(n, 0)) or a["default"])
-                                    for n, a in zip(names, font.get_variation_axes())])
+        tag = {"weight": "wght", "optical size": "opsz", "width": "wdth", "softness": "soft", "wonky": "wonk"}
+        font.set_variation_by_axes([float(axes.get(tag.get(n.lower(), n), a["default"]))   # (by tag: Pillow gives
+                                    for n, a in zip(names, font.get_variation_axes())])   # names, "Weight")
     feats = None if pixel else ["tnum"]
     asc, desc = font.getmetrics()
     top = max(0, font.getbbox("A8|(", features=feats)[1] - 1)

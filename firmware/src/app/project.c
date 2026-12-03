@@ -29,8 +29,8 @@ const char *piece_name(int i)
 }
 int piece_light(int i)
 {
-    pk_piece_t p;                                /* (1.6) AISLING's own eight: light */
-    return !pack_piece(bank, i, &p) || (p.flags & PK_LIGHT);
+    pk_piece_t p;                                /* (1.8) AISLING's own eight: dark (1.6 to 1.7: light) */
+    return pack_piece(bank, i, &p) && (p.flags & PK_LIGHT);
 }
 int piece_empty(int b, int i)                    /* (1.6) piece i of bank b is a place the pack left empty */
 {
@@ -99,7 +99,7 @@ static void defaults_of(int b, project_t *x)     /* bank b's recipes, its first 
         x->par[i] = global_par(i) ? en_param_info(i)->def : x->slot[0].par[i];
     x->pool = x->slot[0].pool;
     x->leds = 1;
-    x->light = 2;                                /* (1.6) the screen as the piece is, and the eight are light */
+    x->light = 2;                                /* (1.6) the screen as the piece is (the eight: dark, 1.8) */
 }
 void project_defaults(void) { defaults_of(bank, &proj); }
 
@@ -247,7 +247,7 @@ int pack_install(const uint8_t *b, int len)
         return 4;
     if (len) {
         defaults_of(1, &proj_off);
-        if (!proj.light)                         /* (dark: now as the pieces are, and the eight are light) */
+        if (!proj.light)                         /* (dark: now as the pieces are; the eight are dark too) */
             proj.light = 2;
         globals_to(&proj_off, &proj);
         off_dirty = 1;

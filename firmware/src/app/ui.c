@@ -228,17 +228,18 @@ static const char *const KNOB_HELP[NVIEWS][4] = {   /* (BERLIN's, a row a view, 
     {"Which piece: the journey's list", "The journey plays it, or passes", "Dark, on black; or light, on white", "Dawn to night: light and weather"},
 };
 
-/* (BERLIN) the screen's colours: Cosmic, on black (spec 15): lavender text, a cyan accent; the layers in their own
- * colours, the Drone violet, the Sequence pink, the Lead gold, Sequence 2 cyan, the Atmosphere dim lavender; each with a
- * dark tint for the shapes at rest. (The names stay DUB-1's: K_PAD the Drone, K_BELL the Sequence, K_BASS the Lead,
- * K_PULSE Sequence 2, K_NOISE the Atmosphere.) */
-/* (1.4.1) the colours by night (as they were, on black) and by day (on bainin white: the same hues, darker, so
- * each reads on it; a tint is pale, not dark). the Journey page's Screen sets which (and, on the
+/* (AISLING 1.8) the screen's colours: green, white and orange, with dark blue for the panels and rules. Off-white text,
+ * an orange accent; the layers in their own colours, the Drone green, the Sequence orange, the Lead white, Sequence 2
+ * blue, the Atmosphere a warm grey; each with a dark tint for the shapes at rest. (Was Cosmic: lavender, cyan, pink.)
+ * (The names stay DUB-1's: K_PAD the Drone, K_BELL the Sequence, K_BASS the Lead, K_PULSE Sequence 2, K_NOISE the
+ * Atmosphere.) */
+/* (1.4.1) the colours by night (on black) and by day (on bainin white: the same hues, darker, so each reads on it; a
+ * tint is pale, not dark; the Lead's white turns a warm dark grey). The Journey page's Screen sets which (and, on the
  * SMK-37, Setup's); proj.light keeps it. */
 enum { KC_BG, KC_PANEL, KC_LINE, KC_DIM, KC_TEXT, KC_ACC, KC_BELL, KC_BELL_T, KC_PAD, KC_PAD_T, KC_PULSE, KC_PULSE_T, KC_BASS, KC_BASS_T, KC_FROST, KC_FROST_T, KC_RIM, KC_RIM_T, KC_CLAP, KC_CLAP_T, KC_EIRE, KC_EIRE_O, KC_NOISE, KC_SEA, KC_HEATHER, KC_GORSE, KC_BAININ, KC_N };
 static const uint16_t KPAL[2][KC_N] = {
-    {RGB(0, 0, 0), RGB(26, 23, 38), RGB(46, 41, 66), RGB(141, 127, 184), RGB(239, 231, 255), RGB(127, 216, 255), RGB(255, 106, 213), RGB(96, 36, 82), RGB(180, 140, 255), RGB(58, 44, 96), RGB(127, 216, 255), RGB(36, 66, 84), RGB(255, 210, 127), RGB(98, 80, 44), RGB(232, 92, 84), RGB(128, 56, 52), RGB(214, 124, 176), RGB(108, 58, 86), RGB(232, 206, 98), RGB(108, 98, 48), RGB(52, 196, 116), RGB(255, 146, 72), RGB(186, 174, 156), RGB(72, 188, 176), RGB(198, 150, 210), RGB(244, 200, 56), RGB(246, 238, 214)},
-    {RGB(250, 247, 240), RGB(232, 226, 240), RGB(206, 198, 224), RGB(108, 94, 150), RGB(24, 18, 40), RGB(0, 118, 170), RGB(204, 40, 150), RGB(242, 204, 230), RGB(120, 80, 210), RGB(222, 210, 246), RGB(0, 128, 180), RGB(198, 228, 240), RGB(176, 118, 0), RGB(240, 224, 190), RGB(200, 50, 44), RGB(246, 208, 204), RGB(170, 70, 130), RGB(240, 208, 226), RGB(150, 124, 0), RGB(238, 230, 190), RGB(20, 140, 80), RGB(200, 90, 10), RGB(120, 110, 96), RGB(0, 128, 118), RGB(140, 80, 160), RGB(166, 118, 0), RGB(40, 34, 30)},
+    {RGB(0, 0, 0), RGB(18, 26, 58), RGB(36, 48, 74), RGB(154, 168, 156), RGB(245, 241, 230), RGB(243, 154, 61), RGB(240, 138, 44), RGB(74, 42, 16), RGB(63, 168, 100), RGB(18, 61, 36), RGB(104, 132, 220), RGB(22, 32, 79), RGB(233, 228, 214), RGB(58, 56, 48), RGB(232, 92, 84), RGB(128, 56, 52), RGB(150, 170, 220), RGB(40, 50, 90), RGB(232, 206, 98), RGB(108, 98, 48), RGB(63, 168, 100), RGB(243, 154, 61), RGB(165, 159, 144), RGB(63, 168, 100), RGB(104, 132, 220), RGB(240, 138, 44), RGB(245, 241, 230)},
+    {RGB(250, 247, 240), RGB(222, 228, 242), RGB(196, 204, 222), RGB(96, 110, 100), RGB(20, 26, 48), RGB(200, 100, 10), RGB(200, 96, 10), RGB(246, 222, 198), RGB(20, 130, 70), RGB(204, 232, 212), RGB(40, 64, 160), RGB(210, 218, 242), RGB(90, 84, 70), RGB(228, 224, 212), RGB(200, 50, 44), RGB(246, 208, 204), RGB(70, 90, 160), RGB(214, 220, 240), RGB(150, 124, 0), RGB(238, 230, 190), RGB(20, 140, 80), RGB(200, 90, 10), RGB(120, 110, 96), RGB(20, 130, 70), RGB(40, 64, 160), RGB(200, 96, 10), RGB(40, 34, 30)},
 };
 static const uint16_t *kpal = KPAL[0];
 static void pal_sync(void);                      /* kpal as proj.light says, and all drawn again when it changed */
@@ -2245,8 +2246,11 @@ static void input(void)
             button((int)i);
         }
     }
-    if (ui.view != view_was)                     /* (0.5) a button brought a new page: its name, large, for a moment */
-        ui.flash_until = plat_ms() + FLASH_SHOW;
+    if (ui.view != view_was && (ui.view == V_PAT || ui.view == V_CHORDS || ui.view == V_KEY || ui.view == V_SET ||
+                                ui.view == V_PERF))
+        ui.flash_until = plat_ms() + FLASH_SHOW; /* (0.5) a button brought a new page: its name, large, for a moment (1.8:
+                                                  * only where the page doesn't say it already, top right; the user:
+                                                  * "the same word twice") */
     for (i = 0; i < NHAND; i++) {                /* a layer's button held: a nudge; held on: a shake (its release
                                                   * then does nothing) */
         static uint8_t shaken;
@@ -2406,7 +2410,7 @@ static void input(void)
                 continue;                        /* (the grid on the screen: the knobs rest) */
             turn(EN_K1 + (int)i, VIEW_KNOB[ui.view][i], e);
             ui.touched = (int8_t)i;
-            ui.touch_until = plat_ms() + 1200u;
+            ui.touch_until = plat_ms() + 1500u;   /* (1.8: the dial's time, too) */
             ui.act_t = ui.turn_t = plat_ms();
         }
 }
@@ -3030,6 +3034,131 @@ static void draw_lanes(void)
     }
 }
 
+#define AISLING_BY "CU_STE"                      /* (the user's name, as signed (2026-10-30): on the main screen and the launch screen) */
+/* (1.8) a Sequence page: its sixteen steps as bars, as tall as their notes (the lowest short, the highest tall), the
+ * steps past its Length dim, a rest a stub; the step playing full and underlined; under them the octave lane (a step
+ * that jumps an octave, lit); under that the note just played. l: 0 the Sequence, 1 Sequence 2. rp: the Repeats page
+ * (the Sequence's third): the same bars, and where each step's repeats land, outlined, as tall as their level (A green,
+ * B blue, B only into a rest, as the engine plays them); no octave lane */
+static const char *const TAP_TIME[6] = {"1/8", "1/8.", "1/4", "1/4.", "1/2", "1 BAR"};
+static const uint8_t TAP_DT[6] = {2, 3, 4, 6, 8, 16};   /* (the engine's DT: sixteenths) */
+static void draw_steps(int l, int rp)
+{
+    const uint16_t C = l ? K_PULSE : K_BELL;
+    const uint32_t gate = lane_steps(l), oct = lane_steps(2 + l), skip = l ? 0u : lane_steps(4);
+    const int len = proj.par[l ? P_SEQ2LEN : P_SEQLEN], pos = en_loop_pos[l], now = en_seq_now[l];
+    int i, lo = 127, hi = 0;
+    char t[24], pn[16];
+    for (i = 0; i < len && i < 16; i++)
+        if ((gate >> i & 1u) && !(skip >> i & 1u)) {
+            lo = en_seq_pitch[l][i] < lo ? en_seq_pitch[l][i] : lo;
+            hi = en_seq_pitch[l][i] > hi ? en_seq_pitch[l][i] : hi;
+        }
+    caps(pn, VIEW_NAME[ui.view], sizeof pn);
+    cv_text(232 - text_w(&FONT_US, pn), 10, &FONT_US, pn, K_ACC);
+    cv_text(232 - text_w(&FONT_XS, AISLING_BY), -2, &FONT_XS, AISLING_BY, K_DIM);
+    t[0] = 0;
+    {
+        const char *w = "LENGTH ";
+        int n = 0;
+        while (*w)
+            t[n++] = *w++;
+        if (len >= 10)
+            t[n++] = (char)('0' + len / 10);
+        t[n++] = (char)('0' + len % 10);
+        t[n] = 0;
+    }
+    if (rp) {                                    /* the repeats, by colour: "A 1/8.  100" */
+        int r;
+        for (r = 0; r < 2; r++) {
+            const int amt = proj.par[r ? P_TAPB : P_TAPA];
+            const char *w = TAP_TIME[proj.par[r ? P_TAPBT : P_TAPAT] % 6];
+            int n = 0;
+            t[n++] = (char)('A' + r), t[n++] = ' ';
+            while (*w)
+                t[n++] = *w++;
+            t[n++] = ' ', t[n++] = ' ';
+            if (amt >= 100)
+                t[n++] = '1';
+            if (amt >= 10)
+                t[n++] = (char)('0' + amt / 10 % 10);
+            t[n++] = (char)('0' + amt % 10);
+            t[n] = 0;
+            cv_text(8, 2 + r * 14, &FONT_XS, t, amt ? kpal[r ? KC_HEATHER : KC_SEA] : K_DIM);
+        }
+    } else {
+        cv_text(8, 2, &FONT_XS, t, K_DIM);
+        cv_text(8, 16, &FONT_XS, proj.par[P_SEQGRID] ? "SIXTEENTHS" : "EIGHTHS", K_DIM);
+    }
+    for (i = 0; i < 16; i++) {
+        const int32_t x = 8 + i * 14, base = 96;
+        const int in = i < len, on = in && (gate >> i & 1u) && !(skip >> i & 1u),
+                  here = en_playing && in && i == pos;
+        int32_t h = 3;
+        uint16_t c = in ? K_LINE : mix(K_BG, K_LINE, 6);
+        if (on) {
+            h = hi > lo ? 8 + (en_seq_pitch[l][i] - lo) * 50 / (hi - lo) : 30;
+            c = here ? C : mix(K_BG, C, 9);
+        } else if (here) {
+            c = K_DIM;
+        }
+        cv_rect(x, base - h, 11, h, c);
+        if (here)
+            cv_rect(x, base + 3, 11, 2, K_TEXT);
+        if (in && !rp)
+            cv_rect(x, 104, 11, 3, oct >> i & 1u ? (on ? C : mix(K_BG, C, 9)) : K_PANEL);
+    }
+    if (rp && len > 0) {                         /* each step's repeats: where they land, as loud as they are */
+        int r;
+        for (r = 1; r >= 0; r--) {
+            const int amt = proj.par[r ? P_TAPB : P_TAPA];
+            const int32_t span = (int32_t)len * 14,
+                          dx = (int32_t)TAP_DT[proj.par[r ? P_TAPBT : P_TAPAT] % 6] * 14 / (proj.par[P_SEQGRID] ? 1 : 2);
+            const uint16_t rc = kpal[r ? KC_HEATHER : KC_SEA];
+            if (!amt)
+                continue;
+            for (i = 0; i < len && i < 16; i++) {
+                int32_t x, h, j;
+                if (!(gate >> i & 1u) || (skip >> i & 1u))
+                    continue;
+                x = (i * 14 + dx) % span;
+                j = (x + 7) / 14 % len;
+                if (r && (gate >> j & 1u) && !(skip >> j & 1u) && !(x % 14))
+                    continue;                    /* (B: only into a rest) */
+                h = hi > lo ? 8 + (en_seq_pitch[l][i] - lo) * 50 / (hi - lo) : 30;
+                h = h * amt / 100;
+                if (h < 4)
+                    h = 4;
+                x += 8;
+                cv_rect(x, 96 - h, 11, 1, rc);   /* (an outline: the bar under it still shows) */
+                cv_rect(x, 96 - h, 1, h, rc);
+                cv_rect(x + 10, 96 - h, 1, h, rc);
+            }
+        }
+        cv_text(8, 112, &FONT_XS, "REPEATS", K_DIM);
+    } else {
+        cv_text(8, 112, &FONT_XS, "OCTAVES", K_DIM);
+    }
+    if (!en_playing) {
+        t[0] = 0;
+    } else if (now >= 0) {
+        const char *nn = EN_NOTE_NAME[now % 12];
+        int n = 0;
+        while (*nn)
+            t[n++] = *nn++;
+        t[n++] = (char)('0' + (now / 12 - 1) % 10);
+        t[n] = 0;
+    } else {
+        const char *w = "REST";
+        int n = 0;
+        while (*w)
+            t[n++] = *w++;
+        t[n] = 0;
+    }
+    if (t[0])
+        cv_text(232 - text_w(&FONT_B, t), 110, &FONT_B, t, now >= 0 ? C : K_DIM);
+}
+
 /* the grid's cells, in its order (the host's gridfit checks each fits its 55 px) */
 static const char *const GRID_CELL[EN_NFX] = {"Repeat", "Time", "Stop", "Shimmer", "Low", "High", "Sweep", "Phaser",
                                               "Reverb", "Ceo", "Freeze", "Wash", "Octave", "Return", "Fras",
@@ -3045,11 +3174,38 @@ static const char *const GRID_CELL[EN_NFX] = {"Repeat", "Time", "Stop", "Shimmer
 static void grid_band(int32_t oy)                 /* the whole screen, in two bands of 240 x 120 */
 {
     static const char *const GROUP[4] = {"ECHO", "FILTER", "SPACE", "MOVES"};   /* (BERLIN's) */
-    const uint16_t GCOL[4] = {K_SEA, K_GORSE, K_HEATHER, K_EIRE_O};
+    const uint16_t GCOL[4] = {K_SEA, K_HEATHER, K_GORSE, K_BAININ};   /* (1.8) green, blue, orange, white */
     int r, c;
     cv_begin(240, 120, K_BG);
     text_c(120, 0 - oy, &FONT_US, "EFFECTS", K_ACC);
-    text_c(120, 22 - oy, &FONT_XS, "HOLD A WHITE KEY    TAP REC: HOLD", K_DIM);
+    if (ui.fx) {                                 /* (1.8) what's held, by name ("REPEAT + LOW") */
+        char t[96], u[12];
+        int e, n = 0, m = 0;
+        t[0] = 0;
+        for (e = 0; e < EN_NFX; e++)
+            if (ui.fx >> e & 1u) {
+                const char *w = n++ ? " + " : "";
+                caps(u, GRID_CELL[e], sizeof u);
+                while (*w && m < 80)
+                    t[m++] = *w++;
+                for (w = u; *w && m < 92; w++)
+                    t[m++] = *w;
+                t[m] = 0;
+            }
+        if (text_w(&FONT_XS, t) > 228) {
+            const char *w = " HELD";
+            m = 0;
+            if (n >= 10)
+                t[m++] = (char)('0' + n / 10);
+            t[m++] = (char)('0' + n % 10);
+            while (*w)
+                t[m++] = *w++;
+            t[m] = 0;
+        }
+        text_c(120, 22 - oy, &FONT_XS, t, K_TEXT);
+    } else {
+        text_c(120, 22 - oy, &FONT_XS, "HOLD A WHITE KEY    TAP REC: HOLD", K_DIM);
+    }
     for (r = 0; r < 4; r++) {
         int32_t yr = 38 + r * 50;
         int32_t gx = cv_text(6, yr - oy, &FONT_XS, GROUP[r], mix(K_BG, GCOL[r], 11));
@@ -3288,30 +3444,159 @@ static void draw_pattern(void)
 
 /* the Chords page: the eight slots, the one edited outlined, the one playing lit; an empty slot inside the
  * progression shows that the chord before it goes on */
+/* (1.8) a keyboard, two octaves from C3 (MIDI 48) to B4, 14 white keys of 16 px from x 8: lit (bit n - 48 of lit) in
+ * a mid green, the root's notes in the Drone's green; a bar on each of marks' (the drone's notes, as it plays them) */
+#define KB_LO 48
+static void draw_keys(int32_t y, int32_t h, uint32_t lit, int root, uint32_t marks)
+{
+    static const uint8_t WH[7] = {0, 2, 4, 5, 7, 9, 11}, BL[5][2] = {{1, 0}, {3, 1}, {6, 3}, {8, 4}, {10, 5}};
+    const int light = screen_light();
+    const uint16_t kw = light ? RGB(255, 255, 255) : K_TEXT, kb = RGB(10, 10, 11), ink = RGB(10, 10, 11),
+                   kl = mix(K_PAD_T, K_PAD, 8);   /* (a lit key: between the tint and the green, so a lit black key reads) */
+    const int32_t bh = h * 58 / 100;
+    int o, i;
+    cv_rect(7, y - 1, 226, h + 2, light ? K_LINE : K_BG);
+    for (o = 0; o < 2; o++)
+        for (i = 0; i < 7; i++) {
+            const int m = o * 12 + WH[i], on = lit >> m & 1u, r = on && WH[i] == root;
+            const int32_t kx = 8 + (o * 7 + i) * 16;
+            const uint16_t c = r ? K_PAD : on ? kl : kw;
+            cv_rect(kx + 1, y, 14, h, c);
+            if (marks >> m & 1u)
+                cv_rect(kx + 4, y + h - 21, 8, 3, r ? K_BG : on ? K_TEXT : ink);
+            if (!WH[i]) {
+                char t[3];
+                t[0] = 'C', t[1] = (char)('3' + o), t[2] = 0;
+                text_c(kx + 8, y + h - 16, &FONT_XS, t, r ? K_BG : on ? K_TEXT : RGB(90, 106, 96));
+            }
+        }
+    for (o = 0; o < 2; o++)
+        for (i = 0; i < 5; i++) {
+            const int n = BL[i][0], m = o * 12 + n, on = lit >> m & 1u, r = on && n == root;
+            const int32_t kx = 8 + (o * 7 + BL[i][1] + 1) * 16 - 5;
+            cv_rect(kx - 1, y, 12, bh + 1, light ? K_LINE : K_BG);   /* (a rim, so a lit key reads on a lit one) */
+            cv_rect(kx, y, 10, bh, r ? K_PAD : on ? kl : kb);
+            if (marks >> m & 1u)
+                cv_rect(kx + 2, y + bh - 6, 6, 3, r ? K_BG : on ? K_TEXT : RGB(245, 241, 230));
+        }
+}
+static int kb_fold(int m)                        /* a note into the keyboard's two octaves */
+{
+    while (m < KB_LO)
+        m += 12;
+    while (m >= KB_LO + 24)
+        m -= 12;
+    return m;
+}
+/* (1.8) the Key page: the key in the big face, its notes, and the scale on the keyboard, the drone's notes marked */
+static void draw_key(void)
+{
+    const int root = proj.par[P_ROOT] % 12;
+    const uint32_t pa = pool_abs();
+    uint32_t lit = 0, marks = 0;
+    char t[24], u[48], *q = u;
+    int i, k;
+    for (i = 0; i < 12; i++)
+        if (pa >> i & 1u)
+            lit |= 1u << i | 1u << (i + 12);
+    for (i = 0; i < EN_NPAD; i++)
+        if (en_chord[i])
+            marks |= 1u << (kb_fold(en_chord[i]) - KB_LO);
+    {
+        const char *a = EN_NOTE_NAME[root], *b = mode_name();
+        char *p = t;
+        while (*a) *p++ = *a++;
+        *p++ = ' ';
+        while (*b && p < t + sizeof t - 1) *p++ = *b++;
+        *p = 0;
+        caps(u, t, sizeof u);
+        memcpy(t, u, sizeof t);
+        t[sizeof t - 1] = 0;
+    }
+    text_c(120, 2, text_w(&FONT_L, t) <= 228 ? &FONT_L : &FONT_C, t, K_TEXT);
+    for (k = 0; k < 12; k++) {                   /* the scale's notes, from the root */
+        const int pc = (root + k) % 12;
+        const char *a = EN_NOTE_NAME[pc];
+        if (!(pa >> pc & 1u))
+            continue;
+        if (q > u)
+            *q++ = ' ', *q++ = ' ';
+        while (*a) *q++ = *a++;
+    }
+    *q = 0;
+    text_c(120, 36, &FONT_S, u, K_DIM);
+    draw_keys(58, 58, lit, root, marks);
+    cv_rect(84, 128, 10, 3, K_TEXT);
+    cv_text(98, 122, &FONT_XS, "THE DRONE'S NOTES", K_DIM);
+}
+/* (1.8) a slot's chord as it sounds: its root (a pitch class) and four intervals above it; 0: a gap */
+static int slot_iv(int i, int *r, int *iv)
+{
+    if (slot_is_walk(i)) {
+        int t[4], d = (proj.par[P_CR0 + i] - 1) % scale_steps();
+        en_chord_tones(proj.pool, proj.par[P_ROOT], d, t);
+        en_voicing(proj.pool, d, proj.par[P_CX0 + i] & 1, iv);
+        *r = t[0];
+        return 1;
+    }
+    if (slot_is_gap(i))
+        return 0;
+    *r = proj.par[P_CR0 + i] % 12;
+    en_chord_iv(proj.par[P_CQ0 + i], proj.par[P_CX0 + i], iv);
+    return 1;
+}
+/* the Chords page: the slot's chord, big, its notes spelled out and on the keyboard; under them the eight slots, two
+ * rows of four: the one playing in the Drone's green, the one the knobs are on ringed; the walk's in green letters */
 static void draw_slots(void)
 {
     static const char *const HEAD[4] = {"HOME: THE WALK WRITES SLOT 8", "WANDER: THE WALK WRITES SLOT 8",
                                         "FREE: THE WALK WRITES SLOT 8", "LOOP: THE SLOTS IN TURN"};
-    int i, loop = (proj.par[P_PMODE] & EN_PLOOP) != 0, n = loop ? prog_count() : EN_NPROG;
+    int i, loop = (proj.par[P_PMODE] & EN_PLOOP) != 0, n = loop ? prog_count() : EN_NPROG, r, iv[4];
     char nm[16];
     text_c(120, -1, &FONT_XS, HEAD[loop ? 3 : (proj.par[P_PMODE] & 3) % EN_NWALK], K_ACC);
-    for (i = 0; i < EN_NPROG; i++) {
-        int32_t x = 12 + (i & 3) * 55, y = 30 + (i >> 2) * 46;   /* (the two rows in the middle) */
-        int filled = !slot_is_gap(i), now = en_playing && i == en_prog_pos && n, sel = i == ui.slot;
-        if (sel)
-            cv_round(x - 2, y - 2, 54, 38, 5, K_ACC);
-        cv_round(x, y, 50, 34, 4, now ? K_PAD : filled ? K_PANEL : mix(K_BG, K_PANEL, 6));
-        {
-            char d[2];
-            d[0] = (char)('1' + i), d[1] = 0;
-            cv_text(x + 3, y + 1, &FONT_XS, d, now ? K_BG : K_DIM);
+    if (slot_iv(ui.slot, &r, iv)) {
+        uint32_t lit = 0;
+        char u[40], *q = u;
+        const char *t = slot_label(ui.slot, nm);
+        text_c(120, 13, text_w(&FONT_L, t) <= 228 ? &FONT_L : &FONT_C, t, K_TEXT);
+        for (i = 0; i < 4; i++) {
+            int m = KB_LO + r + iv[i], d;
+            const char *a;
+            while (m >= KB_LO + 24)
+                m -= 12;
+            if (lit >> (m - KB_LO) & 1u)
+                continue;                        /* (a note the voicing doubles, once) */
+            lit |= 1u << (m - KB_LO);
+            if (q > u)
+                *q++ = ' ', *q++ = ' ';
+            for (a = EN_NOTE_NAME[m % 12]; *a; )
+                *q++ = *a++;
+            d = m / 12 - 1;
+            *q++ = (char)('0' + d);
         }
-        if (filled) {                            /* (yours in white; the walk's in the scale's teal) */
+        *q = 0;
+        text_c(120, 45, &FONT_S, u, K_DIM);
+        draw_keys(64, 40, lit, r, 0);
+    } else {
+        text_c(120, 26, &FONT_B, "A GAP", K_DIM);
+        text_c(120, 46, &FONT_XS, "THE CHORD BEFORE IT HOLDS", K_DIM);
+        draw_keys(64, 40, 0, -1, 0);
+    }
+    for (i = 0; i < EN_NPROG; i++) {
+        int32_t x = 8 + (i & 3) * 57, y = 108 + (i >> 2) * 18;
+        int filled = !slot_is_gap(i), now = en_playing && i == en_prog_pos && n, sel = i == ui.slot;
+        char d[2];
+        if (sel)
+            cv_round(x - 1, y - 1, 55, 18, 4, K_ACC);
+        cv_round(x, y, 53, 16, 3, now ? K_PAD : filled ? K_PANEL : mix(K_BG, K_PANEL, 6));
+        d[0] = (char)('1' + i), d[1] = 0;
+        cv_text(x + 3, y, &FONT_XS, d, now ? K_BG : K_DIM);
+        if (filled) {                            /* (yours in white; the walk's in the Drone's green) */
             const char *t = slot_label(i, nm);
-            text_c(x + 25, y + 11, text_w(&FONT_B, t) <= 46 ? &FONT_B : &FONT_XS, t,
-                   now ? K_BG : slot_is_walk(i) ? K_PAD : K_TEXT);
+            if (text_w(&FONT_XS, t) <= 40)
+                text_c(x + 30, y, &FONT_XS, t, now ? K_BG : slot_is_walk(i) ? K_PAD : K_TEXT);
         } else if (i < n) {
-            text_c(x + 25, y + 13, &FONT_XS, "(HOLDS)", now ? K_BG : K_DIM);
+            text_c(x + 30, y, &FONT_XS, "HOLDS", now ? K_BG : K_DIM);
         }
     }
 }
@@ -3435,7 +3720,70 @@ static void draw_flash(uint32_t now)
         cv_round(CX - (n * 10 - 4) / 2 + j * 10, y + 38, 6, 6, 3, j == at ? on : mix(K_BG, K_DIM, f / 2));
 }
 
-#define AISLING_BY "CU_STE"                      /* (the user's name, as signed (2026-10-30): on the main screen and the launch screen) */
+/* (AISLING 1.8) the dial: a knob turning takes the main area until its row's help goes (ui.touch_until, 1.5 s after
+ * the last turn): a big ring on the left, its needle on a dark blue hub; on the right the knob's name, its value
+ * large, its range and which knob. A switch (its pips), Save and the CPU meter leave the page as it is: their row
+ * says enough. Then the page comes back as it was (its hash, ui.sig[1], is the dial's meanwhile). */
+static int dial_knob(void)
+{
+    int k, lo, hi;
+    if (plat_ms() >= ui.touch_until || ui.touched < 0 || ui.touched > 3)
+        return -1;
+    if (ui.view == V_KEY || ui.view == V_CHORDS)   /* (their keyboards show the turn) */
+        return -1;
+    k = VIEW_KNOB[ui.view][ui.touched];
+    if (k == K_NONE || k == K_SAVE || k == K_CPU)
+        return -1;
+    knob_range(k, &lo, &hi);
+    return hi - lo < 10 ? -1 : k;
+}
+
+static void draw_dial(int k)
+{
+    const int32_t cx = 62, cy = 72, r = 54, rx = 177, rw = 106;
+    int lo, hi;
+    float f, a, d;
+    char t[16], v[16], w[40], *q = w;
+    const char *s;
+    knob_range(k, &lo, &hi);
+    f = fm_clampf((float)(knob_get(k) - lo) / (float)(hi - lo), 0.0f, 1.0f);
+    arc_th(cx, cy, r, 10.0f, f, K_LINE, K_ACC, K_BG, lo < 0);
+    cv_disc(cx, cy, r - 17, K_PANEL);
+    a = (0.375f + 0.75f * f) * FM_TWO_PI;
+    for (d = 7.0f; d <= (float)(r - 24); d += 1.0f)    /* the needle, from the hub towards the value */
+        disc((float)cx + 0.5f + fm_cosf(a) * d, (float)cy + 0.5f + fm_sinf(a) * d, 1.6f, K_TEXT);
+    cv_disc(cx, cy, 4, K_TEXT);
+    caps(t, KNOB_LABEL[ui.view][ui.touched], sizeof t);
+    text_c(rx, 24, text_w(&FONT_B, t) <= rw ? &FONT_B : &FONT_XS, t, K_TEXT);
+    knob_text(k, v);
+    s = v + (v[0] == '+');                       /* (no plus: "1", as the row) */
+    if (text_w(&FONT_L, s) <= rw)
+        text_c(rx, 46, &FONT_L, s, K_ACC);
+    else if (text_w(&FONT_M, s) <= rw)
+        text_c(rx, 50, &FONT_M, s, K_ACC);
+    else
+        text_c(rx, 54, &FONT_B, s, K_ACC);
+    if (k < P_NPARAMS) {                         /* its range, as the knob says its ends */
+        char e[16];
+        const char *m = "  TO  ";
+        en_param_text(k, lo, e);
+        caps(q, e, 16);
+        while (*q)
+            q++;
+        while (*m)
+            *q++ = *m++;
+        en_param_text(k, hi, e);
+        caps(q, e, 16);
+        if (text_w(&FONT_XS, w) <= rw)
+            text_c(rx, 86, &FONT_XS, w, K_DIM);
+    }
+    {
+        char kn[8] = "KNOB 1";
+        kn[5] = (char)('1' + ui.touched);
+        text_c(rx, 104, &FONT_XS, kn, K_DIM);
+    }
+}
+
 #define AISLING_AT "www.stephen8n.com"           /* (and the user's site, under it on the launch screen) */
 static void draw_main(void)
 {
@@ -3466,6 +3814,20 @@ static void draw_main(void)
         draw_pmap();
         return;
     }
+    {   /* (1.8) a knob turning: the dial */
+        const int k = ui.perf ? -1 : dial_knob();
+        if (k >= 0) {
+            h = hash(hash(0x4449414Cu, (uint32_t)k | (uint32_t)ui.view << 12 | (uint32_t)ui.touched << 20),
+                     (uint32_t)(knob_get(k) + 1000) ^ (uint32_t)proj.light << 24);
+            if (h != ui.sig[1]) {
+                ui.sig[1] = h;
+                cv_begin(240, MAIN_H, K_BG);
+                draw_dial(k);
+                cv_blit(0, MAIN_Y);
+            }
+            return;
+        }
+    }
     if (ui.view == V_PAT) {                      /* the Pattern page: the steps */
         h = hash(hash(0x50415454u, ui.lane | (uint32_t)proj.par[P_SMODE] << 4 | (uint32_t)en_drum_pos[0] << 8), en_playing);
         for (i = 0; i < EN_NDRUM; i++)
@@ -3485,11 +3847,47 @@ static void draw_main(void)
         h = hash(hash(0x43484F52u, ui.slot | (uint32_t)proj.par[P_PMODE] << 4), (uint32_t)en_prog_pos + 1u);
         for (i = 0; i < EN_NPROG; i++)
             h = hash(h, (uint32_t)proj.par[P_CR0 + i] | (uint32_t)proj.par[P_CQ0 + i] << 4 | (uint32_t)proj.par[P_CX0 + i] << 8);
-        h = hash(h, (uint32_t)flash_on(now));
+        h = hash(h, (uint32_t)flash_on(now) | (uint32_t)proj.light << 1 | (uint32_t)proj.par[P_ROOT] << 4 | proj.pool << 8);
         if (h != ui.sig[1] || flash_on(now)) {
             ui.sig[1] = h;
             cv_begin(240, MAIN_H, K_BG);
             draw_slots();
+            draw_flash(now);
+            cv_blit(0, MAIN_Y);
+        }
+        return;
+    }
+    if (ui.view == V_KEY) {                      /* (1.8) the Key page: the scale on a keyboard */
+        h = hash(hash(0x4B455953u, (uint32_t)proj.par[P_ROOT] | (uint32_t)proj.par[P_MODE] << 4 | proj.pool << 8),
+                 (uint32_t)flash_on(now) | (uint32_t)proj.light << 1);
+        for (i = 0; i < EN_NPAD; i++)
+            h = hash(h, en_chord[i]);
+        if (h != ui.sig[1] || flash_on(now)) {
+            ui.sig[1] = h;
+            cv_begin(240, MAIN_H, K_BG);
+            draw_key();
+            draw_flash(now);
+            cv_blit(0, MAIN_Y);
+        }
+        return;
+    }
+    if (ui.view == V_TEXTURE || ui.view == V_DRUMS || ui.view == V_PFM) {   /* (1.8) a Sequence page: its steps (and
+                                                                              * the Repeats page: theirs) */
+        const int l = ui.view == V_DRUMS, rp = ui.view == V_PFM;
+        h = hash(hash(0x53544550u, (uint32_t)l | (uint32_t)en_loop_pos[l] << 4 | (uint32_t)(uint8_t)en_seq_now[l] << 12 |
+                                       (uint32_t)en_playing << 20 | (uint32_t)proj.light << 21 | (uint32_t)oct_ring_on(now) << 22),
+                 lane_steps(l) | lane_steps(2 + l) << 16);
+        h = hash(h, lane_steps(4) | (uint32_t)proj.par[l ? P_SEQ2LEN : P_SEQLEN] << 16 | (uint32_t)proj.par[P_SEQGRID] << 24);
+        for (i = 0; i < 16; i++)
+            h = hash(h, en_seq_pitch[l][i]);
+        h = hash(h, (uint32_t)rp | (uint32_t)proj.par[P_TAPA] << 1 | (uint32_t)proj.par[P_TAPAT] << 9 |
+                        (uint32_t)proj.par[P_TAPB] << 13 | (uint32_t)proj.par[P_TAPBT] << 21);
+        if (h != ui.sig[1] || oct_ring_on(now) || card_on(now) || flash_on(now)) {
+            ui.sig[1] = h;
+            cv_begin(240, MAIN_H, K_BG);
+            draw_steps(l, rp);
+            draw_oct(now);
+            draw_card(now);
             draw_flash(now);
             cv_blit(0, MAIN_Y);
         }
@@ -4353,6 +4751,12 @@ void ui_init(void)
 }
 
 #include "link.c"
+#ifndef EN_WEB
+#include "run4.c"                                /* (RUN4 CTL) the FM-1 as RUN4's controller: OCT- + OCT+ tapped */
+#else
+#define run4_frame_tick() 0                      /* (not in the emulator or the editor) */
+#define run4_input_tick() 0
+#endif
 
 /* (1.1) the sleep timer (SLEEP, above), each frame */
 static uint32_t later(uint32_t a, uint32_t b) { return (int32_t)(a - b) > 0 ? a : b; }
@@ -4465,9 +4869,148 @@ static void pal_sync(void)
         memset(ui.sig, 0, sizeof ui.sig);        /* every band drawn again */
     }
 }
+/* (1.8) the idle quilt: on the Aisling page, after 10 s with nothing touched, the whole screen turns into patchwork, 8 x 8
+ * blocks of six traditional pieces (half-square triangle, four-patch, pinwheel, bars, log cabin, flying geese), each a
+ * turn of four. Each piece starts from its own quilt (seeded by the piece: the same each time it comes up); a block is
+ * pieced again on each new chord and the whole quilt stitched again at a new section. The fabrics lean green while the
+ * Drone leads, orange while the Sequence does. Any knob, key or button brings the page straight back (and still does
+ * its job). A picture, so the same fabrics on the light screen. quilt_ok: the host's tests keep it off unless asked. */
+#define QUILT_IDLE 10000u
+static uint8_t quilt_ok = 1, quilt_on;
+static uint16_t quilt_b[64];                     /* a block: piece 3 bits, turn 2, fabrics a, b, c 3 bits each */
+static uint32_t quilt_rng, quilt_sig, quilt_chord, quilt_t;
+#define QUILT_EVERY 3000u                        /* (the user: a block every 3 seconds, and at each chord) */
+static uint8_t quilt_sec;
+static const uint16_t QUILT_FAB[8] = {RGB(63, 168, 100), RGB(31, 107, 60), RGB(124, 196, 143), RGB(27, 42, 107),
+                                      RGB(240, 138, 44), RGB(196, 96, 26), RGB(246, 178, 107), RGB(245, 241, 230)};
+static uint32_t quilt_rand(void)
+{
+    quilt_rng ^= quilt_rng << 13;
+    quilt_rng ^= quilt_rng >> 17;
+    quilt_rng ^= quilt_rng << 5;
+    return quilt_rng;
+}
+static uint32_t quilt_fabric(uint32_t lean)     /* lean: 0..100, how green */
+{
+    if (quilt_rand() % 100u < 8u)
+        return 7u;                               /* (a little bainin) */
+    return quilt_rand() % 100u < lean ? quilt_rand() % 4u : 4u + quilt_rand() % 3u;
+}
+static uint16_t quilt_block(uint32_t lean)
+{
+    const uint32_t a = quilt_fabric(lean);
+    uint32_t b = quilt_fabric(lean), c = quilt_fabric(lean), n = 0;
+    while (b == a && n++ < 6)
+        b = quilt_fabric(lean);
+    return (uint16_t)(quilt_rand() % 6u | (quilt_rand() & 3u) << 3 | a << 5 | b << 8 | c << 11);
+}
+static uint32_t quilt_lean(void)
+{
+    const float d = en_layer_act[0], q = en_layer_act[1];
+    return d + q > 0.02f ? 15u + (uint32_t)(70.0f * d / (d + q)) : 50u;
+}
+static void quilt_stitch(void)
+{
+    int i;
+    const uint32_t lean = quilt_lean();
+    for (i = 0; i < 64; i++)
+        quilt_b[i] = quilt_block(lean);
+}
+/* a pixel's fabric within its block: u, v 0..29, the block turned first */
+static uint32_t quilt_px(uint16_t k, int u, int v)
+{
+    const int m = k & 7, r = k >> 3 & 3;
+    int i, t, w = 0;
+    for (i = 0; i < r; i++)
+        t = u, u = 29 - v, v = t;
+    switch (m) {
+    case 0: w = u + v < 30; break;                                           /* half-square triangle */
+    case 1: w = (u < 15) == (v < 15); break;                                 /* four-patch */
+    case 2:                                                                  /* pinwheel: a quarter's triangle, turned */
+        for (i = 0; i < 4 && !(u < 15 && v < 15); i++)
+            t = u, u = 29 - v, v = t;
+        w = v < u;
+        break;
+    case 3: w = v >= 10 && v < 20; break;                                    /* bars */
+    case 4: w = u >= 4 && u < 26 && v >= 4 && v < 26 ? (u >= 9 && u < 21 && v >= 9 && v < 21 ? 2 : 1) : 0; break;   /* log cabin */
+    default:                                                                 /* flying geese */
+        t = u < 15 ? 15 - u : u - 14;
+        w = v >= 10 + t * 4 / 3 ? 1 : v < 10 && v >= t * 2 / 3 ? 2 : 0;
+        break;
+    }
+    return w == 0 ? (uint32_t)(k >> 5 & 7) : w == 1 ? (uint32_t)(k >> 8 & 7) : (uint32_t)(k >> 11 & 7);
+}
+static void quilt_band(int32_t oy)
+{
+    int32_t x, y;
+    cv_begin(240, 120, C_BLACK);
+    for (y = 0; y < 120; y++)
+        for (x = 0; x < 240; x++) {
+            const int32_t gy = y + oy, bu = x % 30, bv = gy % 30;
+            uint16_t c = QUILT_FAB[quilt_px(quilt_b[(gy / 30) * 8 + x / 30], bu, bv)];
+            if (bu == 29 || bv == 29)            /* (the seams) */
+                c = mix(c, C_BLACK, 9);
+            cv_pset(x, y, c);
+        }
+    cv_blit(0, (uint32_t)oy);
+}
+static uint32_t quilt_chord_now(void)
+{
+    uint32_t h = 2166136261u, i;
+    for (i = 0; i < EN_NPAD; i++)
+        h = hash(h, en_chord[i]);
+    return h;
+}
+/* each frame: 1 while the quilt has the screen (drawn here, a third of the frames) */
+static int quilt_tick(void)
+{
+    const uint32_t now = plat_ms();
+    const int up = quilt_ok && ui.view == V_DUB && !ui.perf && !ui.btn && !ui.keys && !grid_up() && !pflash_up() &&
+                   !card_on(now) && now - later(ui.act_t, ui.turn_t) >= QUILT_IDLE;
+    if (!up) {
+        if (quilt_on) {                          /* gone: everything drawn again */
+            quilt_on = 0;
+            memset(ui.sig, 0, sizeof ui.sig);
+        }
+        return 0;
+    }
+    if (!quilt_on) {                             /* up: this piece's own quilt */
+        quilt_on = 1;
+        quilt_rng = hash(0x51554C54u, (uint32_t)proj.piece | (uint32_t)proj.bank << 8) | 1u;
+        quilt_stitch();
+        quilt_sec = en_section;
+        quilt_chord = quilt_chord_now();
+        quilt_t = now;
+        quilt_sig = 0;
+    } else if (en_section != quilt_sec) {        /* a new section: stitched again */
+        quilt_sec = en_section;
+        quilt_stitch();
+    } else if (quilt_chord_now() != quilt_chord || now - quilt_t >= QUILT_EVERY) {   /* a new chord, or 3 s: a block
+                                                                                    * pieced again */
+        quilt_chord = quilt_chord_now();
+        quilt_t = now;
+        quilt_b[quilt_rand() % 64u] = quilt_block(quilt_lean());
+    }
+    echo_take(now);                              /* (what draw_main takes each frame, kept up) */
+    orbits_take();
+    if (!(ui.frame % 3u)) {
+        uint32_t h = hash(0x51554C54u, (uint32_t)proj.light), i;
+        for (i = 0; i < 64; i++)
+            h = hash(h, quilt_b[i]);
+        if (h != quilt_sig) {
+            quilt_sig = h;
+            quilt_band(0);
+            quilt_band(120);
+        }
+    }
+    return 1;
+}
+
 void ui_frame(void)
 {
     pal_sync();
+    if (run4_frame_tick())                       /* (RUN4 CTL) RUN4 has the panel and the screen */
+        return;
     if (sleep_tick()) {                          /* (1.1) asleep: only waking, saving, the reader and the link */
         sleep_input();
         autosave();
@@ -4487,7 +5030,8 @@ void ui_frame(void)
     mac_take();
     autosave();
     undo_tick();
-    if (grid_up()) {                             /* REC held: the effects, the whole screen */
+    if (quilt_tick()) {                          /* (1.8) the idle quilt: the whole screen */
+    } else if (grid_up()) {                             /* REC held: the effects, the whole screen */
         if (!(ui.frame % 3u))
             draw_grid();
         draw_main();                             /* (it says the grid to a screen reader) */
@@ -4517,6 +5061,8 @@ void ui_frame(void)
 
 void ui_input_only(void)
 {
+    if (run4_input_tick())
+        return;
     if (!sleep_input())
         input();
 }

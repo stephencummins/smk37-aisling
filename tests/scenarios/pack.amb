@@ -44,9 +44,9 @@ expect pname 83
 expect dirty 0
 linkread 10
 expect lsame 1
-# the screen as the piece is, and the eight are light
+# the screen as the piece is, and the eight are dark (1.8)
 expect light 2
-expect lit 1
+expect lit 0
 # --- the pack's bank: its names, its recipes, its sides
 link bank 1
 expect linkack 0
@@ -148,4 +148,4 @@ reboot
 wait 500
 expect pack 0
 expect bank 0
-expect lit 1
+expect lit 0

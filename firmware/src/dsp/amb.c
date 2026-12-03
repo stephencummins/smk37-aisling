@@ -1612,6 +1612,8 @@ static float seq_vol, seq2_vol, sq_cut = 600.0f, sq_edec = 0.9995f, sq_adec = 0.
 static float sq2_cut = 450.0f, sq2_edec = 0.9995f, sq2_adec = 0.9997f, sq_rev[2] = {1.0f, 1.0f}, sq_echo[2] = {1.0f, 1.0f};
 volatile float en_pluck_cut[2];                  /* (each sequence's last note's cutoff, for the tests) */
 volatile uint8_t en_seq_len[2];
+volatile uint8_t en_seq_pitch[2][16];
+volatile int8_t en_seq_now[2] = {-1, -1};
 volatile int8_t en_s2oct_shift;
 volatile uint16_t en_seq_lane[5], en_seq_acc[2];   /* (the Pattern page's lanes as Auto plays them: each sequence's
                                                   * steps (as Density thins them), octaves; the Sequence's skips; accents) */
@@ -1949,6 +1951,7 @@ static uint16_t seq_pulse(int l)
 {
     return par[P_SMODE] || sq_written[l] ? 0u : (uint16_t)par[l ? P_SACC1 : P_SACC0];
 }
+static int seq_note(const seq_t *q, int l, int s);
 static void seq_publish(void)                    /* the lanes as Auto plays them, for the Pattern page */
 {
     int l, i;
@@ -1963,6 +1966,13 @@ static void seq_publish(void)                    /* the lanes as Auto plays them
         en_seq_lane[2 + l] = sq[l].oct;
         en_seq_acc[l] = sq[l].acc | pu;
         en_seq_len[l] = sq[l].len;
+        {                                        /* (1.8) the steps' notes, for the Sequence pages */
+            seq_t t = sq[l];
+            if (par[P_SMODE])
+                t.oct = (uint16_t)par[l ? P_SOCT1 : P_SOCT0];
+            for (i = 0; i < SEQ_MAX && i < 16; i++)
+                en_seq_pitch[l][i] = (uint8_t)seq_note(&t, l, i);
+        }
     }
     en_seq_lane[4] = sq[0].skip;
 }
@@ -2126,6 +2136,7 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
                 sq_pos[l] = 0;
             sq_wrap[l] = (uint8_t)(sq_pos[l] <= st);
             en_loop_pos[l] = (uint8_t)st;
+            en_seq_now[l] = (int8_t)played;
         }
         if (!l) {                                /* the repeats: A always, B only into a rest */
             if (pe(P_TAPA) && (n = seq_tap(&sq_hist[0], DT[par[P_TAPAT] % 6], &v)) >= 0)

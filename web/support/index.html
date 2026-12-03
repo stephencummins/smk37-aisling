@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AISLING · support</title>
-<meta name="description" content="Back an FM-1 up, switch it between AISLING, FX-1 and M-VAVE's firmware, and bring one back that won't start, with Julius Vitkauskas's M-Flasher and m-bootloader.">
-<meta property="og:title" content="AISLING · support">
-<meta property="og:description" content="Back an FM-1 up, switch its firmware, and bring one back that won't start: M-Flasher and m-bootloader, step by step.">
+<title>Unbrick an M-VAVE FM-1 · AISLING support</title>
+<meta name="description" content="Unbrick an M-VAVE FM-1 that won't start, with Julius Vitkauskas's M-Flasher and m-bootloader, or a Raspberry Pi Pico. Back it up and switch its firmware.">
+<meta property="og:title" content="Unbrick an M-VAVE FM-1 · AISLING support">
+<meta property="og:description" content="Unbrick an FM-1 that won't start: M-Flasher and m-bootloader, or a Raspberry Pi Pico. Back it up and switch its firmware.">
 <meta property="og:url" content="https://aisling.stephen8n.com/support/">
 <meta property="og:image" content="https://aisling.stephen8n.com/img/card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,6 +37,10 @@ ul.plain li { margin: 0 0 5px; }
 @media (max-width: 47.99rem) { .mg-steps.six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 kbd { font: inherit; padding: 0 4px; border: 1px solid var(--brand-rule); background: var(--brand-strip); white-space: nowrap; }
 .credit { font-size: 12.5px; }
+#rescue h3 { margin: 26px 0 10px; padding-top: 14px; border-top: 1px solid var(--brand-rule); font: 600 22px/1.2 var(--brand-display); letter-spacing: .03em; text-transform: uppercase; scroll-margin-top: calc(var(--brand-bar, 60px) + 12px); }
+div.untried { margin-bottom: 14px; }
+.untried ul.plain { margin: 8px 0 0; }
+#pico ~ table.acts, #pico ~ .mg-steps { margin-bottom: 14px; }
 @media (max-width: 59.99rem) { .sum { border-left: 0; border-top: 1px solid #3a2f22; } }
 @media (max-width: 47.99rem) { table.acts td:first-child { white-space: normal; } }
 </style>
@@ -62,7 +66,7 @@ kbd { font: inherit; padding: 0 4px; border: 1px solid var(--brand-rule); backgr
 <a href="#flasher"><i>01</i>M-Flasher<small>the program that does all of it</small></a>
 <a href="#switch"><i>02</i>Back up and switch<small>six steps, the backup first</small></a>
 <a href="#bootloader"><i>03</i>m-bootloader<small>a way back in from the FM-1's own keys</small></a>
-<a href="#rescue"><i>04</i>It won't start<small>what to try, in order</small></a>
+<a href="#rescue"><i>04</i>It won't start<small>what to try, and a Pico fix</small></a>
 </nav>
 </div>
 
@@ -109,7 +113,7 @@ and shows what would change. After writing, it checks what it wrote.</p>
 <div class="mg-head"><div class="mg-num" aria-hidden="true">03</div>
 <div><p class="mg-kick">Once per FM-1</p><h2 id="bootloaderh">Install m-bootloader</h2></div></div>
 <p class="mg-stand">The bootloader is the first small program the FM-1 runs. Julius Vitkauskas's replaces M-VAVE's and adds <em>a way into download mode from the FM-1's own keys</em>.</p>
-<p>With M-VAVE's bootloader, an FM-1 whose firmware does not start can only be reached with extra hardware (a Raspberry Pi Pico made into a USB_KEY dongle).
+<p>With M-VAVE's bootloader, an FM-1 whose firmware does not start can only be reached with extra hardware, <a href="#pico">a Raspberry Pi Pico</a> or <a href="#unbricker">a second instrument</a>.
 With m-bootloader it is two fingers:</p>
 <table class="acts">
 <thead><tr><th scope="col">Held while switching on</th><th scope="col">What happens</th></tr></thead>
@@ -147,8 +151,50 @@ With m-bootloader it is two fingers:</p>
 </ol>
 <p>With M-VAVE's bootloader, no backup, and a Mac: AISLING's own rescue script puts M-VAVE's firmware back from the command line.
 It is in the manual, under <a href="../manual/#recovering-an-fm-1-that-wont-start">Recovering an FM-1 that won't start</a>.</p>
-<p>If none of that reaches it, the USB_KEY dongle does: it forces the chip into download mode whatever is on it.
-It is described in <a href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener">m-bootloader's own pages</a>.</p>
+<p>If none of that reaches it, the chip has to be forced into download mode from outside. Below are two ways, <b>neither tried here</b>.</p>
+
+<h3 id="pico">With a Raspberry Pi Pico</h3>
+<div class="untried"><b>Before you start</b>
+<ul class="plain">
+<li><b>Not tried here.</b> This is one person's account of one FM-1. AISLING has not built or tested it.</li>
+<li><b>The guide is written for a different board,</b> the Seeed XIAO RP2040. The post names three differences from it: the board, the cable and no soldering. By that account the guide's own firmware file ran on a Pico; the post is the only evidence for that read here.</li>
+<li><b>A newer unit may not be covered.</b> The guide's example check shows the older memory chip (<code>856014</code>). FM-1s sold from late 2026 have another (<code>B36014</code>), and nothing read for this page says the route works on it.</li>
+<li><b>It puts M-VAVE's V15 on,</b> not what was there before. Install the firmware you want afterwards.</li>
+<li><b>At your own risk.</b> Neither AISLING nor M-VAVE supports it.</li>
+</ul></div>
+<p>A post by <b>u/M4XW3LL_X</b> on r/MVaveFM1, <a href="https://www.reddit.com/r/MVaveFM1/comments/1y5nzua/unbricked_my_fm1_with_a_raspberry_pi_pico/" target="_blank" rel="noopener">Unbricked my FM-1 with a Raspberry Pi Pico</a>,
+is the account this is taken from. The poster's FM-1 went black halfway through a flash of M-VAVE's V16 with M-UPGRADE, over Felucca.
+After that neither Windows nor Linux saw it, and no key combination or restart helped, though the charging light still worked.
+With a Pico and the <b>FM-1 Transporter</b> it started again, on V15. They describe themselves as not a hardware person.</p>
+<p><b>What they used:</b> an original Pico (RP2040) with its header pins on, a breadboard, jumper wires, and an old USB-A to USB-C <em>data</em> cable to cut up. No soldering.</p>
+<table class="acts">
+<thead><tr><th scope="col">Cable wire</th><th scope="col">Goes to</th></tr></thead>
+<tbody>
+<tr><td>Green (D+)</td><td><b>GP0</b>, the Pico's pin 1</td></tr>
+<tr><td>White (D−)</td><td><b>GP1</b>, pin 2</td></tr>
+<tr><td>Black (ground)</td><td><b>GND</b>, pin 3</td></tr>
+<tr><td>Red (5 V)</td><td><b>Nothing.</b> Tape over its end. The FM-1 runs on its own battery.</td></tr>
+</tbody>
+</table>
+<ol class="mg-steps">
+<li><strong>Charge the FM-1</strong>Fully, before anything else: it runs on its battery all the way through.</li>
+<li><strong>Wire it</strong>Cut the cable and strip the green, white and black wires. Put each in the same breadboard row as its pin, and hold it there by pushing a jumper wire's pin into the same hole. The USB-C end goes to the FM-1.</li>
+<li><strong>Get V15</strong>The guide restores V15, and M-VAVE's download now gives V16. <a href="https://web.archive.org/web/20261009203224id_/https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/FM-1.fwsc" target="_blank" rel="noopener">The Internet Archive's copy of V15</a> is the one AISLING's rescue script uses.</li>
+<li><strong>Follow the guide</strong><a href="https://github.com/Quixotic7/MvaveFM1Unbricker/blob/main/TRANSPORTER-GUIDE.md" target="_blank" rel="noopener">Quixotic7's Transporter guide</a> takes you from loading the board to a backup of the FM-1's memory, and writes V15 only after you type <b>WRITE</b>. Switch the FM-1 on when it says to.</li>
+</ol>
+<ul class="plain">
+<li><b>A separate route:</b> <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">kurogedelic's FM-1 Transporter</a>, which the guide's board program comes from, has a file built for the Pico
+(<code>fm1_transporter_pico.uf2</code>, marked untested) and its own tools. Follow its instructions from start to finish if you take it.</li>
+<li><b>Other Pico guides use other pins.</b> Take the wiring and the program from the same place, and don't mix them.</li>
+<li><b>Keep the backup.</b> It holds that FM-1's own settings and data.</li>
+</ul>
+<p class="credit">With thanks to <b>u/M4XW3LL_X</b> for the post; to <b>Quixotic7</b> and <b>kurogedelic</b> for the tools; and to <b>Rastapopolix</b>, whom the post credits with showing that a Pico works. The account of what happened, the parts and which wire goes to GP0, GP1 and GND are the post's. The pin numbers are the Pico's own. The rest is from the tools' pages, read on 26 November 2026.</p>
+
+<h3 id="unbricker">With a second FM-1, or an SMK-37</h3>
+<p>If you have, or can borrow, one that works, Julius Vitkauskas's <a href="https://jvitkauskas.github.io/m-apps/unbricker/" target="_blank" rel="noopener">M-Unbricker</a> repairs the dead one over a USB-C cable.
+It gives it m-bootloader and erases its old firmware and settings, so install a firmware afterwards.
+<b>AISLING isn't on its list</b> of firmwares the working one can be running: M-VAVE's own V15 and V16 are. Check <a href="https://jvitkauskas.github.io/m-apps/unbricker/" target="_blank" rel="noopener">the list on its page</a>, and put a listed one on first.</p>
+<p class="untried"><b>Not tried here</b> · M-Unbricker. This is from its own page, read on 26 November 2026.</p>
 </section>
 
 <div class="mg-fold">

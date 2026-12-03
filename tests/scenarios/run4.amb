@@ -1,0 +1,123 @@
+# (RUN4 CTL) the FM-1 as RUN4's controller (app/run4.c), RUN4's side played by the SDK's codec (`run4`, host/amb_host.c).
+# HELLO's mode: 0 controller, 1 local (the SDK's). Frame numbers: HELLO 1, BTN 2, ENC 3, POT 4, SYNC_REQ 5, LIST_PICK 6
+wait 500
+expect playing 1
+# nothing goes to RUN4 before its mode is first chosen
+run4expect none 1
+run4expect on_mode 0
+# OCT- + OCT+ tapped together: RUN4's mode; AISLING plays on
+press OCT-
+press OCT+
+wait 120
+release OCT-
+release OCT+
+wait 100
+run4expect on_mode 1
+run4expect got 1 1
+run4expect mode 0
+expect playing 1
+shot run4-waiting.png
+# unpaired: a button is not sent
+tap PLAY
+run4expect none 2
+# RUN4 answers: the SDK asks for everything and says where MASTER is
+run4 ack
+wait 100
+run4expect connected 1
+run4expect got 5 1
+run4expect got 4 1
+run4 page
+run4 status 1200 3 1 1
+run4 leds 10 2
+wait 100
+shot run4-page.png
+# a button, down and up
+tap PLAY
+run4expect btn 10 0
+run4expect got 2 2
+# OCT+ tapped alone: down and up, on letting go
+tap OCT+
+wait 50
+run4expect btn 13 0
+run4expect got 2 4
+# OCT- held: sent as held after a moment, then let go
+press OCT-
+wait 400
+run4expect btn 12 1
+release OCT-
+wait 50
+run4expect btn 12 0
+# keys: notes on channel 1, F3 = 53
+key 0 down
+wait 30
+run4expect on 53
+key 0 up
+wait 30
+run4expect off 53
+# K1 turned, then RUN4's value for it: the big view
+turn K1 3
+wait 50
+run4expect enc 3 1
+run4 value 0 12000 75%
+wait 60
+shot run4-big.png
+wait 1500
+shot run4-tiles-again.png
+# a list; HOME picks (the SDK's), and closes it
+run4 list 2
+wait 60
+shot run4-list.png
+tap HOME
+wait 50
+run4expect got 6 1
+wait 60
+shot run4-list-closed.png
+run4 toast Saved_to_slot_3 20
+wait 60
+shot run4-toast.png
+# a key held when leaving: its note off still goes; RUN4 is told local
+key 5 down
+wait 30
+run4expect on 58
+press OCT-
+press OCT+
+wait 120
+release OCT-
+release OCT+
+wait 100
+run4expect on_mode 0
+run4expect off 58
+key 5 up
+wait 1200
+run4expect mode 1
+expect playing 1
+shot run4-back.png
+# a long hold of the pair is not a tap (5 s is the update mode: not tried here)
+press OCT-
+press OCT+
+wait 1800
+release OCT-
+release OCT+
+wait 100
+run4expect on_mode 0
+# back in, then the cable pulled: waiting again, nothing sent
+run4 zero
+press OCT-
+press OCT+
+wait 120
+release OCT-
+release OCT+
+wait 100
+run4expect on_mode 1
+run4 ack
+wait 100
+run4expect connected 1
+run4 usb 0
+wait 100
+run4expect connected 0
+tap PLAY
+run4expect none 2
+shot run4-nocable.png
+run4 usb 1
+wait 1200
+run4expect got 1 1

@@ -44,6 +44,8 @@ CFLAGS = ["-Os", "-ffunction-sections", "-fno-builtin", "-Wall", "-Wno-unused-fu
 FPU = ["-mcpu=r3", "-mfprev1", "-ffp-contract=off"]
 # the instrument: a separate unit at -O2
 O2_UNITS = ["dsp/amb.c"]
+# the RUN4 CTL SDK (MIT, firmware/src/run4ctl): units of their own at -Os (their helpers' names would clash in main.c)
+OS_UNITS = ["run4ctl/run4ctl.c", "run4ctl/r4p.c"]
 LINE = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*\t(.*)$")
 
 # SDK files of AC79NN_SDK_V1.2.1_2023-12-13 (the tested version)
@@ -63,7 +65,7 @@ PRODUCT = "FM-1_353000000"          # package identity; release builds are FM-1_
 BOARDS = {
     "fm1": dict(model="FM-1", out=OUT, flags=[], slot=APP_SLOT, ram_spare=0, stem="aisling", pin_guard=False),
     "smk37": dict(model="SMK-37 Elite", out=OUT / "smk37", flags=["-DAISLING_BOARD_SMK37=1", "-DAISLING_SMK_DIAG=1", "-Ifirmware/hal/smk37"],
-                  slot=fm1pkg_make.BOARDS["smk37"]["app_slot"], ram_spare=2048, stem="aisling-smk37-elite",
+                  slot=fm1pkg_make.BOARDS["smk37"]["app_slot"], ram_spare=1536, stem="aisling-smk37-elite",
                   pin_guard=True),
 }
 # The FM-1's hardware headers: their pins are the FM-1's, and on the SMK-37 Elite the same pins are other things
@@ -267,6 +269,10 @@ def build_app():
         o = OUT / "o2" / (u.replace("/", "_")[:-2] + ".o")
         units.append(("cc", *o2, *deps_flags(o.with_suffix(".d")), "-c", FW / "src" / u, "-o", o))
         objs.append(o)
+    for u in OS_UNITS:
+        o = OUT / "o2" / (u.replace("/", "_")[:-2] + ".o")
+        units.append(("cc", *flags, "-I", FW / "src" / "run4ctl" / "shim", "-c", FW / "src" / u, "-o", o))
+        objs.append(o)
     tc_all(*units)
     elf = OUT / "amb.elf"
     # unreferenced functions (each in its own section: -ffunction-sections) are dropped: the DSP keeps
@@ -336,7 +342,7 @@ def check(img, syms, dis, rt):
     bss = sym("_bss_end") - 0x01C08000
     pool = sym("_pool_end") - sym("_pool_start")
     notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}")
-    if 96 * 1024 - bss < BOARD["ram_spare"]:     # the FM-1: no overflow; the SMK: >= 2 KiB spare
+    if 96 * 1024 - bss < BOARD["ram_spare"]:     # the FM-1: no overflow; the SMK: >= 1.5 KiB spare (2 KiB until 1.8: RUN4's state)
         errors.append("RAM region overflow" if bss > 96 * 1024 else
                       f"RAM headroom {96 * 1024 - bss} B < {BOARD['ram_spare']} B")
     if 0x54000 - pool < 8192:                     # keep >= 8 KiB of the pool spare

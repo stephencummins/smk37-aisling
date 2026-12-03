@@ -65,6 +65,13 @@ shot screen-grid.png
 key w12 up
 release REC
 wait 300
+# (1.8) the idle quilt: the Aisling page, 10 s untouched
+quilt 1
+wait 11000
+expect quilt 1
+shot screen-quilt.png
+quilt 0
+wait 300
 # the launch screen (its last frame)
 splash 25
 shot screen-launch.png

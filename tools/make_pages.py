@@ -7,9 +7,12 @@ files go to GitHub Pages too (https://stephencummins.github.io/fm1-aisling/), wh
   favicon.svg, favicon-32.png, apple-touch-icon.png, mark.png, site.css, wall.js, fonts/
                               the harp, the bar, the look and the fonts every page shares (web/brand, tools/site_brand.py)
   _headers, _redirects        Cloudflare's (web/brand); GitHub Pages serves them as two stray files
+  sitemap.xml, robots.txt     every page, for search engines (write_sitemap)
   404.html                    the page for an address the site does not have (web/brand); both hosts use it
+  llms.txt                    the site in short, for assistants (web/brand/llms.txt, written by hand: a new page, or
+                              a change to what has been tried, goes in there too)
   visualiser/                 the visualiser (web/visualiser)
-  index.html                  the root: what AISLING is, then the three things it runs on (site_brand.PRODUCTS), each
+  index.html                  the root: what AISLING is, then its four parts (site_brand.PRODUCTS), each
                               drawn, with how far it has got and its pages; the bar's switch goes between them too
   fm1/index.html              the FM-1's page: what AISLING is, and the ways in: install, try, the visualiser; then the
                               help (manual, controls, cheat sheet, troubleshooting), the download and the source
@@ -63,7 +66,7 @@ from make_site import product_of, strip_module  # noqa: E402  (Felucca's: the pa
 REPO = "https://github.com/stephencummins/fm1-aisling"
 FX1_REPO, FX1_VERSION = "https://github.com/stephencummins/fx1-aisling", "1.1"           # its release
 FX1_SHA256 = "41ae37d3d478737c73df32b87de1661d3cb7efd8883319f5b26c2baa011e0d1c"           # aislingfx-1.1.fwsc, its asset
-SMK37_REPO, SMK37_VERSION = "https://github.com/stephencummins/smk37-aisling", "1.4.1"  # the Elite's
+SMK37_REPO, SMK37_VERSION = "https://github.com/stephencummins/smk37-aisling", "1.6"  # the Elite's
 BY = 'by CÚ_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a>'
 
 LANDING = """<!doctype html>
@@ -175,10 +178,10 @@ p.small { color: var(--brand-muted); font-size: 12.5px; }
 </section>
 <section id="voxbox" aria-labelledby="voxboxh">
 <div class="mg-num" aria-hidden="true">05</div>
-<a class="mg-tile" href="screen/" tabindex="-1"><img src="screen/img/over-fm1.jpg" width="1280" height="720" loading="lazy" alt="A small touch screen on a stand above the FM-1, showing the landscape in mauve, pink and gold"></a>
+<a class="mg-tile" href="voxbox/" tabindex="-1"><img src="voxbox/img/over-fm1.jpg" width="1280" height="720" loading="lazy" alt="A small touch screen on a stand above the FM-1, showing the landscape in mauve, pink and gold"></a>
 <h2 id="voxboxh">Voxbox</h2>
 <p>A touch screen beside the FM-1: the landscape, the FM-1's own screen bigger, its knobs under your finger. A kit you put together.</p>
-<p class="mg-go"><a class="btn go" href="screen/">See the screen</a></p>
+<p class="mg-go"><a class="btn go" href="voxbox/">See the VOXBOX</a></p>
 </section>
 <section id="cheat" aria-labelledby="cheath">
 <div class="mg-num" aria-hidden="true">06</div>
@@ -406,7 +409,7 @@ CHOOSER = """<!doctype html>
 .band .mg-head { margin-bottom: 18px; }
 .posts { margin: 14px 0 0; font: 600 22px/1.2 var(--brand-display); letter-spacing: .02em; text-transform: uppercase; }
 .posts b { color: var(--brand-green); font-weight: 600; }
-#store .mg-num, #new .mg-num, #app .mg-num { font-size: clamp(56px, 8vw, 104px); text-transform: uppercase; }
+#store .mg-num, #new .mg-num, #run4 .mg-num, #app .mg-num { font-size: clamp(56px, 8vw, 104px); text-transform: uppercase; }
 #app .how { margin: 22px 0 10px; font: 600 22px/1.1 var(--brand-display); text-transform: uppercase; }
 #app .mg-split { align-items: center; }
 .band .shot { display: block; border: 1px solid var(--brand-rule); }
@@ -429,7 +432,7 @@ CHOOSER = """<!doctype html>
                       51% { transform: translateY(0); opacity: 1; } 52%, 100% { transform: translateY(0); opacity: 0; } }
 @keyframes cup-plop { 0%, 51% { transform: translateY(0); opacity: 0; } 52% { opacity: 1; } 55% { transform: translateY(-2px); opacity: 0; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cup .mug, .cup .lump, .cup .plop, .cup .steam rect { animation: none; } .cup .steam rect { opacity: .6; } }
-.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--brand-rule); }
+.parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--brand-rule); }
 .part { display: flex; flex-direction: column; min-width: 0; background: var(--brand-ground); }
 .part > a { display: block; flex: 1; padding: 16px 16px 12px; color: var(--brand-ink); text-decoration: none; }
 .part > a:hover { background: var(--brand-strip); color: var(--brand-ink); }
@@ -438,8 +441,9 @@ CHOOSER = """<!doctype html>
 .pic svg { display: block; width: 100%; height: 100%; }
 .pic svg text { display: none; }
 .pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pic img.photo { object-fit: cover; }
 .part .mg-num { margin: 0 0 14px; font-size: clamp(60px, 7vw, 92px); -webkit-text-stroke-width: 1.5px; }
-.part h2 { margin: 0 0 6px; font: 600 clamp(30px, 3.4vw, 42px)/1 var(--brand-display); letter-spacing: .04em; text-transform: uppercase; }
+.part h2 { margin: 0 0 6px; font: 600 clamp(30px, 3vw, 38px)/1 var(--brand-display); letter-spacing: .04em; text-transform: uppercase; }
 .part > a:hover h2 { color: var(--brand-green); }
 .state { margin: 0 0 8px; font-size: 12px; letter-spacing: .03em; color: var(--brand-rust); }
 .state.out { color: var(--brand-green); }
@@ -504,9 +508,9 @@ p.small { margin: 0; color: var(--brand-muted); font-size: 12.5px; }
 
 <section class="mg-feat band store" id="store" aria-labelledby="storeh">
 <div class="mg-head"><div class="mg-num" aria-hidden="true">Store</div>
-<div><p class="mg-kick">The store · coming soon</p><h2 id="storeh">Skins for the FM-1</h2></div></div>
-<p class="mg-stand">Vinyl skins, printed and cut by hand, <em>for any case colour and any firmware</em>, with the gear that goes with it.</p>
-<p class="posts">Posted to <b>the UK</b>, <b>the US</b>, <b>France</b>, <b>Germany</b> and <b>Spain</b></p>
+<div><p class="mg-kick">The store · open now</p><h2 id="storeh">Skins for the FM-1</h2></div></div>
+<p class="mg-stand">Vinyl skins and decals, printed and die-cut, <em>for any case colour and any firmware</em>, with the gear that goes with it.</p>
+<p class="posts">Posted to <b>the UK</b>, <b>the US</b> and <b>20 EU countries</b></p>
 <ul class="skins">
 <li><a href="https://store.stephen8n.com/#p-swatch"><img src="skins/swatch.webp" width="640" height="382" loading="lazy" alt="The Swatch skin on a cool grey FM-1"><span>Swatch</span></a></li>
 <li><a href="https://store.stephen8n.com/#p-flightdeck"><img src="skins/flightdeck.webp" width="640" height="382" loading="lazy" alt="The Flight Deck skin on a cool grey FM-1"><span>Flight Deck</span></a></li>
@@ -518,15 +522,99 @@ p.small { margin: 0; color: var(--brand-muted); font-size: 12.5px; }
 <li><a href="https://store.stephen8n.com/#p-brush"><img src="skins/brush.webp" width="640" height="382" loading="lazy" alt="The Brush skin on a black and green FM-1"><span>Brush</span></a></li>
 </ul>
 <p class="mg-go" style="margin:18px 0 8px"><a class="btn go big" href="https://store.stephen8n.com/">Look around the store</a></p>
-<p class="mg-small">The test prints come first; checkout isn't open yet.</p>
+<p class="mg-small">Open since 27 November 2026. £14.99 a skin. Postage, per order: free in the UK, £6.99 to the US, £7.99 to the EU.</p>
+</section>
+
+<section class="mg-feat band" id="run4" aria-labelledby="run4h">
+<div class="mg-head"><div class="mg-num" aria-hidden="true">1.7</div>
+<div><p class="mg-kick">What's new · AISLING 1.7 · November 2026</p><h2 id="run4h">The FM-1 plays RUN4</h2></div></div>
+<div class="mg-split">
+<div>
+<p class="mg-stand">Tap OCT− and OCT+ together and the FM-1 becomes <em>a controller for RUN4 – Tape &amp; Texture Machine</em> on an iPad, down one USB cable. AISLING keeps playing underneath. Tap them again to come back.</p>
+<ul>
+<li><b>RUN4's page on the FM-1's screen.</b> Four values as tiles, a big view as you turn one, its lists and its messages.</li>
+<li><b>Knobs and keys.</b> The four knobs turn the page's four values; the keys play RUN4.</li>
+<li><b>Nothing new to learn.</b> Hold OCT− and OCT+ for five seconds and it's still an update, as before.</li>
+</ul>
+<p class="mg-go"><a class="btn go big" href="install/">Install 1.7</a> <a class="btn" href="manual/#run4">How it works</a></p>
+<p class="mg-small">Tried with RUN4 1.9 on an iPad and one FM-1: the page, the knobs, the keys and page changes work. RUN4's lists and its lights are untried. Not in the browser emulator or the plugin.</p>
+</div>
+<figure class="shot" style="margin:0"><video src="img/run4.mp4" poster="img/run4-poster.jpg" width="960" height="1708" controls playsinline preload="none" style="display:block;width:auto;max-width:100%;height:auto;max-height:min(78vh,720px);margin:0 auto"></video><figcaption class="mg-small">13 seconds: the FM-1's knobs turning RUN4's TAPE page on the iPad.</figcaption></figure>
+</div>
+<div id="run4-howto" style="margin-top:28px">
+<p class="mg-kick">Update · 30 November 2026</p>
+<p class="mg-small" style="margin:0 0 12px">A 42-second how-to: switching RUN4 mode on, the page, the knobs and keys, and getting back to AISLING.</p>
+<figure class="shot" style="margin:0"><video src="img/run4-howto.mp4" poster="img/run4-howto-poster.jpg" width="1280" height="720" controls playsinline preload="none" style="display:block;width:100%;max-width:960px;height:auto;margin:0 auto"></video><figcaption class="mg-small">The voice is generated (Gemini).</figcaption></figure>
+</div>
+</section>
+
+<section class="mg-feat band" id="rec" aria-labelledby="rech">
+<div class="mg-head"><div class="mg-num" aria-hidden="true">Rec</div>
+<div><p class="mg-kick">New · November 2026 · works with AISLING as it is</p><h2 id="rech">Record what you play, as notes</h2></div></div>
+<p class="mg-stand">AISLING sends every note it plays out of the FM-1's USB socket, <em>each layer on its own channel</em>. Catch them as MIDI, two ways, and edit the piece or play it on another instrument.</p>
+<ul class="mg-small" style="margin:0 0 14px; padding-left:1.2rem">
+<li><b>Into Ableton Live.</b> The FM-1 plugged into the computer: a MIDI track for each layer, Monitor Off, record. The sound goes on an audio track beside them, in time with the set.</li>
+<li><b>With no computer, on the VOXBOX.</b> Tap REC on the touch screen and the piece goes onto its card as a MIDI file: a track a layer, in the FM-1's tempo, starting at the first note. Take it off later and drag it into any DAW. New in VOXBOX build 28.</li>
+<li><b>Nothing to install on the FM-1.</b> Both use the MIDI that AISLING already sends. MIDI out is on unless you turned it off, in GLO's Setup page.</li>
+</ul>
+<p class="mg-go"><a class="btn go big" href="record/#notes">Record into Ableton</a> <a class="btn" href="voxbox/#rec">Record on the VOXBOX</a></p>
+<p class="mg-small">The VOXBOX records the notes, not the sound; Ableton can take both. Tried with Ableton Live 12 and AISLING 1.6.1; the VOXBOX on one box with one FM-1.</p>
 </section>
 
 <section class="mg-feat band" id="new" aria-labelledby="newh">
 <div class="mg-head"><div class="mg-num" aria-hidden="true">New</div>
-<div><p class="mg-kick">What's new · AISLING 1.5 · November 2026</p><h2 id="newh">Sound packs: eight more pieces at a time</h2></div></div>
-<p class="mg-stand">A pack sits on the FM-1 <em>beside AISLING's own eight</em>: turn PRESET past the eighth piece and you are in it. The first is Saints &amp; Sinners, chant and the Delta's blues with Ireland between them.</p>
-<p class="mg-go"><a class="btn go big" href="packs/">Hear Saints &amp; Sinners</a></p>
-<p class="mg-small"><b>Listening needs no FM-1.</b> Putting a pack on needs AISLING 1.5, Chrome or Edge and a USB cable; <a href="install/">update the FM-1</a> first. With no pack on, 1.5 plays as 1.4.1 did.</p>
+<div><p class="mg-kick">Also new · AISLING 1.6 · November 2026</p><h2 id="newh">Sounds of your own</h2></div></div>
+<p class="mg-stand">A piece in a sound pack can now bring <em>a sound the FM-1 never had</em>: a Patch, for the drone, the harps or the flute. Shape one by ear with AISLING as a plugin in your DAW, and hear it on the FM-1 as you go.</p>
+<ul class="mg-small" style="margin:0 0 14px; padding-left:1.2rem">
+<li><b>Patch voices.</b> Sixteen numbers make a sound: two oscillators, FM, a sub, noise, the filter, the attack.</li>
+<li><b>AISLING as a plugin.</b> The FM-1's own engine as a VST3, an Audio Unit and an app. Built from <a href="https://github.com/stephencummins/fm1-aisling/tree/main/plugin">source</a> for now; there is no download yet.</li>
+<li><b>A piece at a time.</b> The <a href="packs/">Packs page</a> adds or removes a pack's pieces one by one.</li>
+<li><b>A light screen.</b> AISLING's own eight show on white on a new FM-1. An FM-1 with saved pieces keeps the screen it had.</li>
+<li><b>A richer screen (1.6.1).</b> The screen starts with M-VAVE's own full settings: stronger black, richer colours, where some FM-1s were pale.</li>
+<li><b>The update shows on the FM-1.</b> While a later update is written, the screen says UPDATING, with how far it has got.</li>
+</ul>
+<p class="mg-go"><a class="btn go big" href="install/">Install 1.7</a> <a class="btn" href="packs/">Hear Saints &amp; Sinners</a></p>
+<p class="mg-small">Installing needs Chrome or Edge and a USB cable. Your saved pieces and your pack stay. With no pack, or a pack without patches, 1.6 sounds as 1.5 did.</p>
+</section>
+
+<section class="mg-feat band" id="loader" aria-labelledby="loaderh">
+<div class="mg-head"><div class="mg-num" aria-hidden="true">Box</div>
+<div><p class="mg-kick">Also new · VOXBOX · November 2026</p><h2 id="loaderh">Firmware from a card</h2></div></div>
+<div class="mg-split">
+<div>
+<p class="mg-stand">The VOXBOX, the touch screen kit beside the FM-1, now <em>puts firmware on it from a microSD card</em>. Touch a package, INSTALL, SURE?. No computer.</p>
+<ul>
+<li><b>A shelf of firmware.</b> Copy <code>.fwsc</code> packages into a folder on the card, up to 20. Change to another and back the same way.</li>
+<li><b>Tried with five.</b> AISLING 1.5, AISLING FX-1 1.1, Choralroot 0.41, Handy-1 0.3.0 and FMini-1 2.6.0. Others are untried.</li>
+<li><b>A landscape that answers.</b> A touch drops paint, a drag leaves a swirl.</li>
+</ul>
+<p class="mg-go"><a class="btn go big" href="voxbox/#card">How it works</a> <a class="btn" href="voxbox/#get">Get one</a></p>
+<p class="mg-small">The FM-1 needs firmware with Felucca's updater on it already, as AISLING has; a stock FM-1 gets its first AISLING from a computer. Tried on one box with two FM-1s.</p>
+</div>
+<a class="shot" href="voxbox/#card" tabindex="-1"><img src="img/voxbox-loader.webp" width="1000" height="1000" loading="lazy" alt="The VOXBOX in a tray of Lego bricks, showing a list of five firmware packages and the buttons INSTALL, MORE and BACK"></a>
+</div>
+</section>
+
+<section class="mg-feat band" id="vibe" aria-labelledby="vibeh">
+<div class="mg-head"><div class="mg-num" aria-hidden="true">Vibe</div>
+<div><p class="mg-kick">Also new · AISLING for VIBE FM 1.7 · November 2026</p><h2 id="vibeh">Sound packs, Patch, and play it from your DAW</h2></div></div>
+<p class="mg-stand">AISLING also runs with no FM-1, as a firmware for The Firmware Hub's VIBE FM: in its plugin and in its Playground. 1.7 moves it onto the FM-1's engine and brings <em>sound packs and the Patch voice</em> with it.</p>
+<ul class="mg-small" style="margin:0 0 14px; padding-left:1.2rem">
+<li><b>Sixteen pieces.</b> AISLING's eight, then a sound pack's eight. Saints &amp; Sinners is built in.</li>
+<li><b>A pack of your own.</b> K6 opens the Packs list: the VIBE's card and USB sticks, the plugin's folder, or a folder given to the browser. Any pack on the <a href="packs/">Packs page</a> downloads as an <code>.aispack</code> file it takes.</li>
+<li><b>Patch.</b> The Drone, both Sequences and the Lead each have a voice of sixteen numbers, on four pages of their own.</li>
+<li><b>By MIDI channel</b> (since 1.3). Channels 1 and 2 play the flute, 3 and 4 pluck the two harps, and program changes 0 to 15 choose the piece. In Strudel: <a href="strudel/">strdltn Live[code]</a>.</li>
+</ul>
+<p class="mg-go"><a class="btn go big" href="https://github.com/stephencummins/vibe-aisling/releases/latest">Get 1.7</a> <a class="btn" href="https://github.com/stephencummins/vibe-aisling/blob/main/vibe/README.md#sound-packs-and-patch-17">How it works</a></p>
+<p class="mg-small">Tried in the VIBE FM VST and in the browser Playground, not yet on a VIBE. AISLING's own eight pieces sound as they did in 1.3.</p>
+</section>
+
+<section class="mg-feat band" id="zodiac" aria-labelledby="zodiach">
+<div class="mg-head"><div class="mg-num" aria-hidden="true">Zodiac</div>
+<div><p class="mg-kick">Also new · Zodiac 1.0 · November 2026</p><h2 id="zodiach">Switch it on and it plays</h2></div></div>
+<p class="mg-stand">Zodiac is a second firmware for the FM-1, separate from AISLING. Each sign of the zodiac is <em>a picture and a piece of music that composes itself</em>, so it never repeats. A good first firmware, as there is nothing to learn before it sounds, and one to leave running: left alone it goes round all twelve signs in six hours. Hold the lower buttons for effects.</p>
+<p class="mg-go"><a class="btn go big" href="https://zodiac.stephen8n.com/">See Zodiac</a> <a class="btn" href="https://zodiac.stephen8n.com/emu/">Play it in the browser</a></p>
+<p class="mg-small">An FM-1 holds one firmware at a time. Zodiac's install page puts it on, and this site's puts AISLING back; either can put M-VAVE's own back.</p>
 </section>
 
 <section class="mg-feat band" id="app" aria-labelledby="apph">
@@ -550,7 +638,7 @@ p.small { margin: 0; color: var(--brand-muted); font-size: 12.5px; }
 <p class="mg-small">It sounds even with the phone's silent switch on. For a skin, tap the menu button in the corner and choose one under Decal. Once it has been opened from its icon, it works with no connection.</p>
 </section>
 
-<h2 class="ask band"><small>three firmwares</small>Which have you got?</h2>
+<h2 class="ask band"><small>three firmwares and a screen</small>Which have you got?</h2>
 <div class="parts">
 __PARTS__
 </div>
@@ -568,18 +656,6 @@ __PARTS__
   <img src="img/screen-main.png" width="240" height="240" loading="lazy" alt="The main screen: the chord's name among orbiting dots, the five layers' meters, the two harps' lanes">
   <img src="img/screen-perform.png" width="240" height="240" loading="lazy" alt="PERFORM at rest: a map of the 27 effects, a green triskele, and Filter, Wet, Energy and Chorus on the knobs">
 </div>
-</div>
-</section>
-
-<section class="mg-feat band" aria-labelledby="voxboxh">
-<div class="mg-head"><div class="mg-num" aria-hidden="true">05</div>
-<div><p class="mg-kick">The add-on screen</p><h2 id="voxboxh">Voxbox</h2></div></div>
-<div class="mg-split">
-<div>
-<p class="mg-stand">A touch screen for the FM-1 that <em>paints what it plays</em>. A kit you put together.</p>
-<p class="mg-go" style="margin:0"><a class="btn go big" href="screen/">See the screen</a></p>
-</div>
-<a class="shot" href="screen/" tabindex="-1"><img src="screen/img/over-fm1.jpg" width="1280" height="720" loading="lazy" alt="A small touch screen on a stand above the FM-1, showing the landscape in mauve, pink and gold"></a>
 </div>
 </section>
 
@@ -615,6 +691,10 @@ PART_CARDS = (
      "faders the mix.",
      (("download", SMK37_REPO + "/releases/tag/v__SMK37__", True), ("controls", "smk37/controls/", False),
       ("manual", "smk37/manual/", False))),
+    ("voxbox", "build 28 · a kit you put together", True,
+     "A touch screen beside the FM-1: the landscape it paints, its own screen bigger, its knobs and effects under your "
+     "finger, firmware put on from a card, and what it plays recorded to the card.",
+     (("see it", "voxbox/", True), ("get one", "voxbox/#get", False), ("lego tray", "voxbox/tray/", False))),
 )
 
 # the controls pages: an FM-1 drawn, in its colours, then a table of the controls
@@ -1141,6 +1221,8 @@ def controls_page(kind, svg_path):
 # AISLING's words on FX-1's page. Its "Back to the stock firmware" becomes "Going back", pointing at AISLING's page
 FX1_INSTALL_EDITS = (
     ("<title>Install · AISLING</title>", "<title>Install · AISLING FX-1</title>"),
+    ('content="Install AISLING, free ambient firmware, on an M-VAVE FM-1 from the browser:',
+     'content="Install AISLING FX-1, effects box firmware, on an M-VAVE FM-1 from the browser:'),
     ("put AISLING on your FM-1</p>", "put AISLING FX-1 on your FM-1</p>"),
     ("<h1>Install <span>AISLING</span></h1>", "<h1>Install <span>FX-1</span></h1>"),
     ('href="../manual/#recovering', 'href="../../manual/#recovering'),
@@ -1248,6 +1330,16 @@ def check_visualiser_bar():
             raise SystemExit(f"web/visualiser/index.html: its {cls} differs from tools/site_brand.py's:\n  {found}\n  {want}")
 
 
+def write_sitemap(out):
+    """sitemap.xml, every page a search engine may list (not those marked noindex), and robots.txt, which names it"""
+    pages = [p for p in sorted(out.rglob("index.html")) if not re.search(r'name="robots"[^>]*noindex', p.read_text(encoding="utf-8"))]
+    urls = "".join(f"  <url><loc>{SITE}{p.parent.relative_to(out).as_posix() + '/' if p.parent != out else ''}</loc></url>\n"
+                   for p in pages)
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                     f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
+
+
 def main(pkg, version, out, smk37=None, fx1=None):
     check_visualiser_bar()
     pkg, out = Path(pkg), Path(out)
@@ -1297,11 +1389,12 @@ def main(pkg, version, out, smk37=None, fx1=None):
     shutil.copy(SRC / "docs" / "card.png", out / "img" / "card.png")
     shutil.copy(SRC / "docs" / "card-fx1.png", out / "img" / "card-fx1.png")
     shutil.copy(SRC / "web" / "visualiser" / "share.jpg", out / "img" / "visualiser.jpg")
-    # the root: the three parts, each drawn
+    # the root: the four parts, each drawn or pictured
     pics = {"fm1": drawing(SRC / "docs" / "img" / "fm1-controls.svg"),
             "fx1": '<img src="img/fx1-photo.webp" width="984" height="590" alt="">',     # docs/img: CÚ_STE's FM-1, skinned
             "smk37": drawing(smk37 / "img" / "smk37-panel.svg").replace('<svg ', '<svg data-skin="grey" ', 1) if smk37
-            else f'<img src="{SMK37_AWAY}img/smk37-panel.svg" alt="">'}
+            else f'<img src="{SMK37_AWAY}img/smk37-panel.svg" alt="">',
+            "voxbox": '<img class="photo" src="voxbox/img/over-fm1.jpg" width="1280" height="720" alt="">'}
     (out / "index.html").write_text(stamp(CHOOSER.replace("__PARTS__", part_cards(version, pics)).replace("__SITE__", SITE)
                                           .replace("__BY__", BY), "", None, None), encoding="utf-8")
     # the FM-1's page, written as if at the root (as it was) and moved down one
@@ -1364,20 +1457,39 @@ def main(pkg, version, out, smk37=None, fx1=None):
     if not smk37:
         v = out / "visualiser" / "index.html"
         v.write_text(v.read_text(encoding="utf-8").replace(f'href="{SITE}smk37/"', f'href="{SMK37_AWAY}"'), encoding="utf-8")
-    # the add-on screen's page and its pictures
-    shutil.copytree(SRC / "web" / "screen", out / "screen")
-    (out / "screen" / "index.html").write_text(stamp((SRC / "web" / "screen" / "index.html").read_text(encoding="utf-8"), "../", "screen"),
+    # VOXBOX, the touch screen: its page, its pictures and builds, and its Lego tray's page
+    shutil.copytree(SRC / "web" / "voxbox", out / "voxbox")
+    (out / "voxbox" / "index.html").write_text(stamp((SRC / "web" / "voxbox" / "index.html").read_text(encoding="utf-8"), "../", None, "voxbox"),
                                                encoding="utf-8")
+    (out / "voxbox" / "tray" / "index.html").write_text(
+        stamp((SRC / "web" / "voxbox" / "tray" / "index.html").read_text(encoding="utf-8"), "../../", "tray", "voxbox"), encoding="utf-8")
+    # it was at screen/: Cloudflare sends that on (web/brand/_redirects); GitHub Pages ignores that file, so a page does
+    (out / "screen").mkdir()
+    (out / "screen" / "index.html").write_text(
+        f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>VOXBOX has moved</title>\n'
+        f'<link rel="canonical" href="{SITE}voxbox/">\n<meta http-equiv="refresh" content="0; url=../voxbox/">\n'
+        f'<meta name="robots" content="noindex">\n</head>\n<body>\n<p>The VOXBOX page is now at <a href="../voxbox/">{SITE}voxbox/</a>.</p>\n'
+        f'<script>location.replace("../voxbox/" + location.hash)</script>\n</body>\n</html>\n', encoding="utf-8")
     # the support page: M-Flasher and m-bootloader
     (out / "support").mkdir()
     (out / "support" / "index.html").write_text(stamp((SRC / "web" / "support" / "index.html").read_text(encoding="utf-8"), "../", "support"),
                                                 encoding="utf-8")
+    # the record page: an FM-1 into Ableton Live
+    (out / "record").mkdir()
+    (out / "record" / "index.html").write_text(stamp((SRC / "web" / "record" / "index.html").read_text(encoding="utf-8"), "../", "record"),
+                                               encoding="utf-8")
+    # Strudel in VS Code (strdltn), and the patch bench plug-in
+    for name in ("strudel", "plugin"):
+        (out / name).mkdir()
+        (out / name / "index.html").write_text(stamp((SRC / "web" / name / "index.html").read_text(encoding="utf-8"), "../", name),
+                                               encoding="utf-8")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "web" / "words", out / "words")
     (out / ".nojekyll").write_text("")
+    write_sitemap(out)
     print(f"site: {out}: index.html, fm1/ (and controls/), fx1/ (controls/, manual/, install/ ({fx1_product})), "
           f"smk37/ {'(from ' + str(smk37) + ')' if smk37 else '(not here: ' + SMK37_AWAY + ')'}, install/ ({product}), "
-          f"manual/, cheat/, emu/, editor/, visualiser/, screen/, words/, firmware/{name} ({len(raw)} B) "
+          f"manual/, cheat/, emu/, editor/, visualiser/, voxbox/ (and tray/), words/, firmware/{name} ({len(raw)} B) "
           f"and {fx1_name} ({len(fx1_raw)} B)")
 
 
