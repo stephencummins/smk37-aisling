@@ -205,7 +205,7 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <main class="bench">
 <div class="strip">
 <p class="lab"><b>aisling</b> · Irish ambient for the M-VAVE SMK-37 Elite</p>
-<p class="lab">v1.8.1 · __BY__</p>
+<p class="lab">v1.8.2 · __BY__</p>
 </div>
 
 <div class="mg-cover">
@@ -269,13 +269,13 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <li><b>The way back</b> to M-VAVE's firmware is proven: off, and on again.</li>
 </ol>
 <p class="mg-go"><a class="btn go big" href="manual/#s11">How to install</a></p>
-<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.8.1</a> · <a href="__REPO__/releases/tag/v1.8.2">1.8.2, a pre-release</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
+<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.8.2</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
 </section>
 
 <section class="mg-fold" aria-label="More about AISLING on the Elite">
-<details><summary>1.8.1 <small>on one Elite</small></summary><div class="mg-in">
-<p><strong>1.8.2 is a pre-release:</strong> the FM-1's 1.8.2 look on the Elite's screen, the harp whose strings are the layers' meters. Only the look changed. Its package has not been installed on an Elite. The screens shown on this page are 1.8.2's.</p>
-<p><strong>1.8 is installed on one Elite.</strong> It is the FM-1's AISLING 1.8 on the Elite's controls: 1.7's RUN4 controller mode
+<details><summary>1.8.2 <small>on one Elite</small></summary><div class="mg-in">
+<p><strong>1.8.2 is installed on one Elite.</strong> It is the FM-1's 1.8.2 look on the Elite's screen, the harp whose strings are the layers' meters. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at.</p>
+<p>Under it is 1.8.1, which is the FM-1's AISLING 1.8 on the Elite's controls: 1.7's RUN4 controller mode
 (OCTAVE− and OCTAVE+ tapped together) and 1.8's screens, on top of 1.6.
 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints &amp; Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. 1.8.1, the same with the pads' lights in the screen's four colours (orange, green, dark blue, white), was installed on that Elite the same day, over 1.8, with the saved pieces and the pack as they were; the lights' new colours were not recorded as looked at.
 1.6 was tested on that Elite by 26 November 2026, all OK. A pack is kept in four more sectors of the stock presets, so take the
