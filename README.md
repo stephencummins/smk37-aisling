@@ -22,6 +22,8 @@ held, and its 4 faders set the mix.
 
 It is for the **SMK-37 Elite** only: not the SMK-37 Pro, and not the MKE-P37.
 
+**1.8.2 is a pre-release.** It is the FM-1's 1.8.2 look on the Elite's screen: the main screen drawn around a harp whose five strings are the layers' meters, torcs for the knobs, a triskele before every page's name, purple for Sequence 2 and a more Celtic quilt. Only the look changed. **Its package has not been installed on an Elite**; it is on the [releases page](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.8.2), identity `SMK-37 Elite_353182`. The screenshots here are 1.8.2's.
+
 **Status: 1.8.1.** This is AISLING 1.8, the FM-1's, on the Elite's controls: 1.7's RUN4 controller mode and 1.8's screens, on top of 1.6. **1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4.** 1.8.1, the same with the pads' lights in the screen's four colours (orange, green, dark blue, white), was installed on that Elite the same day, over 1.8, with the saved pieces and the pack as they were; the lights' new colours were not recorded as looked at. 1.6 was tested on that Elite by 26 November 2026, all OK. The check of every button, knob, key,
 pad, fader and light was done with 1.3.1, in November 2026: installed over M-VAVE's V016, played, taken off again with
 M-VAVE's own package, installed again, and played for an hour with no dropouts.

@@ -861,8 +861,8 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "layoutclash")) {      /* (the user, 2026-10-28) the orbits round the chord (and its ring)
                                                   * against what is round them, in the main canvas: the page's name,
                                                   * its dots and the user's name (top right), the section,
-                                                  * hold and lock (top left), the meters, the ECHO meter and its word,
-                                                  * the lanes; the places a dot would touch (0: none) */
+                                                  * hold and lock (top left), the ECHO meter and its word, the
+                                                  * layers' rows under it; the places a dot would touch (0: none) */
         int v, k;
         int32_t pw = 0;
         char pn[16];
@@ -875,16 +875,16 @@ static int expect(const char *what, const char *val)
         for (v = 0; v < (int)(sizeof RX / sizeof RX[0]); v++)
             for (k = 0; k < 720; k++) {
                 const double a = 6.283185307 * k / 720.0;
-                const int32_t x = CX + (int32_t)lrint(RX[v] * cos(a)), y = CY + (int32_t)lrint(RY[v] * sin(a));
+                const int32_t x = SCX + (int32_t)lrint(RX[v] * cos(a)), y = SCY + (int32_t)lrint(RY[v] * sin(a));
                 const int32_t x0 = x - 2, x1 = x + 2, y0 = y - 2, y1 = y + 2;   /* (a dot, 3 px, and a pixel clear) */
                 int bad = (x1 >= 232 - pw - 6 - text_w(&FONT_XS, "SOLO") && y0 <= 12 + FONT_B.h)   /* the page's name,
                                                                        * SOLO, the user's name */
                     || (x1 >= 212 - NROUND * 6 && y0 <= 36)            /* the page's dots */
                     || (x0 <= 8 + text_w(&FONT_XS, "EMERGE") + 6 + text_w(&FONT_XS, "hold") + 6 + text_w(&FONT_XS, "lock")
                         && y0 <= 2 + FONT_XS.h)                        /* the section, hold, lock */
-                    || (x0 <= 52 && y0 <= 90)                          /* the meters, the bars under the section */
-                    || (x1 >= 216 - text_w(&FONT_XS, "ECHO") - 2 && y0 <= 90 && y1 >= 30)   /* ECHO */
-                    || y1 >= 104;                                      /* the lanes */
+                    || (x0 <= 52 && y0 <= 28)                          /* the bars under the section */
+                    || y1 >= 104                                       /* the filter's line, ECHO under it */
+                    || x0 <= 126 || x1 >= 238;                         /* (1.9) the harp and its strings' names; the edge */
                 if (bad && !got)
                     printf("  layoutclash: ellipse %d at (%d, %d)\n", v, (int)x, (int)y);
                 got += bad;

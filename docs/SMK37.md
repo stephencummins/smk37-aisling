@@ -1,5 +1,7 @@
 # AISLING on the SMK-37 Elite
 
+**1.8.2 (a pre-release).** The FM-1's 1.8.2 look on the Elite's screen: the harp on the main screen, its strings the layers' meters; torcs, a triskele, purple for Sequence 2, a more Celtic quilt. Only the look changed. Its package has not been installed on an Elite. The pictures in this manual are 1.8.2's.
+
 **Status.** This is 1.8.1: the FM-1's AISLING 1.8 on the Elite's controls (section 2 has what 1.7 and 1.8 added, and
 1.5, 1.6, 1.4 and 1.4.1 before them), with Screen on Setup as well and 1.3.2's shorter identity (section 8). 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. 1.8.1, the same with the pads' lights in the screen's four colours (orange, green, dark blue, white), was installed on that Elite the same day, over 1.8, with the saved pieces and the pack as they were; the lights' new colours were not recorded as looked at. 1.6 had been tested on that Elite by 26 November 2026, all OK. The keys,
 buttons, knobs, pads, faders, lights, screen and sound were each checked by hand with 1.3.1, installed over M-VAVE's
@@ -229,7 +231,7 @@ The default board is the FM-1: `./build.sh` makes the same bytes it always has, 
 into `build/smk37/` with the same file names (`amb.bin`, `loader/ota.bin`, the package), and its own checks: the app
 must fit the Elite's app area (0x4000–0x9CFFF), leave at least 1.5 KiB of RAM (2 KiB until 1.8) and 8 KiB of the pool spare, and pass the
 pin guard. A release's identity is `SMK-37 Elite_353` and the version's three numbers, one digit each (1.4.1 is
-`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
+`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`, 1.8.2 `SMK-37 Elite_353182`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
 has. (1.3.1's, `SMK-37 Elite_353010301` in 36 blocks, was cut short by tools that read 20.)
 
 `tools/mini_build.sh --board smk37` does the same on another Mac over ssh and fetches the package back.

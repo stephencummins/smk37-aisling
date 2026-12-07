@@ -238,8 +238,8 @@ static const char *const KNOB_HELP[NVIEWS][4] = {   /* (BERLIN's, a row a view, 
  * SMK-37, Setup's); proj.light keeps it. */
 enum { KC_BG, KC_PANEL, KC_LINE, KC_DIM, KC_TEXT, KC_ACC, KC_BELL, KC_BELL_T, KC_PAD, KC_PAD_T, KC_PULSE, KC_PULSE_T, KC_BASS, KC_BASS_T, KC_FROST, KC_FROST_T, KC_RIM, KC_RIM_T, KC_CLAP, KC_CLAP_T, KC_EIRE, KC_EIRE_O, KC_NOISE, KC_SEA, KC_HEATHER, KC_GORSE, KC_BAININ, KC_N };
 static const uint16_t KPAL[2][KC_N] = {
-    {RGB(0, 0, 0), RGB(18, 26, 58), RGB(36, 48, 74), RGB(154, 168, 156), RGB(245, 241, 230), RGB(243, 154, 61), RGB(240, 138, 44), RGB(74, 42, 16), RGB(63, 168, 100), RGB(18, 61, 36), RGB(104, 132, 220), RGB(22, 32, 79), RGB(233, 228, 214), RGB(58, 56, 48), RGB(232, 92, 84), RGB(128, 56, 52), RGB(150, 170, 220), RGB(40, 50, 90), RGB(232, 206, 98), RGB(108, 98, 48), RGB(63, 168, 100), RGB(243, 154, 61), RGB(165, 159, 144), RGB(63, 168, 100), RGB(104, 132, 220), RGB(240, 138, 44), RGB(245, 241, 230)},
-    {RGB(250, 247, 240), RGB(222, 228, 242), RGB(196, 204, 222), RGB(96, 110, 100), RGB(20, 26, 48), RGB(200, 100, 10), RGB(200, 96, 10), RGB(246, 222, 198), RGB(20, 130, 70), RGB(204, 232, 212), RGB(40, 64, 160), RGB(210, 218, 242), RGB(90, 84, 70), RGB(228, 224, 212), RGB(200, 50, 44), RGB(246, 208, 204), RGB(70, 90, 160), RGB(214, 220, 240), RGB(150, 124, 0), RGB(238, 230, 190), RGB(20, 140, 80), RGB(200, 90, 10), RGB(120, 110, 96), RGB(20, 130, 70), RGB(40, 64, 160), RGB(200, 96, 10), RGB(40, 34, 30)},
+    {RGB(0, 0, 0), RGB(18, 26, 58), RGB(36, 48, 74), RGB(154, 168, 156), RGB(245, 241, 230), RGB(243, 154, 61), RGB(240, 138, 44), RGB(74, 42, 16), RGB(63, 168, 100), RGB(18, 61, 36), RGB(178, 142, 234), RGB(44, 28, 84), RGB(233, 228, 214), RGB(58, 56, 48), RGB(232, 92, 84), RGB(128, 56, 52), RGB(150, 170, 220), RGB(40, 50, 90), RGB(232, 206, 98), RGB(108, 98, 48), RGB(63, 168, 100), RGB(243, 154, 61), RGB(165, 159, 144), RGB(63, 168, 100), RGB(178, 142, 234), RGB(240, 138, 44), RGB(245, 241, 230)},
+    {RGB(250, 247, 240), RGB(222, 228, 242), RGB(196, 204, 222), RGB(96, 110, 100), RGB(20, 26, 48), RGB(200, 100, 10), RGB(200, 96, 10), RGB(246, 222, 198), RGB(20, 130, 70), RGB(204, 232, 212), RGB(112, 62, 172), RGB(228, 214, 244), RGB(90, 84, 70), RGB(228, 224, 212), RGB(200, 50, 44), RGB(246, 208, 204), RGB(70, 90, 160), RGB(214, 220, 240), RGB(150, 124, 0), RGB(238, 230, 190), RGB(20, 140, 80), RGB(200, 90, 10), RGB(120, 110, 96), RGB(20, 130, 70), RGB(112, 62, 172), RGB(200, 96, 10), RGB(40, 34, 30)},
 };
 static const uint16_t *kpal = KPAL[0];
 static void pal_sync(void);                      /* kpal as proj.light says, and all drawn again when it changed */
@@ -2595,9 +2595,47 @@ static void arc_th(int32_t cx, int32_t cy, int32_t r, float th, float v, uint16_
     }
 }
 
+static uint16_t mix(uint16_t a, uint16_t b, int t);
+/* (1.8.1) a knob as a torc: arc_th's ring, twisted like a rope (a stripe every few degrees), a ball at each end */
+static void arc_torc(int32_t cx, int32_t cy, int32_t r, float th, float v, uint16_t track, uint16_t fill, uint16_t bg,
+                     int bipolar)
+{
+    const float a0 = 0.375f, sweep = 0.75f, nst = (float)r * 1.2f;
+    const uint16_t track2 = mix(track, K_TEXT, 4), fill2 = mix(fill, bg, 8), ball = mix(track, K_TEXT, 7);
+    float ro = (float)r, ri = ro - th, rm = ro - th * 0.5f, fx = (float)cx + 0.5f, fy = (float)cy + 0.5f, lo, hi;
+    int32_t x, y;
+    v = fm_clampf(v, 0.0f, 1.0f);
+    lo = bipolar ? (v < 0.5f ? v : 0.5f) : 0.0f;
+    hi = bipolar ? (v < 0.5f ? 0.5f : v) : v;
+    for (y = -r - 1; y <= r + 1; y++)
+        for (x = -r - 1; x <= r + 1; x++) {
+            float dx = (float)x, dy = (float)y, d = fm_sqrtf(dx * dx + dy * dy), t, a;
+            int in, tw;
+            a = fm_clampf(ro + 0.5f - d, 0.0f, 1.0f) * fm_clampf(d - ri + 0.5f, 0.0f, 1.0f);
+            if (a <= 0.0f)
+                continue;
+            t = turns(dy, dx) - a0;
+            if (t < 0.0f)
+                t += 1.0f;
+            t /= sweep;
+            if (t > 1.0f)
+                continue;
+            in = t >= lo && t <= hi;
+            tw = (int)(t * nst + (d - rm) * 0.5f) & 1;   /* (the twist: the stripes lean across the band) */
+            px_blend(cx + x, cy + y, in ? (tw ? fill2 : fill) : (tw ? track2 : track), (uint32_t)(a * 16.0f + 0.5f));
+        }
+    {
+        float e0 = a0 * FM_TWO_PI, e1 = (a0 + sweep) * FM_TWO_PI, ev = (a0 + sweep * v) * FM_TWO_PI;
+        disc(fx + fm_cosf(e0) * rm - 0.5f, fy + fm_sinf(e0) * rm - 0.5f, th * 0.5f + 1.4f, lo <= 0.0f && hi > 0.0f ? fill : ball);
+        disc(fx + fm_cosf(e1) * rm - 0.5f, fy + fm_sinf(e1) * rm - 0.5f, th * 0.5f + 1.4f, hi >= 1.0f ? fill : ball);
+        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 1.3f, bg);
+        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 0.6f, fill);
+    }
+}
+
 static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, uint16_t bg, int bipolar)
 {
-    arc_th(cx, cy, r, 3.4f, v, track, fill, bg, bipolar);
+    arc_torc(cx, cy, r, 4.4f, v, track, fill, bg, bipolar);   /* (1.8.1: the four knobs, torcs) */
 }
 /* a mark across a knob's ring at v (0..1 of its sweep), a little past both its edges: where a knob's behaviour changes
  * (Motion's regions, 40 and 70) */
@@ -2775,18 +2813,21 @@ static void draw_header(void)
 
 /* (BERLIN) the main screen, Cosmic: a slow starfield; the chord a glowing body in the middle; each sequence note a
  * particle orbiting it (the Sequence inner and pink, Sequence 2 outer and cyan), a repeat a smaller one, each with a
- * fading trail. Around it: the section and its bars (top left), the page (top right), the five layers' meters (left),
- * the echo's level (right), and the two sequences' lanes (below), each with its own step */
+ * fading trail. Around it: the section and its bars (top left), the page (top right), and (1.8.1) left of it a harp:
+ * the five layers' meters its strings, the two sequences its neck's beads and its pillar's studs, each with its own
+ * step; the echo's level under the chord */
 #define CX 120
-#define CY 67                                    /* (the user, 2026-10-28: down from 48, the chord, its orbits and
+#define CY 57                                    /* (the user, 2026-10-28: down from 48, the chord, its orbits and
                                                   * its ring clear of the top bar, the page's name and the user's name, the
                                                   * meters, ECHO and the lanes: the layout scenario checks it) */
+#define SCX 180                                   /* (1.8.1) the chord, its orbits and ring: right of the harp */
+#define SCY 68
 #define ORB_RX0 28.0f                            /* the orbits: the Sequence's across, Sequence 2's (31, 44 before the
                                                   * ring); their height */
 #define ORB_RX1 40.0f
-#define ORB_RY 0.68f
-#define RING_RX 50.0f                            /* the chord's ring (its progress), outside them */
-#define RING_RY 34.0f
+#define ORB_RY 0.58f
+#define RING_RX 46.0f                            /* the chord's ring (its progress), outside them */
+#define RING_RY 26.0f
 /* the echo's output, as measured: its peak each frame, the last few frames (a repeat's level is the peak around
  * when it's due) */
 #define EPK_N 16
@@ -2897,7 +2938,7 @@ static int draw_orbits(void)                     /* 1: one still moves */
             continue;
         for (k = 3; k >= 0; k--) {               /* the trail first, the particle on top */
             const float a = orb[i].a - 0.09f * (float)k, f = orb[i].life * (1.0f - 0.22f * (float)k);
-            const int32_t x = CX + (int32_t)(rx * fm_cosf(a)), y = CY + (int32_t)(ry * fm_sinf(a)),
+            const int32_t x = SCX + (int32_t)(rx * fm_cosf(a)), y = SCY + (int32_t)(ry * fm_sinf(a)),
                           d = orb[i].rep || k ? 2 : 3;
             if (f > 0.03f)
                 cv_round(x - d / 2, y - d / 2, d, d, 1, mix(K_BG, c, (int)(f * 16.0f)));
@@ -2953,7 +2994,7 @@ static void draw_ring(void)
     for (k = 0; k < n; k++) {                    /* (each an orbit's particle, 3 px; the head brightest, the three
                                                   * before it a glow) */
         const int back = n - 1 - k, f = back > 3 ? (last ? 12 : 7) : 16 - 2 * back;
-        cv_round(CX + rx[k] - 1, CY + ry[k] - 1, 3, 3, 1, last && !back ? mix(c, K_TEXT, 8) : mix(K_BG, c, f));
+        cv_round(SCX + rx[k] - 1, SCY + ry[k] - 1, 3, 3, 1, last && !back ? mix(c, K_TEXT, 8) : mix(K_BG, c, f));
     }
 }
 
@@ -2977,38 +3018,206 @@ static void line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)   /
     }
 }
 
-static void draw_meters(void)                    /* (BERLIN) left: the five layers, each its own activity at its level */
+/* (1.8.1, the user 2026-12-06) the five layers as a harp on its side, under the chord (1.8 and before: five columns on
+ * the left): its soundbox upright on the left, its pillar along the bottom, its neck the curve between them; each
+ * layer a string from the soundbox to the neck (the Drone's the shortest, the Atmosphere's the longest), its name
+ * before it, lit as far as its activity at its level; on it a tick, its filter (from its middle, right: brighter).
+ * A string just sounded trembles. The two sequences are on the harp too (the lanes that were under the chord): the
+ * Sequence the sixteen beads along the neck's back, Sequence 2 the sixteen studs in the pillar, each with its own step */
+#define HARP_X 6                                 /* the harp: its corner in the main canvas, its size */
+#define HARP_Y 32
+#define HARP_W 86
+#define HARP_H 110
+#define STR_X0 22                                /* its strings, from the harp's corner: the longest (the Atmosphere's)
+                                                  * here, one every 10.5 right of it, shorter */
+#define BEAD_N 16
+/* (worked out once: no sines a frame) the neck's top at each x, the pillar's left at each y, the beads, the studs */
+/* (SMK-37 Elite) in the pool (zeroed at the start, as the RAM is): with these 266 B in its RAM the Elite's build has
+ * 1,324 B spare, under its 1.5 KiB guard (RUN4's state is in its RAM since 1.8). The FM-1's stay where they are. */
+#if AISLING_BOARD_SMK37
+#define HARP_PLACE EN_POOL
+#else
+#define HARP_PLACE
+#endif
+static HARP_PLACE uint8_t hp_ok, neck_y[HARP_W], pil_x[HARP_H], bead_x[BEAD_N], bead_y[BEAD_N], stud_x[BEAD_N], stud_y[BEAD_N], str_b[5];
+static int32_t sb_x(int32_t y) { return 72 - (y - 22) * 23 / 40; }   /* the soundboard (the box's face), at this height */
+static int32_t sb_w(int32_t y) { return 10 + (y - 22) * 6 / 80; }    /* the box's width there */
+static const uint8_t STR_SLOT[5] = {3, 1, 4, 2, 0};   /* (the user's order, from the pillar: Atmosphere, Sequence, Sequence 2,
+                                                      * Drone, Lead) layer i's place */
+static int32_t str_x(int i) { return STR_X0 + STR_SLOT[i] * 21 / 2; }    /* string i (0 the Drone's .. 4 the Atmosphere's) */
+static int32_t str_y1(int i) { return str_b[i]; }                   /* where it meets the soundboard (or, the longest, the foot) */
+static void harp_init(void)
+{
+    int i;
+    for (i = 0; i < HARP_W; i++) {               /* the neck: down from the pillar's head, up again to the shoulder */
+        const float v = fm_clampf(((float)i - 8.0f) / 66.0f, 0.0f, 1.0f);
+        neck_y[i] = (uint8_t)(8.0f + 5.0f * fm_sinf(4.712389f * v) + 3.0f * v + 0.5f);
+    }
+    for (i = 0; i < HARP_H; i++) {               /* the pillar: bowed out, in to the box's foot */
+        const float u = fm_clampf(((float)i - 8.0f) / 94.0f, 0.0f, 1.0f);
+        pil_x[i] = (uint8_t)(6.0f + 12.0f * u * u - 4.0f * fm_sinf(3.1415927f * u) + 0.5f);
+    }
+    for (i = 0; i < BEAD_N; i++) {
+        bead_x[i] = (uint8_t)(21 + i * 52 / 15);                   /* (clear of the pillar's head, to the shoulder) */
+        bead_y[i] = (uint8_t)(neck_y[bead_x[i]] - 4);
+        stud_y[i] = (uint8_t)(20 + i * 5);
+        stud_x[i] = (uint8_t)(pil_x[stud_y[i]] + 4);
+    }
+    for (i = 0; i < 5; i++) {
+        const int y = 22 + (72 - str_x(i)) * 40 / 23;
+        str_b[i] = (uint8_t)(y < 101 ? y : 101);   /* (the longest: to the foot, across the pillar's turn) */
+    }
+    hp_ok = 1;
+}
+/* the harp's wood, dx across and dy down the canvas from the main screen's place (the launch screen draws it too), lit
+ * a of 16: a pillar (left), the neck over the strings, the soundbox leaning back (right), on a foot */
+static void harp_wood(int32_t dx, int32_t dy, int a)
+{
+    const uint16_t w0 = mix(K_BG, K_ACC, 10), wood = mix(K_BG, w0, a), hi = mix(K_BG, mix(w0, K_TEXT, 5), a),
+                   edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a);
+    const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
+    int32_t x, y;
+    if (!hp_ok)
+        harp_init();
+    cv_round(ox + 4, oy + 104, 68, 6, 2, wood);                      /* the foot, its step */
+    cv_rect(ox + 6, oy + 104, 64, 1, hi);
+    cv_rect(ox + 10, oy + 101, 56, 3, wood);
+    cv_rect(ox + 6, oy + 109, 64, 1, edge);
+    for (y = 22; y < 102; y++) {                                     /* the soundbox: its face lit, its back in shade */
+        const int32_t bx = sb_x(y), bw = sb_w(y);
+        cv_rect(ox + bx, oy + y, bw, 1, wood);
+        cv_rect(ox + bx, oy + y, 2, 1, hi);
+        cv_rect(ox + bx + bw - 2, oy + y, 2, 1, edge);
+    }
+    for (y = 8; y < 102; y++) {                                      /* the pillar */
+        cv_rect(ox + pil_x[y], oy + y, 8, 1, wood);
+        cv_rect(ox + pil_x[y], oy + y, 1, 1, hi);
+        cv_rect(ox + pil_x[y] + 6, oy + y, 2, 1, edge);
+    }
+    for (x = 8; x < 78; x++) {                                       /* the neck */
+        cv_rect(ox + x, oy + neck_y[x], 1, 6, wood);
+        cv_rect(ox + x, oy + neck_y[x], 1, 1, hi);
+        cv_rect(ox + x, oy + neck_y[x] + 5, 1, 1, edge);
+    }
+    cv_round(ox + 71, oy + 4, 13, 22, 5, wood);                      /* the shoulder, where the neck turns down */
+    cv_rect(ox + 74, oy + 4, 7, 1, hi);
+    cv_round(ox + 81, oy + 9, 3, 14, 1, edge);
+    cv_round(ox + 3, oy + 1, 16, 16, 3, wood);                       /* the pillar's head: a block, a knot cut in it */
+    cv_rect(ox + 5, oy + 1, 12, 1, hi);
+    cv_round(ox + 6, oy + 4, 10, 10, 2, edge);
+    cv_rect(ox + 10, oy + 6, 2, 6, gilt), cv_rect(ox + 8, oy + 8, 6, 2, gilt);
+    cv_rect(ox + 8, oy + 6, 1, 1, gilt), cv_rect(ox + 13, oy + 6, 1, 1, gilt);
+    cv_rect(ox + 8, oy + 11, 1, 1, gilt), cv_rect(ox + 13, oy + 11, 1, 1, gilt);
+    for (y = 30; y < 98; y += 7) {                                   /* inlay down the box: a diamond, a dot */
+        const int32_t cx = ox + sb_x(y) + sb_w(y) / 2;
+        if ((y - 30) % 14 == 0)
+            cv_rect(cx, oy + y - 1, 2, 4, gilt), cv_rect(cx - 1, oy + y, 4, 2, gilt);
+        else
+            cv_rect(cx, oy + y, 2, 2, edge);
+    }
+    for (y = 0; y < 3; y++)                                          /* (and three across the foot) */
+        cv_rect(ox + 23 + y * 14, oy + 106, 2, 2, gilt);
+}
+/* a string of it, still: dark its length, lit from the soundboard up as far as f (0..1), a pin at each end */
+static void harp_string(int32_t dx, int32_t dy, int i, float f, uint16_t dark, uint16_t lit, uint16_t pin)
+{
+    const int32_t x = HARP_X + dx + str_x(i), y0 = HARP_Y + dy + neck_y[str_x(i)] + 6, y1 = HARP_Y + dy + str_y1(i),
+                  h = (int32_t)(f * (float)(y1 - y0) + 0.5f);
+    cv_rect(x - 1, y0, 3, y1 - y0, dark);
+    if (h > 0)
+        cv_rect(x - 1, y1 - h, 3, h, lit);
+    cv_rect(x - 1, y0 - 2, 3, 2, pin);
+    cv_rect(x - 1, y1, 3, 2, pin);
+}
+
+static int draw_meters(void)                     /* 1: a string trembles (draw again) */
 {
     const uint16_t C[5] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_NOISE},
                           T[5] = {K_PAD_T, K_BELL_T, K_BASS_T, K_PULSE_T, K_PANEL};
-    static const char *const NAME[5] = {"D", "1", "L", "2", "A"};
-    int i;
+    static const char *const NAME[5] = {"DRONE", "SEQ", "LEAD", "SEQ 2", "ATMOS"};
+    static float prev[5], amp[5];
+    static struct { float x, y; uint8_t life, lay; } nt[6];   /* (1.8.1) the notes a plucked string lets go */
+    static uint32_t nseed = 2463534242u;
+    static uint8_t ph, nw;
+    const uint16_t pin = mix(mix(K_BG, K_ACC, 10), K_TEXT, 10);
+    const int lay = oct_layer(ui.view);
+    int i, l, shaking = 0;
+    harp_wood(0, 0, 16);
+    ph++;
     for (i = 0; i < 5; i++) {
-        int32_t x = 8 + i * 9, h = (int32_t)(fm_clampf(en_layer_act[i], 0.0f, 1.0f) * 52.0f + 0.5f);
-        cv_round(x, 32, 6, 56, 2, T[i]);
-        if (h > 0)
-            cv_round(x, 32 + 56 - h - 2, 6, h + 2, 2, C[i]);
-        {   /* the filter: a tick, 6 px an octave from the middle (up: brighter) */
-            const int32_t o = (int32_t)(fm_clampf(en_fo[i], -4.5f, 4.5f) * 6.0f);
-            cv_rect(x - 1, 59 - o, 8, 1, K_TEXT);
+        const int32_t x = HARP_X + str_x(i), y0 = HARP_Y + neck_y[str_x(i)] + 6, y1 = HARP_Y + str_y1(i), len = y1 - y0;
+        const float act = fm_clampf(en_layer_act[i], 0.0f, 1.0f);
+        const int32_t h = (int32_t)(act * (float)len + 0.5f);
+        if (amp[i] < 0.5f && (act - prev[i] > 0.05f || (i == 1 && en_loop_glow[0] > 0.7f) || (i == 3 && en_loop_glow[1] > 0.7f)))
+        {
+            amp[i] = 1.0f;                       /* (it just sounded: plucked; not again till that has half died) */
+            nseed = nseed * 1664525u + 1013904223u;   /* a note of its colour, beside it, rising */
+            nt[nw].x = (float)(x - 8 + (int)(nseed >> 24) % 3), nt[nw].y = (float)(y0 + len * 2 / 3 - 4 + (int)(nseed >> 16 & 7u));
+            nt[nw].life = 18, nt[nw].lay = (uint8_t)i;
+            nw = (uint8_t)((nw + 1u) % 6u);
         }
-        text_c(x + 3, 89, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));   /* (1.4.1) whose it is: Drone, Sequence, Lead,
-                                                  * Sequence 2, Atmosphere, as the lanes' own 1 and 2 */
+        prev[i] = act;
+        cv_text(HARP_X + sb_x(32 + (4 - STR_SLOT[i]) * 16) + sb_w(32 + (4 - STR_SLOT[i]) * 16) + 11, HARP_Y + 20 + (4 - STR_SLOT[i]) * 16, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));   /* (its name: down the box's back, a step each) */
+        harp_string(0, 0, i, amp[i] > 0.0f ? 0.0f : act, amp[i] > 0.0f ? K_BG : mix(T[i], C[i], 4), C[i], pin);
+        if (amp[i] > 0.0f) {                     /* trembling: a bow one way, then the other, dying away */
+            int32_t y;
+            for (y = 0; y < len; y += 4) {       /* (in fours: a quarter of the drawing) */
+                const float u = ((float)y + 2.0f) / (float)len, sw = amp[i] * 6.8f * u * (1.0f - u) * ((ph & 1u) ? 1.0f : -1.0f);
+                const int32_t n = len - y < 4 ? len - y : 4, xx = x - 1 + (int32_t)(sw + (sw < 0.0f ? -0.5f : 0.5f));
+                cv_rect(xx, y0 + y, 3, n, len - y - n < h ? C[i] : mix(T[i], C[i], 4));
+            }
+            amp[i] = amp[i] * 0.8f < 0.2f ? 0.0f : amp[i] * 0.8f;
+            shaking = 1;
+        }
+        {                                        /* its filter: a tick across it, up from its middle the brighter */
+            const int32_t o = (int32_t)(fm_clampf(en_fo[i], -4.5f, 4.5f) * (float)len / 10.0f);
+            cv_rect(x - 3, y0 + len / 2 - o, 7, 1, K_TEXT);
+        }
     }
+    for (i = 0; i < 6; i++)                      /* the notes: up, swaying, fading (a quaver: head, stem, flag) */
+        if (nt[i].life) {
+            const uint16_t c = mix(K_BG, C[nt[i].lay], nt[i].life > 8 ? 16 : nt[i].life * 2);
+            const int32_t x = (int32_t)(nt[i].x + ((nt[i].life >> 2 & 1u) ? 0.5f : -0.5f)), y = (int32_t)nt[i].y;
+            cv_round(x, y + 5, 4, 3, 1, c);
+            cv_rect(x + 3, y, 1, 6, c);
+            cv_rect(x + 4, y + 1, 2, 1, c), cv_rect(x + 5, y + 2, 1, 2, c);
+            nt[i].y -= 1.6f;
+            nt[i].life--;
+            if (nt[i].y < (float)(HARP_Y + neck_y[(int)nt[i].x - HARP_X] + 7))   /* (under the neck: gone) */
+                nt[i].life = 0;
+            shaking = 1;
+        }
+    for (l = 0; l < 2; l++) {                    /* the sequences: the neck's beads, the pillar's studs */
+        const uint32_t p = lane_steps(l);
+        const int len = proj.par[l ? P_SEQ2LEN : P_SEQLEN], pos = en_loop_pos[l], lit = lay < 0 || lay == (l ? 3 : 1);
+        for (i = 0; i < BEAD_N; i++) {
+            const int32_t x = HARP_X + (l ? stud_x[i] : bead_x[i]), y = HARP_Y + (l ? stud_y[i] : bead_y[i]);
+            const int now = en_playing && i == pos && i < len, on = i < len && (p >> i & 1u);
+            if (now)
+                cv_round(x - 2, y - 2, 5, 5, l ? 0 : 2, lit ? K_TEXT : K_DIM);
+            else if (on)
+                cv_rect(x - 1, y - 1, l ? 3 : 2, 3, lit ? C[l ? 3 : 1] : T[l ? 3 : 1]);
+            else if (!l)
+                cv_rect(x, y, 1, 1, i < len ? mix(K_BG, K_TEXT, lit ? 9 : 5) : K_LINE);
+            else if (i < len)
+                cv_rect(x, y, 1, 1, K_BG);
+        }
+    }
+    return shaking;
 }
 
-static void draw_duck(void)                      /* (BERLIN) right: the echo's level, rising from the bottom (eased: up
-                                                  * at once, down over ~half a second) */
+static void draw_duck(void)                      /* right, under the chord's ring: the echo's level, a bar from the left
+                                                  * (eased: up at once, down over ~half a second) */
 {
     static float lv;
     const float pk = epk[(epk_w + EPK_N - 1u) % EPK_N].pk;
-    int32_t h;
+    int32_t w;
     lv = fm_maxf(fm_clampf(pk * 3.0f, 0.0f, 1.0f), lv * 0.93f);
-    h = (int32_t)(lv * 52.0f + 0.5f);
-    cv_round(220, 32, 8, 56, 3, K_PULSE_T);
-    if (h > 0)
-        cv_round(220, 32 + 54 - h, 8, h + 2, 3, K_PULSE);
-    cv_text(216 - text_w(&FONT_XS, "ECHO"), 76, &FONT_XS, "ECHO", K_DIM);
+    w = (int32_t)(lv * 44.0f + 0.5f);
+    cv_text(150, 124, &FONT_XS, "ECHO", K_DIM);
+    cv_round(184, 129, 48, 5, 2, K_PULSE_T);
+    if (w > 0)
+        cv_round(184, 129, w + 4, 5, 2, K_PULSE);
 }
 
 /* (BERLIN) below: the two sequences, a lane each, as long as it is, each with its own step (white): the steps that
@@ -3058,6 +3267,7 @@ static void draw_steps(int l, int rp)
         }
     caps(pn, VIEW_NAME[ui.view], sizeof pn);
     cv_text(232 - text_w(&FONT_US, pn), 10, &FONT_US, pn, K_ACC);
+    triskele((float)(232 - text_w(&FONT_US, pn)) - 11.0f, 20.0f, 4.0f, 1.5f, 1.6f, 1.0f, K_EIRE);   /* (1.8.1: as every page) */
     cv_text(232 - text_w(&FONT_XS, AISLING_BY), -2, &FONT_XS, AISLING_BY, K_DIM);
     t[0] = 0;
     {
@@ -3749,7 +3959,7 @@ static void draw_dial(int k)
     const char *s;
     knob_range(k, &lo, &hi);
     f = fm_clampf((float)(knob_get(k) - lo) / (float)(hi - lo), 0.0f, 1.0f);
-    arc_th(cx, cy, r, 10.0f, f, K_LINE, K_ACC, K_BG, lo < 0);
+    arc_torc(cx, cy, r, 10.0f, f, K_LINE, K_ACC, K_BG, lo < 0);
     cv_disc(cx, cy, r - 17, K_PANEL);
     a = (0.375f + 0.75f * f) * FM_TWO_PI;
     for (d = 7.0f; d <= (float)(r - 24); d += 1.0f)    /* the needle, from the hub towards the value */
@@ -3957,21 +4167,21 @@ static void draw_main(void)
     if (ch_age < 900u)
         moving = 1;
     if (named) {                                 /* the chord, in the middle */
-        if ((ch_age < 200u || (ch_age >= 400u && ch_age < 600u)) && text_w(&FONT_L, nm) <= 96) {   /* (big, small, big,
+        if ((ch_age < 200u || (ch_age >= 400u && ch_age < 600u)) && text_w(&FONT_L, nm) <= 92) {   /* (big, small, big,
                                                                                          * small: a ping-pong) */
-            text_c(CX, CY - 16, &FONT_L, nm, ch_c);
+            text_c(SCX, SCY - 16, &FONT_L, nm, ch_c);
         } else if (text_w(&FONT_C, nm) <= 66) {  /* (the bigger face, the rings behind it; a long name, smaller) */
-            text_c(CX, CY - 11, &FONT_C, nm, ch_c);
+            text_c(SCX, SCY - 11, &FONT_C, nm, ch_c);
         } else if (text_w(&FONT_B, nm) <= 72) {
-            text_c(CX, CY - 8, &FONT_B, nm, ch_c);
+            text_c(SCX, SCY - 8, &FONT_B, nm, ch_c);
         }
         else
-            text_c(CX, CY - 6, &FONT_XS, nm, ch_c);
+            text_c(SCX, SCY - 6, &FONT_XS, nm, ch_c);
         if ((proj.par[P_PMODE] & EN_PLOOP) && en_prog_pos >= 0 && prog_count()) {   /* Loop: where it is ("2/4") */
             char t[8];
             t[0] = (char)('1' + en_prog_pos), t[1] = '/', t[2] = (char)('0' + prog_count()), t[3] = 0;
-            cv_round(CX - 12, CY + 14, 24, 11, 3, K_BG);     /* (1.4.1) clear of the orbits' dots: it is small */
-            text_c(CX, CY + 11, &FONT_XS, t, K_DIM);
+            cv_round(SCX - 12, SCY + 14, 24, 11, 3, K_BG);     /* (1.4.1) clear of the orbits' dots: it is small */
+            text_c(SCX, SCY + 11, &FONT_XS, t, K_DIM);
         }
     }
     {   /* top left: the phrase's section and its eight bars; under it, the mode the keys are in */
@@ -3982,7 +4192,9 @@ static void draw_main(void)
         for (b = 0; b < 8; b++) {                /* (1.3.0: bars 4 and 8, the B bars, whiter) */
             const int bb = (b == 3 || b == 7) && !ui.lock, lit = en_playing && b <= en_phrase_bar;   /* (Lock: all alike) */
             uint16_t c = lit ? (bb ? K_TEXT : K_DIM) : (bb ? K_DIM : K_LINE);   /* (B bars: ahead, as bright as one played) */
-            cv_round(9 + b * 5, 22, 3, 3, 1, c);
+            if (!b)                              /* (1.8.1) in ogham: a stem, a stroke a bar under it, the B bars across it */
+                cv_rect(7, 22, 43, 1, K_LINE);
+            cv_rect(10 + b * 5, bb ? 19 : 23, 2, bb ? 8 : 4, c);
         }
     }
     {   /* (1.3.0) top right: the page's name (PERFORM's too); to its left, LOCK and SOLO while on */
@@ -3992,12 +4204,11 @@ static void draw_main(void)
         caps(pn, VIEW_NAME[ui.view], sizeof pn);
         x = 232 - text_w(&FONT_US, pn);          /* (1.3: the uncial hand) */
         cv_text(x, 10, &FONT_US, pn, K_ACC);
-        if (ui.view == V_DUB) {                  /* (AISLING) the main page: a small green triskele before its name */
-            triskele((float)x - 11.0f, 20.0f, 4.0f, 1.5f, 1.6f, 1.0f, K_EIRE);
-            x -= 20;
-            if (ui.day)                          /* (1.4) the day on: its sun or moon */
-                draw_sun();
-        }
+        triskele((float)x - 11.0f, 20.0f, 4.0f, 1.5f, 1.6f, 1.0f, K_EIRE);   /* (AISLING) a small green triskele before
+                                                  * its name (1.8.1: every page's, the user's; it was the main page's) */
+        x -= 20;
+        if (ui.view == V_DUB && ui.day)          /* (1.4) the day on: its sun or moon */
+            draw_sun();
         for (k = 0; k < NROUND; k++)             /* (under it, the round's dots, in the panel's order: FX ENV LFO GLO
                                                   * HOME SAVE ARP SEQ) */
             cv_round(212 - NROUND * 6 + 2 + k * 6, 31, 4, 4, 2, PAGE_ORDER[k] == page_of(ui.view) ? K_ACC : K_LINE);
@@ -4019,24 +4230,24 @@ static void draw_main(void)
         if (ui.lock)
             cv_text(x, 2, &FONT_XS, "lock", K_FROST);
     }
-    draw_meters();
+    if (draw_meters())
+        moving = 1;
     draw_duck();
-    draw_lanes();
     {   /* (BERLIN) a sound page: its brightness knob's filter, moved by the filter motion, said under the lanes */
         int layer;
         float per;
         if (bright_of(ui.view, &layer, &per) >= 0 && fm_fabsf(en_fo[layer]) >= 0.1f) {
             char t[32], *q = t;
-            const char *w = en_fo[layer] < 0.0f ? "MOVING DARKER, -" : "MOVING BRIGHTER, +";
-            const int tenths = (int)(fm_fabsf(en_fo[layer]) * 10.0f + 0.5f);
+            const int dark = en_fo[layer] < 0.0f, tenths = (int)(fm_fabsf(en_fo[layer]) * 10.0f + 0.5f);
+            const char *w = dark ? "DARKER " : "BRIGHTER ", *w2 = " OCT";   /* (1.8.1) under the chord's ring, a line */
             while (*w)
                 *q++ = *w++;
+            *q++ = dark ? '-' : '+';
             *q++ = (char)('0' + tenths / 10 % 10), *q++ = '.', *q++ = (char)('0' + tenths % 10);
-            w = " OCT";
-            while (*w)
-                *q++ = *w++;
+            while (*w2)
+                *q++ = *w2++;
             *q = 0;
-            text_c(120, 130, &FONT_XS, t, K_ACC);
+            cv_text(232 - text_w(&FONT_XS, t), 104, &FONT_XS, t, K_ACC);
         }
     }
     draw_oct(now);
@@ -4872,7 +5083,8 @@ static void pal_sync(void)
     }
 }
 /* (1.8) the idle quilt: on the Aisling page, after 10 s with nothing touched, the whole screen turns into patchwork, 8 x 8
- * blocks of six traditional pieces (half-square triangle, four-patch, pinwheel, bars, log cabin, flying geese), each a
+ * blocks: (1.8.1) Celtic ones (a knot's crossing, a ringed cross) among traditional pieces (half-square
+ * triangle, pinwheel, log cabin, flying geese; bars is still here, unused), each a
  * turn of four. Each piece starts from its own quilt (seeded by the piece: the same each time it comes up); a block is
  * pieced again on each new chord and the whole quilt stitched again at a new section. The fabrics lean green while the
  * Drone leads, orange while the Sequence does. Any knob, key or button brings the page straight back (and still does
@@ -4883,7 +5095,7 @@ static uint16_t quilt_b[64];                     /* a block: piece 3 bits, turn 
 static uint32_t quilt_rng, quilt_sig, quilt_chord, quilt_t;
 #define QUILT_EVERY 3000u                        /* (the user: a block every 3 seconds, and at each chord) */
 static uint8_t quilt_sec;
-static const uint16_t QUILT_FAB[8] = {RGB(63, 168, 100), RGB(31, 107, 60), RGB(124, 196, 143), RGB(27, 42, 107),
+static const uint16_t QUILT_FAB[8] = {RGB(63, 168, 100), RGB(31, 107, 60), RGB(124, 196, 143), RGB(108, 64, 168),
                                       RGB(240, 138, 44), RGB(196, 96, 26), RGB(246, 178, 107), RGB(245, 241, 230)};
 static uint32_t quilt_rand(void)
 {
@@ -4904,7 +5116,11 @@ static uint16_t quilt_block(uint32_t lean)
     uint32_t b = quilt_fabric(lean), c = quilt_fabric(lean), n = 0;
     while (b == a && n++ < 6)
         b = quilt_fabric(lean);
-    return (uint16_t)(quilt_rand() % 6u | (quilt_rand() & 3u) << 3 | a << 5 | b << 8 | c << 11);
+    static const uint8_t PIECE[12] = {1, 1, 1, 1, 6, 6, 6, 6, 0, 2, 4, 5};   /* (1.8.1) two in three Celtic: a knot's
+                                                  * crossing, a ringed cross; the rest patchwork */
+    while (c == a && n++ < 12)
+        c = quilt_fabric(lean);
+    return (uint16_t)(PIECE[quilt_rand() % 12u] | (quilt_rand() & 3u) << 3 | a << 5 | b << 8 | c << 11);
 }
 static uint32_t quilt_lean(void)
 {
@@ -4927,12 +5143,23 @@ static uint32_t quilt_px(uint16_t k, int u, int v)
         t = u, u = 29 - v, v = t;
     switch (m) {
     case 0: w = u + v < 30; break;                                           /* half-square triangle */
-    case 1: w = (u < 15) == (v < 15); break;                                 /* four-patch */
-    case 2:                                                                  /* pinwheel: a quarter's triangle, turned */
-        for (i = 0; i < 4 && !(u < 15 && v < 15); i++)
-            t = u, u = 29 - v, v = t;
-        w = v < u;
+    case 1: {                                                                /* (1.8.1) a knot's crossing: two bands on the
+                                                                              * diagonals, one over the other in the middle,
+                                                                              * under it at the corners, so blocks plait */
+        const int d1 = (u + v + 1) % 30, d2 = (u - v + 30) % 30, a = d1 < 30 - d1 ? d1 : 30 - d1, b = d2 < 30 - d2 ? d2 : 30 - d2;
+        if (u >= 8 && u < 22 && v >= 8 && v < 22)
+            w = a <= 3 ? 1 : b <= 3 ? (a <= 5 ? 0 : 2) : 0;
+        else
+            w = b <= 3 ? 2 : a <= 3 ? (b <= 5 ? 0 : 1) : 0;
         break;
+    }
+    case 6: {                                                                /* (1.8.1) a ringed cross: the ring over the
+                                                                              * upright, under the arms */
+        const int x2 = 2 * u - 29, y2 = 2 * v - 29, r2 = x2 * x2 + y2 * y2, ring = r2 >= 280 && r2 <= 520,
+                  up = x2 >= -5 && x2 <= 5, arm = y2 >= -5 && y2 <= 5;
+        w = arm ? 2 : ring ? 1 : up ? 2 : 0;
+        break;
+    }
     case 3: w = v >= 10 && v < 20; break;                                    /* bars */
     case 4: w = u >= 4 && u < 26 && v >= 4 && v < 26 ? (u >= 9 && u < 21 && v >= 9 && v < 21 ? 2 : 1) : 0; break;   /* log cabin */
     default:                                                                 /* flying geese */
@@ -5080,16 +5307,25 @@ static void splash_band(int f, int32_t oy)
     cv_begin(240, 120, K_BG);
     for (k = 0; k < 14; k++)
         cv_rect(SX[k], SY[k] - oy, 1, 1, mix(K_BG, K_DIM, 3 + (k & 3)));
-    if (f >= 1)
-        triskele(120.0f, 70.0f - (float)oy, 15.0f, 2.0f, 2.8f, (float)f / 12.0f, K_EIRE);
+    if (f >= 1) {                                /* (1.8.1) the harp, its strings lit one by one; the name under it */
+        const uint16_t C[5] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_NOISE}, T[5] = {K_PAD_T, K_BELL_T, K_BASS_T, K_PULSE_T, K_PANEL};
+        const int a = f >= 8 ? 16 : 2 * f;
+        const int32_t dx = 120 - HARP_X - 43, dy = 6 - HARP_Y - oy;
+        harp_wood(dx, dy, a);
+        for (k = 0; k < 5; k++)
+            harp_string(dx, dy, k, f >= 8 + 2 * STR_SLOT[k] ? 1.0f : 0.0f, mix(K_BG, T[k], a), C[k],
+                        mix(K_BG, mix(mix(K_BG, K_ACC, 10), K_TEXT, 10), a));
+    }
     if (f >= 6)
-        text_c(120, 112 - oy, &FONT_L, "AISLING", mix(K_BG, K_TEXT, f >= 13 ? 16 : 2 * (f - 5)));
+        text_c(120, 120 - oy, &FONT_L, "AISLING", mix(K_BG, K_TEXT, f >= 13 ? 16 : 2 * (f - 5)));
     if (f >= 12)
-        text_c(120, 152 - oy, &FONT_S, "by " AISLING_BY, mix(K_BG, K_EIRE_O, f >= 19 ? 16 : 2 * (f - 11)));
+        text_c(120, 156 - oy, &FONT_S, "by " AISLING_BY, mix(K_BG, K_EIRE_O, f >= 19 ? 16 : 2 * (f - 11)));
     if (f >= 16)
-        text_c(120, 174 - oy, &FONT_XS, AISLING_AT, mix(K_BG, K_DIM, f >= 23 ? 16 : 2 * (f - 15)));
+        text_c(120, 176 - oy, &FONT_XS, AISLING_AT, mix(K_BG, K_DIM, f >= 23 ? 16 : 2 * (f - 15)));
+    if (f >= 10)
+        triskele(120.0f, 212.0f - (float)oy, 9.0f, 2.0f, 2.0f, (float)(f - 9) / 12.0f, K_EIRE);
     if (f >= 20)
-        text_c(120, 224 - oy, &FONT_XS, EN_VERSION, K_DIM);
+        cv_text(232 - text_w(&FONT_XS, EN_VERSION), 6 - oy, &FONT_XS, EN_VERSION, K_DIM);   /* (top right: the harp has the foot) */
     cv_blit(0, (uint32_t)oy);
 }
 
