@@ -1574,6 +1574,7 @@ static const char *const SLEEP_SAID[NSLEEP] = {"sleep off", "sleep in 15 minutes
 #define SLEEP_FADE 30000u                        /* the fade out, ms: by the gain's square, so it sounds even */
 #define WAKE_FADE 1000u                          /* back up: the whole way in this at most */
 #define WAKE_QUIET 300u                          /* woken: touches still only wake till none for this long */
+volatile uint32_t ui_vol_q12 = 4096u;            /* (SESH) the volume a CC 7 set, Q12: after MASTER too */
 volatile uint32_t ui_gain_q12 = 4096u;           /* the gain after MASTER, Q12 (the audio's: main_fm1.c, amb_host.c) */
 static struct {
     uint8_t set;                                 /* SLEEP_MIN's index */
@@ -1624,11 +1625,36 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
  * 64 is 0), and is a touch, as a note. (1.3) 20-31 and 102-116: PERFORM's 27 effects, a CC a key (pkey_cc). Never SAVE (a DAW's stream would wear the flash); Setup's Lights, Tune and MIDI
  * out are left alone too */
 #define CC_PAGE 16
+#define CC_VOLUME 7
+#define CC_LAYERS 86
+#define CC_HANDS 87
 #define CC_FIXED 74
 static const uint16_t CC_FIXED_K[7] = {K_FILTER, P_EVOLVE, P_MOTION, P_DRIFT, K_DUB, K_ENERGY, K_CHORUS};
 static void cc_in(int n, int v)
 {
     int k = K_NONE, j = -1, lo, hi;
+    if (n == EN_CC_CHORD) {                      /* (SESH) a leader's chord: kind * 12 + root */
+        en_follow(v % 12, v / 12);
+        return;
+    }
+    if (n == CC_VOLUME) {                        /* (SESH) the volume, after MASTER: 127 whole, a square's curve */
+        ui_vol_q12 = (uint32_t)(v * v) * 4096u / (127u * 127u);
+        return;
+    }
+    if (n == CC_HANDS) {                         /* (SESH) the Lead for the keys alone, from 64 up: its own line rests */
+        en_hands(v >= 64);
+        return;
+    }
+    if (n == CC_LAYERS) {                        /* (SESH) the layers out, a bit each in their order (Drone 1, Sequence 2,
+                                                  * Lead 4, Sequence 2 8, Atmosphere 16) */
+        int i;
+        ui.mutes = 0;
+        for (i = 0; i < NLAYER; i++)
+            if (v >> i & 1)
+                ui.mutes |= LAYER_MUTE[i];
+        perf_mutes();
+        return;
+    }
     if ((k = cc_pkey(n)) >= 0) {                 /* (1.3) an effect, held while its CC is 64 or over: on any page */
         const uint32_t b = 1u << k;
         if (v >= 64) {                           /* (1.4) 64..127 its amount too: 127 full, as 1.3 */

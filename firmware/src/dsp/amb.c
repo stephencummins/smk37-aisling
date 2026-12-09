@@ -509,7 +509,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 
 /* ------------------------------------------------------------ commands --- */
 static float cho_t;                              /* (1.3) the Chorus knob, 0..1 */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_SEQ, C_MACRO, C_PROT, C_REWALK, C_LOCK, C_SEQSET, C_LKEY, C_LMIDI, C_MOVE, C_LFORGET, C_FX2, C_CHORUS, C_AMT, C_THIN, C_DAY, C_NOTE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_SEQ, C_MACRO, C_PROT, C_REWALK, C_LOCK, C_SEQSET, C_LKEY, C_LMIDI, C_MOVE, C_LFORGET, C_FX2, C_CHORUS, C_AMT, C_THIN, C_DAY, C_NOTE, C_FOLLOW, C_HANDS };
 #define QN 512u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
 static uint32_t q[QN];
@@ -533,6 +533,8 @@ void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg) { post(C_CLOCK, msg, 0); }
 void en_regrow(void) { post(C_REGROW, 0, 0); }
 void en_mute(uint32_t m) { post(C_MUTE, (int)(m & 0xFFu), 0); }
+void en_follow(int root, int kind) { post(C_FOLLOW, kind, root); }
+void en_hands(int on) { post(C_HANDS, on != 0, 0); }
 void en_perf(uint32_t f) { post(C_PERF, (int)(f & 0xFFu), 0); }
 void en_day(int p, int o) { post(C_DAY, p, o); }
 void en_thin(uint32_t m) { post(C_THIN, (int)(m & 0xFFu), 0); }
@@ -569,6 +571,7 @@ const char *const EN_FX_NAME[EN_NFX] = {"Repeat", "Time", "Tape stop", "Shimmer"
 
 /* -------------------------------------------------------------- state --- */
 volatile uint8_t en_playing, en_frozen, en_ext;
+volatile uint8_t en_following;
 volatile uint8_t en_chord[EN_NPAD], en_chord_root, en_chord_n;
 volatile float en_drift, en_pad_level, en_bass_level;
 volatile uint8_t en_loop_pos[EN_NLOOP];
@@ -886,6 +889,10 @@ static void scale_set(void)
 /* the chord to the four voices: the voicing on the degree, its root moved the least from the last one,
  * in C3..B3 (as a chord memory: the shape kept, transposed whole; 1.3.0 up from F#2..F3, out of the low-mids) */
 static int chord_slot = -1;                     /* the slot whose chord sounds (-1: one of the scale) */
+static uint8_t fol_root, fol_kind, fol_bars;    /* (SESH) a leader's chord: its root, its kind (0: the scale's), the bars
+                                                 * since it was last said */
+static uint8_t ld_hands, in_bar;                /* (SESH) the Lead for the keys alone; bar_start is sending the chord */
+static void chord_out(void);
 /* ------------------------------------------------------------------ the drone --- */
 /* (BERLIN) the Drone: the chord held, its four notes and the root an octave under (a pedal), swelling in over Attack
  * and away over Release; a new chord swells in on the other bank while the old one dies. Its voices: Organ
@@ -960,14 +967,20 @@ static void drone_chord(void)                    /* the chord as voiced (stab[].
 static void voice_chord(void)
 {
     int iv[4], i, pc, n;
-    if (chord_slot >= 0 && par[P_CQ0 + chord_slot]) {   /* a slot's chord, as written */
-        int r = par[P_CR0 + chord_slot];
-        en_chord_iv(par[P_CQ0 + chord_slot], par[P_CX0 + chord_slot], iv);
+    const int led = en_following;                /* (SESH) a leader's chord: written (its kind), or the scale's on its root */
+    if (led && !fol_kind) {
+        chord_slot = -1;
+        deg = en_deg_of(pool, (int)fol_root - par[P_ROOT]);
+    }
+    if (led ? fol_kind != 0 : chord_slot >= 0 && par[P_CQ0 + chord_slot]) {   /* a slot's chord, as written */
+        const int r = led ? fol_root : par[P_CR0 + chord_slot], kq = led ? fol_kind : par[P_CQ0 + chord_slot],
+                  kx = led ? EN_CX_TRIAD : par[P_CX0 + chord_slot];
+        en_chord_iv(kq, kx, iv);
         for (i = 0; i < 4; i++)
             chord_pcs[i] = (r + iv[i]) % 12;
         {                                        /* (in name order for the bass: the root, its third, its fifth) */
             int t[4];
-            en_chord_iv(par[P_CQ0 + chord_slot], EN_CX_7, t);
+            en_chord_iv(kq, EN_CX_7, t);
             chord_pcs[1] = (r + t[3] - 12) % 12;
             chord_pcs[2] = (r + t[1]) % 12;
             chord_pcs[3] = (r + t[2]) % 12;
@@ -997,6 +1010,17 @@ static void voice_chord(void)
     en_chord_n = (uint8_t)chord_nt;
     if (en_playing)
         drone_chord();
+    if (en_playing && !in_bar)                   /* (SESH: a change off the bar line is said at once) */
+        chord_out();
+}
+
+/* (SESH) the chord sounding, for whoever follows: CC 85 on channel 16, kind * 12 + root (kind 0: of the scale). Each
+ * bar, and at a change between bars. A follower says nothing: its chord is not its own. */
+static void chord_out(void)
+{
+    const int kq = chord_slot >= 0 ? par[P_CQ0 + chord_slot] : 0;
+    if (!en_following)
+        midi(0xBFu, EN_CC_CHORD, (uint32_t)(kq * 12 + chord_pcs[0] % 12));
 }
 
 /* the chords' slots: how far the progression runs (to its last filled slot; 0: none, or Play at Random), a
@@ -3710,6 +3734,8 @@ static void lead_tick(void)                      /* a sixteenth: the phrase goes
     if (ld_i < ld_n) {
         if (ld_dg[ld_i] == LD_REST) {
             lead_off();                          /* (a rest: the note let go, silence its length) */
+        } else if (ld_hands) {
+            lead_off();                          /* (SESH: a supporter's Lead keeps its own line to itself) */
         } else {
             lead_note(ld_note[ld_i]);
             en_lead_deg = lead.on ? ld_dg[ld_i] : -1;
@@ -3765,10 +3791,15 @@ static void bar_start(void)
         cr_dbars--;
     if (pb == 0 && bar > 0 && !lock)             /* (Lock: the noise's groove kept) */
         noise_pattern();                         /* (the noise's groove: new, or the last one again) */
-    if (!en_frozen && (change_pending || (db && bar > 0 && chord_bars >= (uint32_t)db))) {
+    in_bar = 1;
+    if (en_following && ++fol_bars > 4u)         /* (SESH: the leader has gone quiet: the piece's own chords again) */
+        en_following = 0;
+    if (!en_frozen && !en_following && (change_pending || (db && bar > 0 && chord_bars >= (uint32_t)db))) {
         change_pending = 0;
         chord_change();
     }
+    in_bar = 0;
+    chord_out();
     en_drift = db ? fm_clampf((float)chord_bars / (float)db, 0.0f, 1.0f) : 0.0f;
     chord_bars++;
     bar++;
@@ -4811,6 +4842,17 @@ static void drain(void)
             mutes = (uint32_t)a;
             break;
         case C_PERF: perf = (uint32_t)a; break;
+        case C_FOLLOW: {                         /* (SESH) a leader's chord: heard at once if it is news */
+            const int kq = a < EN_NCQ ? a : 0, r = b % 12, news = !en_following || fol_root != r || fol_kind != kq;
+            fol_root = (uint8_t)r;
+            fol_kind = (uint8_t)kq;
+            fol_bars = 0;
+            en_following = 1;
+            if (news)
+                voice_chord();
+            break;
+        }
+        case C_HANDS: ld_hands = (uint8_t)a; break;
 #ifdef EN_HOST
         case C_NOTE: {
             const int l = b >> 8 & 3, vel = b & 127;

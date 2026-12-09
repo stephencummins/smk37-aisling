@@ -766,6 +766,15 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
 - **Out, effects:** an effect you play by hand, in PERFORM or on the effects grid, sends its CC on channel 16: 127 as
   it starts, 0 as it ends. So a DAW can record a performance and play it back, and a screen can follow which effects
   are sounding. Only with MIDI out on. An effect held by a CC isn't sent back.
+- **In, a leader's chord (for playing along with another FM-1):** CC 85 on any channel is a chord to play: its
+  value is the kind times 12 plus the root (C is 0), kind 0 being the scale's own chord on the note nearest that root,
+  1 major, 2 minor, 3 sus2, 4 sus4, 5 diminished, 6 augmented. While these come, the piece makes no chord changes of
+  its own, and the Drone and the sequences play on the chord given; four bars with none and its own chords go on.
+  CC 7 is the volume (127 is whole; it comes after MASTER), and CC 86 takes layers out, a bit each: 1 the Drone, 2 the
+  Sequence, 4 the Lead, 8 Sequence 2, 16 the Atmosphere. CC 87, from 64 up, keeps the Lead for the keys alone: its
+  own line rests but a hand can still play, so anyone at the table can take a solo. None of the four is saved.
+- **Out, the chord:** with MIDI out on, the chord sounding is sent at every bar line as CC 85 on channel 16, in the
+  same form, so another FM-1 can follow it.
 - **Don't send it straight back:** if a computer returns the FM-1's own MIDI out (a DAW's thru, say), every layer's
   notes play the Lead. Turn thru off, or MIDI out off on GLO's Setup page.
 

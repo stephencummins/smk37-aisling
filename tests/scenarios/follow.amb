@@ -1,0 +1,78 @@
+# SESH: an FM-1 that supports a leader. CC 85 (any channel) is the leader's chord, kind * 12 + root: kind 0 the
+# scale's own chord on the degree nearest that root, 1.. a chord written (EN_CQ_*). While they come the piece makes no
+# change of its own; four bars with none and its own chords go on. CC 7 the volume (after MASTER), CC 86 the layers out
+# (Drone 1, Sequence 2, Lead 4, Sequence 2 8, Atmosphere 16), CC 87 from 64 the Lead for the keys alone. None is saved.
+wait 500
+expect view 0
+expect store_writes 0
+expect following 0
+# Skellig: D Aeolian, its first chord on D. The leader, as this FM-1 is one too, says its own chord each bar
+expect chordroot 2
+wait 4000
+expect chordcc 2
+# a leader's chord, of the scale: G (the chord on the fourth degree)
+midi BF 55 07
+wait 100
+expect following 1
+expect chordroot 7
+# said again each bar, it holds: past Skellig's own change (16 bars) it has not moved
+midi BF 55 07
+wait 9000
+midi BF 55 07
+wait 9000
+midi BF 55 07
+wait 9000
+midi BF 55 07
+wait 9000
+midi BF 55 07
+wait 9000
+midi BF 55 07
+wait 9000
+midi BF 55 07
+wait 9000
+expect following 1
+expect chordroot 7
+# a chord written: C major (kind 1), on any channel
+midi B3 55 0C
+wait 100
+expect chordroot 0
+# a kind there is none of: the scale's
+midi B0 55 7A
+wait 100
+expect chordroot 2
+expect following 1
+# the leader gone quiet: after four bars the piece's own chords again
+wait 20000
+expect following 0
+# the volume: 0 silent, 127 whole
+expect vol 4096
+midi B0 07 00
+wait 50
+expect vol 0
+midi B0 07 7F
+wait 50
+expect vol 4096
+# the layers out: the Lead (4 = EN_M_BASS), then the Drone and Sequence 2 (1 + 8: EN_M_CHORD + EN_M_KICK + EN_M_HATS)
+midi B0 56 04
+wait 50
+expect mutes 4
+midi B0 56 09
+wait 50
+expect mutes 25
+midi B0 56 00
+wait 50
+expect mutes 0
+# the Lead for the keys alone: its own line makes no notes; a key still does
+peakreset
+midi B0 57 7F
+wait 30000
+expect notes_ch3 0
+tapkey w3
+wait 300
+expect notes_ch3 1
+midi B0 57 00
+peakreset
+wait 40000
+expect notes_ch3 >0
+expect dirty 0
+expect store_writes 0
