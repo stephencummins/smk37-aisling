@@ -6913,7 +6913,7 @@ static float ens_tap(float d)                    /* d samples back, between two 
 #define CH_TILT 0.0950f                          /* (the tilt's one-pole: 1 - exp(-2 pi 700 / fs), its corner 700 Hz) */
 #define CH_GAIN 0.57f                            /* (its level: about Strings' at the same Colour and Resonance) */
 #define CH_NG 39                                 /* (the level's estimate: 80 Hz x 2^(i/6), i < 39) */
-static float ch_gt[CH_NG][6];                    /* (each step: cos w, sin w, cos 2w, sin 2w, tan(w / 2), its weight) */
+static float ch_gt[CH_NG][6] EN_POOL;                    /* (each step: cos w, sin w, cos 2w, sin 2w, tan(w / 2), its weight) */
 static float ch_tw[CH_NG];                       /* (the weight with the tilt's power) */
 static uint8_t ch_gt_ok;
 static float ch_g, ch_bw;                        /* the gain now (ramped to its next), Resonance's factor (eased) */
