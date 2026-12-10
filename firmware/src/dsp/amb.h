@@ -437,11 +437,11 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
 #define EN_NPIECES 8
 #define EN_NAIRS 8                             /* (AISLING) the airs (P_AIR), one a piece; EN_NAIRS + 1 the pack's,
                                                 * en_air_set */
-#define EN_LEVEL 3                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
+#define EN_LEVEL 4                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
                                                 * voice, a scale or a parameter is appended (never moved: a pack's
                                                 * numbers stay true). 1: AISLING 1.0's; 2: the Blues scale, the Slide,
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
-                                                * family's last voice */
+                                                * family's last voice; 4: the Chimes Atmosphere */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_recipe_apply(const uint8_t *pairs, int n, int16_t *par, uint16_t *pool);   /* (packs: a recipe as data) */

@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   const FORMAT = 1, NPIECES = 8, HEAD = 32, NAME = 20, PNAME = 16, MAX = 3840, PATCH = 16;
-  const LEVEL = 3, NPARAMS = 133;                    // AISLING 1.6's: what this page knows of, unless told
+  const LEVEL = 4, NPARAMS = 133;                    // what this page knows of, unless told (4: the Chimes Atmosphere)
   const P_TEMPO = 18, P_ROOT = 19, P_MODE = 20, P_AIR = 132;
   const DEF = { [P_TEMPO]: 96, [P_ROOT]: 5, [P_MODE]: 1 };
   const KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];

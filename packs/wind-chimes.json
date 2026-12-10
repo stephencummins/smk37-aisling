@@ -1,0 +1,127 @@
+{
+  "_note": "Every piece has the Chimes Atmosphere (level 4): five tubes on every other note of the scale, struck as the wind gusts. Ring (NTUNE) is how long they ring, Noise tone (NCOL) how bright, Noise density (NGRAIN) how hard the wind blows, Noise drift (NDRIFT) how quickly the gusts come and go. The music is kept sparse so the chimes have room.",
+  "name": "Wind Chimes",
+  "version": 1,
+  "needs": "1.9",
+  "sides": ["Day", "Night"],
+  "about": "Eight pieces built around a wind chime: a held drone, a few slow notes, and the chime on the gable struck as the wind gusts. Short wooden knocks to long temple rings, a still evening to a storm coming in.",
+  "pieces": [
+    {
+      "name": "Gable End",
+      "icon": "M4 4h16M7 4v8M10 4v12M14 4v10M17 4v14M12 4V2",
+      "side": "light",
+      "about": "D Mixolydian. A choir humming the chord, a harp now and then, and the chime at the end of the house in a steady breeze.",
+      "recipe": {
+        "TEMPO": 70, "ROOT": "D", "MODE": "Mixolyd.",
+        "CHORD": 50, "CVOICE": "Choir", "PEDAL": 80, "CATT": 80, "DREL": 80,
+        "SEQ": 40, "SVOICE": "Harp", "DENSITY": 15, "DECAY": 80, "SQREV": 80,
+        "SEQ2": 0, "LEAD": 0,
+        "REVERB": 70, "SIZE": 80, "ECHO": 30, "ETIME": "1/4.", "FEEDBACK": 45,
+        "NCHAR": "Chimes", "CRACKLE": 61, "NTUNE": 55, "NGRAIN": 0, "NWIDTH": 70
+      }
+    },
+    {
+      "name": "Porch Light",
+      "icon": "M12 3v4M9 7h6l-1 4h-4zM12 14v.01M5 21h14M7 14v4M17 14v6",
+      "side": "dark",
+      "about": "A minor. Low pipes held under everything, and a chime by the door that rings a long time in the still evening air, struck only when the wind finds it.",
+      "recipe": {
+        "TEMPO": 60, "ROOT": "A", "MODE": "Minor",
+        "CHORD": 38, "CVOICE": "Pipes", "PEDAL": 90, "CATT": 100, "DREL": 100, "DRREV": 80,
+        "SEQ": 0, "SEQ2": 0, "LEAD": 0,
+        "REVERB": 80, "SIZE": 95, "CLOUD": 50, "ECHO": 35, "ETIME": "1/2", "FEEDBACK": 55, "EBLUR": 70,
+        "CUTOFF": 35,
+        "NCHAR": "Chimes", "CRACKLE": 20, "NTUNE": 85, "NCOL": -10, "NGRAIN": -25, "NDRIFT": -20, "NWIDTH": 80
+      }
+    },
+    {
+      "name": "Bamboo",
+      "icon": "M6 3v18M11 3v14M16 3v16M6 8h0M11 9h0M16 7h0M4 3h14",
+      "side": "light",
+      "about": "G pentatonic. Dark, short knocks like hollow bamboo, clattering in quick gusts, with a dulcimer picking a loop of eleven under them.",
+      "recipe": {
+        "TEMPO": 84, "ROOT": "G", "MODE": "Pent maj",
+        "CHORD": 35, "CVOICE": "Harmonium", "PEDAL": 70,
+        "SEQ": 0,
+        "SEQ2": 45, "S2VOICE": "Dulcimer", "SEQ2OCT": 0, "SEQ2LEN": 11, "S2DEC": 60,
+        "LEAD": 0,
+        "REVERB": 55, "SIZE": 60, "ECHO": 25, "ETIME": "1/8.", "FEEDBACK": 35,
+        "NCHAR": "Chimes", "CRACKLE": 89, "NTUNE": 15, "NCOL": -40, "NGRAIN": 25, "NDRIFT": 20, "NWIDTH": 90
+      }
+    },
+    {
+      "name": "Storm Coming",
+      "icon": "M4 14a4 4 0 0 1 4-4 5 5 0 0 1 9.5 1A3.5 3.5 0 0 1 17 18H7a3 3 0 0 1-3-4M11 18l-2 4M15 18l-2 4",
+      "side": "dark",
+      "about": "E Phrygian. Strings low and uneasy, a fiddle far off, and the chimes thrashing as the gusts build and drop away again.",
+      "recipe": {
+        "TEMPO": 72, "ROOT": "E", "MODE": "Phrygian",
+        "CHORD": 50, "CVOICE": "Strings", "PEDAL": 85, "CATT": 90, "DREL": 90,
+        "SEQ": 0, "SEQ2": 0,
+        "LEAD": 30, "LVOICE": "Fiddle", "LOCT": -1, "LDENS": 20, "LATT": 70,
+        "REVERB": 75, "SIZE": 90, "ECHO": 30, "ETIME": "1/4", "FEEDBACK": 50,
+        "CUTOFF": 40, "MOTION": 50,
+        "NCHAR": "Chimes", "CRACKLE": 31, "NTUNE": 50, "NCOL": 20, "NGRAIN": 45, "NDRIFT": 40, "NWIDTH": 100
+      }
+    },
+    {
+      "name": "Temple Bell",
+      "icon": "M8 6h8l2 10H6zM12 6V3M5 16h14M12 16v3M10 21h4",
+      "side": "light",
+      "about": "B minor, six notes. An organ held very low, a huge room, and chimes that ring for a long, long time, struck only now and then.",
+      "recipe": {
+        "TEMPO": 60, "ROOT": "B", "MODE": "Hex min",
+        "CHORD": 25, "CVOICE": "Organ", "PEDAL": 95, "CATT": 100, "DREL": 100, "DRREV": 90,
+        "SEQ": 0, "SEQ2": 0, "LEAD": 0,
+        "REVERB": 90, "SIZE": 100, "CLOUD": 75, "ECHO": 30, "ETIME": "1 bar", "FEEDBACK": 50, "EBLUR": 80,
+        "CUTOFF": 30,
+        "NCHAR": "Chimes", "CRACKLE": 17, "NTUNE": 100, "NCOL": -20, "NGRAIN": -45, "NDRIFT": -40, "NWIDTH": 60
+      }
+    },
+    {
+      "name": "Harbour Wind",
+      "icon": "M3 18c3 0 3-2 6-2s3 2 6 2 3-2 6-2M12 4v10M12 4l5 7h-5M6 14h12",
+      "side": "dark",
+      "about": "C Dorian. A bouzouki loop, a soft voice now and then, the wind off the water and bright chimes on the boats.",
+      "recipe": {
+        "TEMPO": 76, "ROOT": "C", "MODE": "Dorian",
+        "CHORD": 40, "CVOICE": "Harmonium", "PEDAL": 75,
+        "SEQ": 0,
+        "SEQ2": 40, "S2VOICE": "Bouzouki", "SEQ2OCT": -1, "SEQ2LEN": 16, "S2DEC": 70,
+        "LEAD": 28, "LVOICE": "Voice", "LOCT": -1, "LDENS": 15, "LATT": 80,
+        "REVERB": 65, "SIZE": 75, "ECHO": 35, "ETIME": "1/4.", "FEEDBACK": 50,
+        "NCHAR": "Chimes", "CRACKLE": 66, "NTUNE": 45, "NCOL": 30, "NGRAIN": 15, "NWIDTH": 80
+      }
+    },
+    {
+      "name": "Lullaby",
+      "icon": "M15 4a7 7 0 1 0 5 12 6 6 0 0 1-5-12M5 4h0M8 8h0",
+      "side": "light",
+      "about": "F major, slow. A flute singing low and quiet, a held choir, and a gentle chime in a light breeze.",
+      "recipe": {
+        "TEMPO": 62, "ROOT": "F", "MODE": "Major",
+        "CHORD": 45, "CVOICE": "Choir", "PEDAL": 85, "CATT": 90, "DREL": 90,
+        "SEQ": 0, "SEQ2": 0,
+        "LEAD": 30, "LVOICE": "Flute", "LOCT": -1, "LDENS": 18, "LATT": 60,
+        "REVERB": 75, "SIZE": 85, "ECHO": 30, "ETIME": "1/2", "FEEDBACK": 45,
+        "CUTOFF": 35,
+        "NCHAR": "Chimes", "CRACKLE": 38, "NTUNE": 65, "NCOL": -15, "NGRAIN": -15, "NDRIFT": -15, "NWIDTH": 60
+      }
+    },
+    {
+      "name": "Night Garden",
+      "icon": "M12 21v-7M12 14c-3 0-5-2-5-5 3 0 5 2 5 5M12 14c3 0 5-2 5-5-3 0-5 2-5 5M18 3h0M6 4h0M20 8h0",
+      "side": "dark",
+      "about": "E flat Lydian. Glass notes very far apart into a long echo, a strings pad, and bright little chimes in the trees.",
+      "recipe": {
+        "TEMPO": 64, "ROOT": "Eb", "MODE": "Lydian",
+        "CHORD": 40, "CVOICE": "Strings", "PEDAL": 85, "CATT": 90, "DREL": 90,
+        "SEQ": 35, "SVOICE": "Glass", "SEQOCT": 0, "DENSITY": 10, "DECAY": 75, "SQREV": 90, "SQECHO": 70,
+        "SEQ2": 0, "LEAD": 0,
+        "REVERB": 80, "SIZE": 90, "CLOUD": 60, "ECHO": 45, "ETIME": "1/4.", "FEEDBACK": 60, "EBLUR": 75,
+        "CUTOFF": 30,
+        "NCHAR": "Chimes", "CRACKLE": 37, "NTUNE": 70, "NCOL": 40, "NGRAIN": -5, "NWIDTH": 90
+      }
+    }
+  ]
+}
