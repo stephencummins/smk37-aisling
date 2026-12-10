@@ -1078,6 +1078,14 @@ static int expect(const char *what, const char *val)
         got = en_following;
     else if (!strcmp(what, "vol"))                /* (SESH) the volume CC 7 set, Q12 */
         got = (int)ui_vol_q12;
+    else if (!strncmp(what, "voice", 5) && what[5] >= '0' && what[5] <= '3' && !what[6])
+        got = en_voice_now(what[5] - '0');        /* (SESH) voiceL: the voice layer L sounds (0 Drone, 1 Sequence, 2 Lead,
+                                                   * 3 Sequence 2: its parameter's value, the engine's) */
+    else if (!strcmp(what, "keys"))               /* (SESH) the layer the keys play: 0 Lead, 1 Sequence, 2 Sequence 2 */
+        got = en_keys_layer;
+    else if (!strcmp(what, "keyvoice"))           /* (SESH) the last pluck the keys played: its voice (SV_*: 6 Harp,
+                                                   * 9 Bodhran; 255 none) */
+        got = en_pl_key_voice;
     else if (!strcmp(what, "midi_out"))
         got = (int)midi_out_count;
     else if (!strcmp(what, "pad_level"))

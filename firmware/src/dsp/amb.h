@@ -149,7 +149,18 @@ void en_mute(uint32_t mask);
  * that root). While these come the piece makes no chord changes of its own; four bars with none and it does again.
  * The leader's side: with MIDI out on, the chord sounding is sent each bar as CC 85 on channel 16, kind * 12 + root. */
 void en_follow(int root, int kind);
-void en_hands(int on);                          /* the Lead rests but for the keys (a supporter: any FM-1 may still solo) */
+void en_hands(int on);                          /* the Lead rests but for the keys (a supporter: any FM-1 may still solo);
+                                                 * and the keys' Sequence too, when they play one (en_keys) */
+/* SESH: a layer's voice from outside, over the piece's (layer 0 the Drone, 1 the Sequence, 2 the Lead, 3 Sequence 2;
+ * v its voice parameter's value, or -1: the piece's own again). Never saved: the piece keeps its own, and its own
+ * changing (a piece, a turn) changes nothing heard while one is set */
+void en_voice(int layer, int v);
+int en_voice_now(int layer);                    /* the voice a layer sounds (its parameter's value, the engine's) */
+/* SESH: which layer the white keys and MIDI notes in play: 0 the Lead, 1 the Sequence, 2 Sequence 2. On a Sequence each
+ * note is one pluck (one hit, the Bodhran) on its voice, at the scale's nearest note: the keys in the Sequence's own
+ * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
+void en_keys(int layer);
+extern volatile uint8_t en_keys_layer;
 #define EN_CC_CHORD 85
 void en_day(int p, int o);                      /* (1.4) the day's offset on parameter p (0: none; never saved) */
 void en_thin(uint32_t mask);                    /* (1.4) the Drone and the Atmosphere eased out (EN_M_CHORD, EN_M_NOISE) */
@@ -245,7 +256,8 @@ extern volatile uint16_t en_seq_lane[5], en_seq_acc[2];   /* the Pattern page's 
                                                           * Sequence's skips; their accents */
 void en_lead_key(int degree, int on);           /* the white keys: the Lead plays scale degree `degree` (0: the
                                                  * root) from the root up, in its register; on 0 lets it go */
-void en_lead_midi(int note, int on);            /* MIDI in, a note on or off: the Lead, to the scale's nearest note;
+void en_lead_midi(int note, int on);            /* MIDI in, a note on (on: its velocity, 1..127) or off (0): the Lead,
+                                                 * to the scale's nearest note;
                                                  * note -1: an all notes off, whichever MIDI note it holds let go */
 extern volatile int8_t en_lead_deg;             /* the degree the Lead sounds (played or its own): -1 none */
 void en_lead_forget(void);                      /* (PERFORM's top key) the Lead forgets all it remembers:
@@ -269,6 +281,7 @@ extern volatile uint32_t en_shm_work;            /* (Shimmer) the shifter's samp
 extern volatile float en_shm_ret;                /* (Shimmer) its return's share, 1 (0: the dry's lift alone) */
 int en_state_ok(void);                           /* 1: the plate's and the shifter's state finite (no NaN, Inf) */
 extern volatile uint32_t en_ks_struck;           /* (Pluck) its strings struck so far */
+extern volatile uint8_t en_pl_key_voice;         /* (SESH) the last pluck the keys played: its voice (6 Harp, 9 Bodhran) */
 extern volatile float en_pl_steal;               /* the loudest a sounding sequence voice was (its last output sample)
                                                   * when taken for a new note, since it was last set to 0 */
 int en_ks_ok(void);                              /* 1: Pluck's strings' float state finite, no denormals */

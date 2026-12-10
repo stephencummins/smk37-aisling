@@ -59,10 +59,18 @@ static void lg_end(void)
         lg[lg_open].off = en_bars;
     lg_open = -1;
 }
+/* (SESH) Sequence 2's every note on and off (channel 4), in order: the sixteenth, the status, the note; the keys'
+ * plucks' note-ons (channels 5 and 6) */
+#define S2EN 4096
+static uint32_t s2e_n, s2e[S2EN], hand_ons[2];
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
     uint32_t b = en_bars / 16u;
     midi_count++;
+    if ((st & 15u) == 3u && ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u) && s2e_n < S2EN)
+        s2e[s2e_n++] = en_bars << 16 | ((st & 0xF0u) == 0x90u && d2 ? 1u : 0u) << 8 | (d1 & 127u);
+    if (((st & 15u) == 4u || (st & 15u) == 5u) && (st & 0xF0u) == 0x90u && d2)
+        hand_ons[(st & 15u) - 4u]++;
     if (st == 0x92u && d2 > 0u) {
         lg_end();
         if (lg_n < LGN) {
@@ -1706,6 +1714,64 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
     const int n = near_scale(note, root, pl);
     return n < 36 ? 36 : n > 100 ? 100 : n;
 }
+/* (SESH) the keys on Sequence 2 (en_keys 2), its voice the Bodhran: each key a hit over its pattern, which plays on
+ * exactly as with no keys at all (every note on and off at the same sixteenth: no hit takes one of its voices); the
+ * hits on channel 6, none on the Lead's or the pattern's. Then a voice from outside (en_voice) held through a piece
+ * change, and let go back to the piece's own */
+static void test_keys_over_pattern(void)
+{
+    static uint32_t ref[S2EN];
+    uint32_t nref = 0, i, same;
+    int pass, k, ons = 0;
+    for (pass = 0; pass < 2; pass++) {
+        fresh();
+        shipped(6);                              /* Connemara: Sequence 2 a bodhran */
+        en_play(1);
+        run(0.2f);
+        CHECK(en_voice_now(3) == 9, "test_keys_over_pattern: Connemara's Sequence 2 not the Bodhran (%d)", en_voice_now(3));
+        if (pass)
+            en_keys(2);
+        run(0.05f);
+        s2e_n = 0;
+        hand_ons[0] = hand_ons[1] = 0;
+        for (k = 0; k < 160; k++) {              /* a flourish: up and down the keys, fast; and MIDI, soft to loud */
+            if (pass) {
+                if (k & 1)
+                    en_lead_midi(40 + k % 40, 20 + k % 100);
+                else
+                    en_lead_key(k % 16, 1);
+                ons += k & 1 ? 0 : 1;
+            }
+            run(0.06f);
+            if (pass && !(k & 1))
+                en_lead_key(k % 16, 0);
+        }
+        if (!pass) {
+            nref = s2e_n;
+            memcpy(ref, s2e, sizeof ref);
+            CHECK(hand_ons[0] == 0 && hand_ons[1] == 0, "test_keys_over_pattern: hits with no keys (%u %u)", hand_ons[0], hand_ons[1]);
+        }
+    }
+    for (i = 0, same = nref == s2e_n; same && i < nref; i++)
+        same = ref[i] == s2e[i];
+    CHECK(nref > 20, "test_keys_over_pattern: the pattern played only %u events", nref);
+    CHECK(same, "test_keys_over_pattern: the keys changed the pattern (%u events against %u)", s2e_n, nref);
+    CHECK(hand_ons[1] == 160u && hand_ons[0] == 0, "test_keys_over_pattern: %u hits of 160 on channel 6, %u on 5",
+          hand_ons[1], hand_ons[0]);
+    (void)ons;
+
+    en_keys(0);                                  /* (back to the Lead) */
+    en_voice(3, 0);                              /* Sequence 2's voice from outside: 2600 */
+    run(0.05f);
+    CHECK(en_voice_now(3) == 0, "test_keys_over_pattern: en_voice gave %d", en_voice_now(3));
+    shipped(2);                                  /* a piece change: the voice stays */
+    run(0.05f);
+    CHECK(en_voice_now(3) == 0, "test_keys_over_pattern: a piece change took the voice (%d)", en_voice_now(3));
+    en_voice(3, -1);                             /* the piece's own again: the new piece's */
+    run(0.05f);
+    CHECK(en_voice_now(3) == 9, "test_keys_over_pattern: back to %d, not the piece's 9", en_voice_now(3));
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -3642,6 +3708,7 @@ int main(void)
     /* (BERLIN) PERFORM finished: the Lead muted stops its note (and a key held while muted plays nothing); the Drone
      * muted sends no MIDI (its notes let go at the mute); Energy's Repeat B works; Wet moves every layer's echo alike */
     test_midi_lead();
+    test_keys_over_pattern();
     test_density_drift();
     {
         uint32_t ons;

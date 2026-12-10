@@ -285,8 +285,12 @@ static void fm1_main(void)
         irq_restore(f);
         flash_ok = FL_JEDEC_OK(id);                 /* a 1 MiB part we know, else RAM only */
         flash_jedec = id & 0xFFFFFFu;               /* (the identity reply's bytes 24..26) */
-        if (flash_ok)
+        if (flash_ok) {
+            f = irq_save();
+            FL_FAR(fl_uid_ram)(flash_uid);          /* (SESH: the unique ID, ota.c's query 02) */
+            irq_restore(f);
             ota_boot_cleanup();
+        }
     }
     lcd_init();
     palette_set(1);

@@ -1628,6 +1628,12 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
 #define CC_VOLUME 7
 #define CC_LAYERS 86
 #define CC_HANDS 87
+#define CC_LVOICE 88                             /* (SESH) 88 the Lead's voice, 89 the Sequence's, 90 Sequence 2's, 92 the
+                                                  * Drone's: the voice parameter's value (as ALGORITHM counts them), 127
+                                                  * the piece's own again; 91 the layer the keys play (0 the Lead, 1 the
+                                                  * Sequence, 2 Sequence 2). None is saved */
+#define CC_KEYS 91
+#define CC_CVOICE 92
 #define CC_FIXED 74
 static const uint16_t CC_FIXED_K[7] = {K_FILTER, P_EVOLVE, P_MOTION, P_DRIFT, K_DUB, K_ENERGY, K_CHORUS};
 static void cc_in(int n, int v)
@@ -1643,6 +1649,25 @@ static void cc_in(int n, int v)
     }
     if (n == CC_HANDS) {                         /* (SESH) the Lead for the keys alone, from 64 up: its own line rests */
         en_hands(v >= 64);
+        return;
+    }
+    if (n >= CC_LVOICE && n <= CC_CVOICE && n != CC_KEYS) {   /* (SESH) a layer's voice, from outside */
+        static const uint8_t L[5] = {2, 1, 3, 0, 0};             /* (88 the Lead, 89 the Sequence, 90 Sequence 2, 92 the
+                                                                  * Drone: en_voice's layers) */
+        static const uint8_t VP[4] = {P_CVOICE, P_SVOICE, P_LVOICE, P_S2VOICE};
+        const int l = L[n - CC_LVOICE];
+        if (v == 127)
+            en_voice(l, -1);
+        else {
+            knob_range(VP[l], &lo, &hi);
+            if (v >= lo && v <= hi)              /* (out of range: ignored) */
+                en_voice(l, v);
+        }
+        return;
+    }
+    if (n == CC_KEYS) {                          /* (SESH) the layer the keys and MIDI notes play */
+        if (v <= 2)
+            en_keys(v);
         return;
     }
     if (n == CC_LAYERS) {                        /* (SESH) the layers out, a bit each in their order (Drone 1, Sequence 2,
@@ -1703,7 +1728,7 @@ static void midi_in(void)
         if (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)
             en_clock(st == 0xF8u ? EN_CLK_TICK : st == 0xFAu ? EN_CLK_START : st == 0xFBu ? EN_CLK_CONTINUE : EN_CLK_STOP);
         else if ((st & 0xF0u) == 0x90u || (st & 0xF0u) == 0x80u) {
-            en_lead_midi((int)n, (st & 0xF0u) == 0x90u && v);
+            en_lead_midi((int)n, (st & 0xF0u) == 0x90u ? (int)v : 0);   /* (on: its velocity, for a Sequence's (SESH)) */
             if ((st & 0xF0u) == 0x90u && v)      /* (1.1) a note played from outside is a touch: the sleep timer waits
                                                   * (asleep, MIDI never reaches here: sleep_input) */
                 ui.act_t = plat_ms();

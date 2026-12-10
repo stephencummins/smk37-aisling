@@ -9,7 +9,15 @@
  *             JEDEC ID, big-endian, in bytes 24..26 (0: not read), the layout Sven proposed for Felucca
  *             (issue #320) and felucca-bsp answers. The plain query's answer stays the text and zeros:
  *             installers that strip only the trailing zeros (the hub's, AISLING 1.0's) would not know
- *             the identity with the ID in it. A host reads the text up to its first zero
+ *             the identity with the ID in it. A host reads the text up to its first zero.
+ *             (SESH) A firmware that defines OTA_UNIQUE_ID() too (AISLING: main.c, the flash's unique ID, 8
+ *             bytes) answers the query with the one-byte body 02 as well, so two FM-1s on one build tell
+ *             apart: a 35-byte body, 42 bytes before packing (so an installer that takes only the 34-byte
+ *             answer passes it over): bytes 0..23 the text, then zeros; 24..26 the JEDEC ID, big-endian, as
+ *             01's; 27..34 the unique ID, in the order read (all 0: not read). The query, as sent:
+ *               F0 00 32 45 08 00 00 00 01 7D 01 F7       (unpacked: 00 59 11 01 00 00 02 FD)
+ *             The answer: F0, 48 bytes, F7; unpacked (8-to-7, LSB first, as ota_pack7) 00 59 11 23 00 00,
+ *             the 35 bytes, then their checksum (~sum, low byte). The plain query and 01 answer as before
  *   F0 22 24 35 7F F7  upgrade -> ota_session(): pull parts of the package
  *     with cmd 0x30 read requests, check them, stage the package's update
  *     loader at OTA_AREA (FM-1 0xE0000, outside Felucca's store), ask 0xE0000000 ("success"),
@@ -118,10 +126,15 @@ static uint32_t ota_unpack7(const uint8_t *in, uint32_t n, uint8_t *out, uint32_
     return o;
 }
 
-static uint8_t ota_msg[8 + 32], ota_wire[2 + 48];
+#ifdef OTA_UNIQUE_ID
+#define OTA_BODY_MAX 35u                         /* (the 02 answer's: 42 bytes, 48 packed) */
+#else
+#define OTA_BODY_MAX 32u
+#endif
+static uint8_t ota_msg[7 + OTA_BODY_MAX], ota_wire[2 + 48];
 static uint8_t ota_dec[OTA_FRAME_MAX];           /* decoded host message */
 
-static int ota_send_msg(uint32_t cmd, const uint8_t *body, uint32_t n)   /* n <= 32 */
+static int ota_send_msg(uint32_t cmd, const uint8_t *body, uint32_t n)   /* n <= OTA_BODY_MAX */
 {
     uint32_t i, s = 0, w;
     ota_msg[0] = 0;
@@ -166,6 +179,23 @@ static void ota_reply_identity_chip(void)       /* the answer to the query with 
     ota_send_msg(0x11, id, sizeof id);
 }
 #endif
+#if defined OTA_FLASH_ID && defined OTA_UNIQUE_ID
+static void ota_reply_identity_uid(void)        /* (SESH) the answer to the query with the body 02 */
+{
+    static const char ID[] = FELUCCA_ID;
+    uint8_t id[35];
+    const uint8_t *u = OTA_UNIQUE_ID();
+    uint32_t i, j = OTA_FLASH_ID();
+    for (i = 0; i < 24u; i++)
+        id[i] = i < sizeof ID - 1u ? (uint8_t)ID[i] : 0;
+    id[24] = (uint8_t)(j >> 16);
+    id[25] = (uint8_t)(j >> 8);
+    id[26] = (uint8_t)j;
+    for (i = 0; i < 8u; i++)
+        id[27 + i] = u[i];
+    ota_send_msg(0x11, id, sizeof id);
+}
+#endif
 
 /* decode the pending frame; returns its decoded length (0 = not ours) */
 static uint32_t ota_take(void)
@@ -194,6 +224,10 @@ static void ota_service(void)
 #ifdef OTA_FLASH_ID
     else if (d == 8u && ota_dec[2] == 0x11 && ota_dec[6] == 1u)
         ota_reply_identity_chip();
+#endif
+#if defined OTA_FLASH_ID && defined OTA_UNIQUE_ID
+    else if (d == 8u && ota_dec[2] == 0x11 && ota_dec[6] == 2u)
+        ota_reply_identity_uid();
 #endif
 }
 

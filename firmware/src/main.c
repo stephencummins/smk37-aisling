@@ -70,6 +70,29 @@ static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ?
 
 static uint8_t flash_ok;          /* JEDEC id matched at boot */
 static uint32_t flash_jedec;      /* the JEDEC id read at boot, for the identity reply (ota.c) */
+static uint8_t flash_uid[8];      /* (SESH) the flash's unique ID, read at boot (fl_uid_ram), folded to 8 bytes: so two
+                                   * FM-1s on one build tell apart (ota.c's query 02). All 0: not read */
+/* (SESH) the flash's unique ID: Read Unique ID (4B), four dummy bytes (on the Puya P25Q80 three address bytes 0 and a
+ * dummy, the same thing), then 128 bits, read here as 16 bytes and folded to 8 (the halves XORed: unique if either
+ * half is). Both the FM-1's flashes (FL_JEDEC_OK) have it. IRQs off, out in RAM; here, not in fm1_flash.h, so the
+ * update loader (which includes that) doesn't carry it */
+static RAMFN void fl_uid_ram(uint8_t *out)
+{
+    fl_saved_t s;
+    uint8_t b[16];
+    uint32_t i;
+    if (fl_enter(&s))
+        return;
+    fl_cs(0);
+    fl_tx(0x4B);
+    fl_tx(0); fl_tx(0); fl_tx(0); fl_tx(0);
+    for (i = 0; i < 16u; i++)
+        b[i] = fl_rx();
+    fl_cs(1);
+    fl_exit(&s);
+    for (i = 0; i < 8u; i++)
+        out[i] = (uint8_t)(b[i] ^ b[i + 8u]);
+}
 static void audio_silence(void);
 static int st_read(uint32_t off, void *dst, uint32_t n)   /* 256-byte IRQ-off windows: audio keeps up */
 {
@@ -105,6 +128,7 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 struct bootguard_s { uint32_t magic, failed, pending; };
 extern struct bootguard_s bootguard;
 #define OTA_FLASH_ID() flash_jedec
+#define OTA_UNIQUE_ID() flash_uid
 #include "ota.c"
 static uint32_t ota_now_ms(void) { return fm1_ms; }
 static void ota_idle(void) { fm1_wdt_feed(); }
