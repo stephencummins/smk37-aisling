@@ -160,6 +160,7 @@ int en_voice_now(int layer);                    /* the voice a layer sounds (its
  * note is one pluck (one hit, the Bodhran) on its voice, at the scale's nearest note: the keys in the Sequence's own
  * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
 void en_keys(int layer);
+void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern */
 extern volatile uint8_t en_keys_layer;
 #define EN_CC_CHORD 85
 void en_day(int p, int o);                      /* (1.4) the day's offset on parameter p (0: none; never saved) */

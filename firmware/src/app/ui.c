@@ -1634,6 +1634,7 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
                                                   * Sequence, 2 Sequence 2). None is saved */
 #define CC_KEYS 91
 #define CC_CVOICE 92
+#define CC_GROOVE 93                             /* (SESH) the Bodhran's groove on Sequence 2, from 64 up */
 #define CC_FIXED 74
 static const uint16_t CC_FIXED_K[7] = {K_FILTER, P_EVOLVE, P_MOTION, P_DRIFT, K_DUB, K_ENERGY, K_CHORUS};
 static void cc_in(int n, int v)
@@ -1663,6 +1664,10 @@ static void cc_in(int n, int v)
             if (v >= lo && v <= hi)              /* (out of range: ignored) */
                 en_voice(l, v);
         }
+        return;
+    }
+    if (n == CC_GROOVE) {
+        en_groove(v >= 64);
         return;
     }
     if (n == CC_KEYS) {                          /* (SESH) the layer the keys and MIDI notes play */

@@ -1772,6 +1772,63 @@ static void test_keys_over_pattern(void)
     CHECK(en_voice_now(3) == 9, "test_keys_over_pattern: back to %d, not the piece's 9", en_voice_now(3));
 }
 
+/* (SESH) the Bodhran's groove (en_groove, CC 93): Sequence 2 plays it in place of its pattern, on every bar, and no two
+ * phrases of four bars alike (picked afresh: not a loop); off again, the pattern comes back. Then the keys' three
+ * strokes, each heard alone, none out of bounds: a tone low, the edge high, a swish on the top key */
+static void test_bodhran_groove(void)
+{
+    uint32_t i, b, ons[16] = {0}, sig[4] = {0}, nbars = 0, last = 0;
+    int k, differ = 0;
+    fresh();
+    shipped(6);                                  /* Connemara: Sequence 2 a bodhran */
+    en_play(1);
+    run(0.3f);
+    en_groove(1);
+    run(0.05f);
+    s2e_n = 0;
+    peak = 0.0f, bad = 0;
+    run(48.0f);
+    for (i = 0; i < s2e_n; i++)
+        if (s2e[i] >> 8 & 1u) {
+            b = (s2e[i] >> 16) / 16u;
+            if (b > last)
+                last = b;
+            if (b < 16u) {
+                ons[b]++;
+                sig[b / 4u % 4u] = sig[b / 4u % 4u] * 31u + (s2e[i] >> 16 & 15u) + 1u;
+            }
+        }
+    if (last > 15u)
+        last = 15u;
+    for (b = 1; b < last; b++)                   /* (whole bars: not the first, nor the last, cut short) */
+        if (ons[b])
+            nbars++;
+    for (k = 1; k < 4; k++)
+        differ += sig[k] != sig[0];
+    CHECK(last >= 13u && nbars == last - 1u, "test_bodhran_groove: the groove played in %u bars of %u", nbars, last - 1u);
+    CHECK(differ >= 2, "test_bodhran_groove: the phrases repeat (%d of 3 differ)", differ);
+    CHECK(!bad && peak < 1.0f, "test_bodhran_groove: out of bounds (peak %.2f, %d bad)", (double)peak, bad);
+    en_groove(0);
+    run(0.2f);
+    s2e_n = 0;
+    run(4.0f);
+    CHECK(s2e_n > 4u, "test_bodhran_groove: the pattern did not come back (%u events)", s2e_n);
+
+    for (k = 0; k < 3; k++) {                    /* a low key, a high one, the top: tone, edge, swish */
+        static const int KEY[3] = {1, 13, 15};
+        fresh();
+        shipped(6);                              /* (stopped: the keys' hits alone) */
+        en_keys(2);
+        run(0.6f);
+        peak = 0.0f, bad = 0;
+        en_lead_key(KEY[k], 1);
+        run(0.05f);
+        en_lead_key(KEY[k], 0);
+        run(0.6f);
+        CHECK(!bad && peak > 0.05f && peak < 1.0f, "test_bodhran_groove: key %d's stroke peak %.4f (%d bad)", KEY[k], (double)peak, bad);
+    }
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -3709,6 +3766,7 @@ int main(void)
      * muted sends no MIDI (its notes let go at the mute); Energy's Repeat B works; Wet moves every layer's echo alike */
     test_midi_lead();
     test_keys_over_pattern();
+    test_bodhran_groove();
     test_density_drift();
     {
         uint32_t ons;
