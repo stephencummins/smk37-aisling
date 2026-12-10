@@ -160,7 +160,8 @@ int en_voice_now(int layer);                    /* the voice a layer sounds (its
  * note is one pluck (one hit, the Bodhran) on its voice, at the scale's nearest note: the keys in the Sequence's own
  * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
 void en_keys(int layer);
-void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern */
+void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern:
+                                                  * 0 off, 1 a reel's, 2 a jig's */
 extern volatile uint8_t en_keys_layer;
 #define EN_CC_CHORD 85
 void en_day(int p, int o);                      /* (1.4) the day's offset on parameter p (0: none; never saved) */
@@ -227,6 +228,8 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * voices batch: Pluck appended to both, so every saved value keeps its voice;
                                          * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,
                                          * Dulcimer, Sequence 2's 5 Sub and 6..9 the Harp .. Bodhran) */
+#define EN_NS2K (EN_NS2V + 2)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
+                                         * reel's and a jig's (after the Patch, so every saved value keeps its voice) */
 extern const char *const EN_SV_NAME[EN_NS2V];   /* all ten: 2600 .. Glass, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                                  * engine's own numbers) */
 /* (1.6) Patch, each family's last voice: a sound the player makes, 16 bytes a layer (0 the Drone, 1 the Sequence,

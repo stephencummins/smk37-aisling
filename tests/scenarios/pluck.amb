@@ -50,7 +50,16 @@ expect par33 5
 tap SEQ
 wait 300
 expect view 4
+# (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's: two turns back from Moog is the jig
 spin ALGO -2
+wait 300
+said VOICE Bodh Jig
+expect par35 12
+spin ALGO -1
+wait 300
+said VOICE Bodh Reel
+expect par35 11
+spin ALGO -1
 wait 300
 said VOICE Patch
 expect par35 10
@@ -58,11 +67,11 @@ spin ALGO -1
 wait 300
 said VOICE Bodhran
 expect par35 9
-spin ALGO 2
+spin ALGO 4
 wait 300
 said VOICE 2600
 expect par35 0
-spin ALGO -2
+spin ALGO -4
 wait 300
 said VOICE Bodhran
 expect par35 9

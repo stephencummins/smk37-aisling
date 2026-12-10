@@ -42,7 +42,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Repeat A time", 0, 5, 1},    {"Repeat B", 0, 100, 0},
     {"Length", 3, 16, 8},    {"Atmosphere", 0, 100, 25},  {"Repeat B time", 0, 5, 2},     {"Size", 0, 100, 55},
     {"Cloud", 0, 100, 30},
-    {"Seq voice", 0, EN_NSV - 1, 0}, {"Lead voice", 0, EN_NBV - 1, 0}, {"Seq2 voice", 0, EN_NS2V - 1, 1},
+    {"Seq voice", 0, EN_NSV - 1, 0}, {"Lead voice", 0, EN_NBV - 1, 0}, {"Seq2 voice", 0, EN_NS2K - 1, 1},
     {"Attack", 0, 100, 40},   {"Colour", -50, 50, 0},   {"Resonance", -50, 50, 0}, {"Release", 0, 100, 50},
     {"Pedal", 0, 100, 70},    {"Seq reverb", 0, 100, 50}, {"Seq echo", 0, 100, 50}, {"Lead reverb", 0, 100, 90},
     {"Lead oct", -2, 1, 0},   {"Vibrato", 0, 100, 40},  {"Lead echo", 0, 100, 90}, {"Glide", 0, 100, 25},
@@ -296,7 +296,7 @@ static char *itoa_s(int v, char *b)
 static int sv_of(int l, int v)
 {
     if (l)
-        return (unsigned)v < EN_NS2V ? v : 0;
+        return (unsigned)v < EN_NS2V ? v : v < EN_NS2K ? SV_BODH : 0;   /* (SESH: the grooves the Bodhran) */
     return (unsigned)v < EN_NSV ? (v == EN_NSV - 1 ? SV_PATCH : v >= 5 ? v + 1 : v) : 0;
 }
 
@@ -315,7 +315,7 @@ void en_param_text(int i, int v, char *b)
     else if (i == P_LVOICE)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_S2VOICE)
-        s = EN_SV_NAME[sv_of(1, v)];
+        s = v == EN_NS2V ? "Bodh Reel" : v == EN_NS2V + 1 ? "Bodh Jig" : EN_SV_NAME[sv_of(1, v)];
     else if (i >= P_CR0 && i <= P_CR7)
         s = EN_NOTE_NAME[(unsigned)v < 12u ? v : 0];
     else if (i >= P_CQ0 && i <= P_CQ7)
@@ -538,7 +538,7 @@ void en_follow(int root, int kind) { post(C_FOLLOW, kind, root); }
 void en_hands(int on) { post(C_HANDS, on != 0, 0); }
 void en_voice(int layer, int v) { post(C_VOICE, layer & 3, v < 0 ? -1 : v); }
 void en_keys(int layer) { post(C_KEYS, (unsigned)layer < 3u ? layer : 0, 0); }
-void en_groove(int on) { post(C_GROOVE, on != 0, 0); }
+void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 2 ? 1 : on, 0); }
 void en_perf(uint32_t f) { post(C_PERF, (int)(f & 0xFFu), 0); }
 void en_day(int p, int o) { post(C_DAY, p, o); }
 void en_thin(uint32_t m) { post(C_THIN, (int)(m & 0xFFu), 0); }
@@ -2232,8 +2232,21 @@ static const char BR_BARS[][17] = {
     "L.h.h.l.L.h.e.h.",
 };
 #define BR_NBARS (sizeof BR_BARS / sizeof BR_BARS[0])
+/* (SESH) a jig's: the bar's four beats each three eighths (12/8, two bars of 6/8), DUM-da-da; the strokes after a
+ * beat's first fall a third of a beat apart (br_q). Its flourish at a phrase's end: a roll, four in the last beat */
+static const char BR_JIG[][13] = {
+    "LhhlhhLhhlhh",
+    "LhhehhLhhehh",
+    "L.hl.hL.hl.h",
+    "LhhlhhHhhlhh",
+    "Lhhl.hs..lhh",
+    "lhhLhhlhhehh",
+};
+#define BR_NJIG (sizeof BR_JIG / sizeof BR_JIG[0])
 #define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
-static uint8_t br_groove, br_bar, br_trip, br_left;
+static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's) */
+static char br_q[3];                             /* the strokes waiting after this sixteenth's, br_gap apart */
+static float br_gap;
 static uint32_t gr_rng = 0x2545F491u;
 static int32_t br_wait;
 static int gr_rand(int n)
@@ -2255,29 +2268,46 @@ static void br_hit(char c)
     pluck_start(1, 36 + par[P_ROOT] % 12, (int)((float)V[i] * BR_GROOVE_VEL + 0.5f), 0, 0, T[i]);
     br_now = 0;
 }
-static void br_groove_step(void)
+static void br_groove_step(int feel)
 {
-    const int st = (int)(sixteenth & 15u);
+    const int st = (int)(sixteenth & 15u), jig = feel == 2;
     if (!st) {
-        br_bar = (uint8_t)gr_rand((int)BR_NBARS);
+        br_bar = (uint8_t)gr_rand(jig ? (int)BR_NJIG : (int)BR_NBARS);
         br_trip = (uint8_t)((bar & 3u) == 3u ? gr_rand(10) < 4 : gr_rand(10) < 1);   /* (a phrase's end: 4 in 10) */
+    }
+    if (jig) {
+        const char *b;
+        if (br_trip && st >= 12) {               /* the roll: four strokes in the last beat, the last a low one */
+            br_hit(st == 15 ? 'l' : 'h');
+            return;
+        }
+        if (st & 3)
+            return;
+        b = BR_JIG[br_bar] + 3 * (st >> 2);
+        br_hit(b[0]);
+        br_q[0] = b[1], br_q[1] = b[2], br_left = 2;
+        br_gap = step_len * (4.0f / 3.0f);
+        br_wait = (int32_t)br_gap;
+        return;
     }
     if (br_trip && st >= 12) {                   /* the flourish: three light strokes in two sixteenths, then a low one */
         if (st == 12) {
             br_hit('h');
-            br_left = 2;
-            br_wait = (int32_t)(step_len * (2.0f / 3.0f));
+            br_q[0] = br_q[1] = 'h', br_left = 2;
+            br_gap = step_len * (2.0f / 3.0f);
+            br_wait = (int32_t)br_gap;
         } else if (st == 14)
             br_hit('l');
         return;
     }
     br_hit(BR_BARS[br_bar][st]);
 }
-static void br_trip_hit(void)
+static void br_trip_hit(void)                  /* the next waiting stroke (a triplet's, a jig beat's) */
 {
-    br_hit('h');
+    const char c = br_q[2 - br_left];
+    br_hit(c);                                   /* (a '.' is a rest) */
     if (--br_left)
-        br_wait = (int32_t)(step_len * (2.0f / 3.0f));
+        br_wait = (int32_t)br_gap;
 }
 
 static void seq_tick(void)                       /* a sixteenth: the sequences' steps, the repeats */
@@ -2303,8 +2333,10 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
             }
     for (l = 0; l < 2; l++) {
         int played = -1, vel = 0, n, v;
-        if (l && br_groove && sv_of(1, par[P_S2VOICE]) == SV_BODH) {   /* (SESH) the groove, not the pattern */
-            br_groove_step();
+        if (l && sv_of(1, par[P_S2VOICE]) == SV_BODH &&   /* (SESH) the groove, not the pattern: the page's
+                                                  * (CC 93), or the voice knob's Bodh Reel or Jig */
+            (br_groove || par[P_S2VOICE] >= EN_NS2V)) {
+            br_groove_step(br_groove ? br_groove : par[P_S2VOICE] - EN_NS2V + 1);
             seq_hist_push(&sq_hist[l], -1, 0);
             continue;
         }

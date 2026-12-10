@@ -31,11 +31,11 @@ expect voice1 0
 midi B0 59 7F
 wait 50
 expect voice1 5
-# Sequence 2: the Bodhran (9); 11 is past its eleven
+# Sequence 2: the Bodhran (9); 13 is past its thirteen (11 and 12 the Bodhran's grooves)
 midi B0 5A 09
 wait 50
 expect voice3 9
-midi B0 5A 0B
+midi B0 5A 0D
 wait 50
 expect voice3 9
 # the Drone: the Choir (5); 7 is past its seven

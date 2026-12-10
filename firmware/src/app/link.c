@@ -551,7 +551,8 @@ static int lk_do(int cmd, const uint8_t *a, uint32_t n)
         for (k = 0; k < EN_PATCH_N; k++)         /* (each a byte, a negative's two's complement: en_patch clamps) */
             q[k] = (uint8_t)get14u(a + 1 + 2 * k);
         en_patch(l, q);
-        en_set(vp, en_param_info(vp)->hi);       /* (Patch: each family's last) */
+        en_set(vp, vp == P_S2VOICE ? EN_NS2V - 1 : en_param_info(vp)->hi);   /* (Patch: each family's last voice;
+                                                  * Sequence 2's grooves come after it) */
         break;
     }
     case LK_BEGIN:

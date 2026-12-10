@@ -1814,6 +1814,67 @@ static void test_bodhran_groove(void)
     run(4.0f);
     CHECK(s2e_n > 4u, "test_bodhran_groove: the pattern did not come back (%u events)", s2e_n);
 
+    {                                            /* a jig's: each beat its first stroke on the grid, the rest a third
+                                                  * of a beat apart; every bar at least one stroke a beat */
+        uint32_t per[16] = {0}, off = 0, lastj = 0, low = 0;
+        fresh();
+        shipped(6);
+        en_play(1);
+        run(0.3f);
+        en_groove(2);
+        run(0.05f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(48.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                const uint32_t six = s2e[i] >> 16;
+                b = six / 16u;
+                if (b > lastj)
+                    lastj = b;
+                if (b < 16u)
+                    per[b]++;
+            }
+        if (lastj > 15u)
+            lastj = 15u;
+        for (b = 1; b < lastj; b++) {
+            low += per[b] < 4u;
+            off += per[b] > 13u;                 /* (twelve eighths, or a roll's four in the last beat: 13) */
+        }
+        CHECK(lastj >= 13u && !low, "test_bodhran_groove: a jig's bars with under a stroke a beat: %u of %u", low, lastj - 1u);
+        CHECK(!off, "test_bodhran_groove: a jig's bars with more strokes than its eighths: %u", off);
+        CHECK(!bad && peak < 1.0f, "test_bodhran_groove: a jig out of bounds (peak %.2f, %d bad)", (double)peak, bad);
+        printf("  bodhran: a jig, bars 1..%u: strokes %u %u %u %u\n", lastj - 1u, per[1], per[2], per[3], per[4]);
+    }
+    for (k = 0; k < 2; k++) {                    /* (SESH) the knob's Bodh Reel and Bodh Jig: the groove, no page */
+        uint32_t per[16] = {0}, lastk = 0, low = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_set(P_S2VOICE, EN_NS2V + k);
+        en_param_text(P_S2VOICE, EN_NS2V + k, nm);
+        en_play(1);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > lastk)
+                    lastk = b;
+                if (b < 16u)
+                    per[b]++;
+            }
+        if (lastk > 15u)
+            lastk = 15u;
+        for (b = 1; b < lastk; b++)
+            low += per[b] < 4u;
+        CHECK(lastk >= 6u && !low && !bad && peak < 1.0f, "test_bodhran_groove: %s: %u of %u bars short (peak %.2f)", nm, low,
+              lastk - 1u, (double)peak);
+        CHECK(!strcmp(nm, k ? "Bodh Jig" : "Bodh Reel"), "test_bodhran_groove: the knob's name %s", nm);
+    }
+
     for (k = 0; k < 3; k++) {                    /* a low key, a high one, the top: tone, edge, swish */
         static const int KEY[3] = {1, 13, 15};
         fresh();
@@ -2124,8 +2185,9 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 10,
-                  "test_voices_listed: hi %d, %d (8, 10)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 12,   /* (SESH: the two grooves
+                                                  * after Sequence 2's Patch) */
+                  "test_voices_listed: hi %d, %d (8, 12)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
             en_param_text(P_SVOICE, 3, t);
             CHECK(!strcmp(t, "Pulse"), "test_voices_listed: seq voice 3 %s (Pulse, kept)", t);
         }
