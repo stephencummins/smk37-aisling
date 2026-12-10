@@ -5388,7 +5388,7 @@ static void widen(uint32_t n)
  * Four controls shape it, each -1..+1 around the piece's own (0), and a character (a preset of the mix): ready
  * on ARP's Noise page (P_NCOL .. P_NCHAR, into nctl) */
 const char *const EN_NCHAR_NAME[EN_NNCHAR] = {"None", "Wind", "Surf", "Space", "Air", "Tape", "Rain", "Fire",
-                                              "Curlew"};   /* (BERLIN: the Atmosphere's; the voices batch: Rain
+                                              "Curlew", "Chimes"};   /* (BERLIN: the Atmosphere's; the voices batch: Rain
                                                   * appended, so every one before it keeps its number in the pieces and
                                                   * the saves; AISLING: Fire and Curlew after it, the same way;
                                                   * NCHAR below is the dub's noise machine, heard as Tape) */
@@ -5521,7 +5521,7 @@ static void noise_step(int s)
  * poles, Paul Kellet's "economy" filter) -> brown (a leaky integrator), its DRFT (the cutoff wandering, the level
  * following it) and its DUST (sparse impulses through a resonance); written again in float. The user: the FM-1's
  * speaker is bright, the noise was hissy; each level is matched by its A-weighted loudness to the one he tuned.) */
-enum { ATM_NONE, ATM_WIND, ATM_SURF, ATM_SPACE, ATM_AIR, ATM_TAPE, ATM_RAIN, ATM_FIRE, ATM_CURLEW };
+enum { ATM_NONE, ATM_WIND, ATM_SURF, ATM_SPACE, ATM_AIR, ATM_TAPE, ATM_RAIN, ATM_FIRE, ATM_CURLEW, ATM_CHIMES };
 static inline float svf_lp(const float *c, float *s, float x, float *bp);
 static float atm_gate, atm_w[2] = {0.3f, 0.6f}, atm_wt[2] = {0.5f, 0.5f}, atm_gu = 0.5f, atm_gt = 0.5f, atm_s[2][2],
              atm_c[2][4], atm_sw[2] = {0.0f, 0.4f}, atm_swr[2] = {0.11f, 0.13f}, atm_lp[2], bl_ph, bl_dt, bl_env,
@@ -5582,6 +5582,22 @@ static int cw_q, cw_qn;
 #define CW_G 0.65f                               /* its level */
 #define CW_IDX 0.05f                             /* its brightness at Colour 0, near (far: less; turns) */
 #define CW_GAP 9.0f                              /* the mean wait between its calls at Density 0 (s) */
+/* (AISLING) Chimes, a wind chime on the gable: CH_N tubes, each tuned to every other note of the scale from CH_LO up,
+ * each ringing CH_P partials of a free bar (1 : 2.756 : 5.404, decaying quicker the higher; Colour brightens them),
+ * struck by the clapper as the gusts blow (atm_gu: in a lull now and then one, in a gust a run of them, the clapper
+ * knocking on to a neighbour), over a soft Wind of its own; each tube's partials' phases, steps, levels and decays,
+ * its note and pan; the waits to the next strike and the clapper's next knock, the knocks left, the last struck */
+#define CH_N 5
+#define CH_P 3
+static float ch_ph[CH_N][CH_P], ch_dt[CH_N][CH_P], ch_e[CH_N][CH_P], ch_dk[CH_N][CH_P], ch_wait, ch_cw, ch_ca, ch_gl[CH_N],
+             ch_gr[CH_N];
+static int ch_nt[CH_N], ch_cl, ch_last;
+static const float CH_RAT[CH_P] = {1.0f, 2.756f, 5.404f}, CH_DEC[CH_P] = {1.0f, 0.45f, 0.2f};
+#define CH_G 0.60f                               /* its strikes' level */
+#define CH_BED 0.45f                             /* its wind's, Wind's own x this */
+#define CH_LO 74                                 /* its lowest tube: the scale's note at or above (MIDI) */
+#define CH_RATE 4.0f                             /* its strikes a second at Density 0, in a gust at its middle */
+#define CH_T60 28.0f                             /* a tube's ring: x Ring's (4 s at its middle) */
 /* (the voices batch) the Atmosphere from the top, as en_init's dice (a reset plays the same again): its wanderings,
  * waves and filters as the program starts them (so a piece played alone sounds as it did); its gate, the transport's,
  * kept. Wind's level now follows its wander: without this its loudness in the first minutes hung on where the piece
@@ -5608,6 +5624,14 @@ static void atm_reset(void)
     cw_ph = cw_dt = cw_rat = cw_u = cw_du = cw_amp = cw_vph = cw_vdt = cw_vd = cw_am = cw_idx = cw_gl = cw_gr = 0.0f;
     cw_n = cw_wait = cw_rest = 0.0f;
     cw_q = cw_qn = 0;
+    for (k = 0; k < CH_N; k++) {                 /* (AISLING: Chimes') */
+        int p;
+        for (p = 0; p < CH_P; p++)
+            ch_ph[k][p] = ch_dt[k][p] = ch_e[k][p] = ch_dk[k][p] = 0.0f;
+        ch_nt[k] = 0, ch_gl[k] = ch_gr[k] = 0.0f;
+    }
+    ch_wait = ch_cw = ch_ca = 0.0f;
+    ch_cl = 0, ch_last = CH_N / 2;
 }
 static float atm_u(void) { return (float)(seq_rand(&atm_rng) >> 8) * (1.0f / 16777216.0f); }
 static float atm_noise(void) { return (float)(int32_t)seq_rand(&atm_rng) * (1.0f / 2147483648.0f); }
@@ -5679,6 +5703,36 @@ static void cw_start(void)                       /* the call's next syllable sou
         cw_dt = cw_sy[q].dt;
     cw_rat = cw_sy[q].rat, cw_u = cw_sy[q].ua, cw_du = cw_sy[q].du, cw_amp = cw_sy[q].amp;
     cw_vd = cw_sy[q].vd, cw_vdt = cw_sy[q].vdt, cw_am = cw_sy[q].am, cw_n = cw_sy[q].n;
+}
+/* (AISLING) Chimes: tube k struck a (its level) hard. A tube at rest takes its note from the scale as it is now (every
+ * other note from CH_LO: tube 0 the lowest); one still ringing keeps its own, rung on. Its partials' levels: Colour's
+ * (the upper ones up to x2 brighter, or half), each decaying in Ring's T60 (x CH_DEC); a little detuned, each strike */
+static void chime_strike(int k, float col, float ring, float a)
+{
+    const float t = ring * CH_T60 * (0.85f + 0.3f * atm_u()), w[CH_P] = {1.0f, 0.5f * col, 0.22f * col * col};
+    int p;
+    if (ch_e[k][0] < 1e-3f) {
+        int i, n = cw_note(CH_LO);
+        for (i = 0; i < k; i++)
+            n = cw_note(cw_note(n + 1) + 1);
+        ch_nt[k] = n;
+        ch_gl[k] = fm_cosf((0.12f + 0.76f * (float)k / (float)(CH_N - 1)) * (FM_PI / 2.0f));   /* (low left, high
+                                                  * right, as the tubes hang) */
+        ch_gr[k] = fm_sinf((0.12f + 0.76f * (float)k / (float)(CH_N - 1)) * (FM_PI / 2.0f));
+        for (p = 0; p < CH_P; p++)
+            ch_dt[k][p] = mtof((float)n) * CH_RAT[p] * (1.0f + 0.002f * (atm_u() - 0.5f)) * (1.0f / EN_SR);
+    }
+    for (p = 0; p < CH_P; p++) {
+        ch_e[k][p] = fm_minf(ch_e[k][p] + a * w[p], 1.5f * w[p]);
+        ch_dk[k][p] = fm_expf(-6.9f / (t * CH_DEC[p] * EN_SR));
+    }
+    ch_last = k;
+}
+/* the clapper swung: a tube at random (a lull) or a neighbour of the last (a gust's run) */
+static int chime_next(void)
+{
+    const int s = atm_u() < 0.5f ? -1 : 1, k = ch_last + s;
+    return atm_u() < 0.3f ? (int)(seq_rand(&atm_rng) % (uint32_t)CH_N) : k < 0 ? 1 : k >= CH_N ? CH_N - 2 : k;
 }
 /* (AISLING) a call (after the curlew's, its recordings: the whistles 1.7 .. 2.9 kHz): from a note of the scale
  * at 1.7 .. 2 kHz, the cour-li rising onto the scale's next a third or a fourth up, one to three times, each
@@ -5784,6 +5838,10 @@ static void render_atmos(uint32_t n)
         bed = FR_BED * (0.6f + 0.4f * atm_gu) * (0.75f + 0.25f * fr_fl);
         hz = FR_HISS * (0.5f + atm_gu) * (0.2f + 0.8f * fr_fl * fr_fl);
         fz = FR_FIZZ * busy * (0.5f + atm_gu);
+    } else if (c == ATM_CHIMES) {               /* (AISLING: the strikes come with the gusts, steeply: in a lull a
+                                                  * tube now and then, in a gust a run; its wind's level with them) */
+        rate = CH_RATE * busy * (0.05f + 2.5f * atm_gu * atm_gu * atm_gu);
+        bed = CH_BED * (0.5f + atm_gu);
     }
     for (j = 0; j < n; j++) {
         float l = 0.0f, r = 0.0f, bp, xl = 0.0f, xr = 0.0f;
@@ -5971,6 +6029,66 @@ static void render_atmos(uint32_t n)
             }
             esend[j] += 0.9f * ec * (l + r) * g;  /* (into the echo, over the bog) */
             break;
+        case ATM_CHIMES: {                       /* (its wind: Wind's, softer; the tubes over it) */
+            const uint32_t rr = seq_rand(&atm_rng);
+            float tb = 0.0f;
+            xl = (float)(int32_t)(rr << 16) * (1.0f / 2147483648.0f);
+            xr = (float)(int32_t)(rr & 0xFFFF0000u) * (1.0f / 2147483648.0f);
+            for (ch = 0; ch < 2; ch++) {
+                float *p = atm_pk[ch];
+                const float x = ch ? xr : xl;
+                p[0] = 0.99765f * p[0] + 0.0990460f * x;
+                p[1] = 0.96300f * p[1] + 0.2965164f * x;
+                p[2] = 0.57000f * p[2] + 1.0526913f * x;
+                svf_lp(atm_c[ch], atm_s[ch], p[0] + p[1] + p[2] + 0.1848f * x, &bp);
+                if (ch)
+                    r = bed * bp * atm_lv[1];
+                else
+                    l = bed * bp * atm_lv[0];
+            }
+            if ((ch_wait -= 1.0f) <= 0.0f) {
+                if (SHED)                        /* (shedding: no new strike; the tubes ring out) */
+                    ch_wait = 0.0f, ch_cl = 0;
+                else {                           /* a strike (Poisson), as hard as the gust, mostly; the clapper
+                                                  * knocking on, one to three more, 60 .. 250 ms apart */
+                    const float u = atm_u();
+                    ch_ca = (0.25f + 0.75f * atm_gu) * (0.35f + 0.65f * u);
+                    chime_strike(chime_next(), col, ring, ch_ca);
+                    ch_cl = atm_u() < 0.25f + 0.5f * atm_gu ? 1 + (int)(seq_rand(&atm_rng) % 3u) : 0;
+                    ch_cw = (0.06f + 0.19f * atm_u()) * EN_SR;
+                    ch_wait += -fm_logf(fm_maxf(atm_u(), 1e-6f)) * EN_SR / rate;
+                }
+            }
+            if (ch_cl > 0 && (ch_cw -= 1.0f) <= 0.0f) {   /* a knock on: softer */
+                ch_cl--;
+                ch_ca *= 0.5f + 0.4f * atm_u();
+                chime_strike(chime_next(), col, ring, ch_ca);
+                ch_cw = (0.06f + 0.19f * atm_u()) * EN_SR;
+            }
+            for (k = 0; k < CH_N; k++)
+                if (ch_e[k][0] > 0.0f) {
+                    float x = 0.0f;
+                    int q;
+                    for (q = 0; q < CH_P; q++) {
+                        x += ch_e[k][q] * sine(ch_ph[k][q]);
+                        ch_e[k][q] *= ch_dk[k][q];
+                        ch_ph[k][q] += ch_dt[k][q];
+                        if (ch_ph[k][q] >= 1.0f)
+                            ch_ph[k][q] -= 1.0f;
+                    }
+                    if (ch_e[k][0] < 1e-5f)      /* (done: the tube at rest, never into denormals) */
+                        for (q = 0; q < CH_P; q++)
+                            ch_e[k][q] = 0.0f;
+                    else
+                        for (q = 1; q < CH_P; q++)
+                            ch_e[k][q] = fm_flush(ch_e[k][q]);
+                    x *= CH_G;
+                    l += x * ch_gl[k], r += x * ch_gr[k];
+                    tb += x;
+                }
+            esend[j] += 0.4f * ec * tb * g;      /* (the tubes into the echo, more than the wind) */
+            break;
+        }
         default:                                 /* Air: what a low-pass leaves, breathing with the gusts */
             for (ch = 0; ch < 2; ch++) {
                 const float x = atm_noise();
@@ -5984,8 +6102,8 @@ static void render_atmos(uint32_t n)
         }
         if (c != ATM_AIR) {                      /* Air: a hiss under the others (Wind's, Rain's and Fire's from
                                                   * their own noise: a draw saved) */
-            const float hl = c == ATM_WIND || c == ATM_RAIN || c == ATM_FIRE ? xl : atm_noise(),
-                        hr = c == ATM_WIND || c == ATM_RAIN || c == ATM_FIRE ? xr : atm_noise();
+            const int sh = c == ATM_WIND || c == ATM_RAIN || c == ATM_FIRE || c == ATM_CHIMES;
+            const float hl = sh ? xl : atm_noise(), hr = sh ? xr : atm_noise();
             atm_hl += 0.35f * (hl - atm_hl), atm_hr += 0.35f * (hr - atm_hr);
             l += 0.12f * air * (hl - atm_hl), r += 0.12f * air * (hr - atm_hr);
         }
@@ -6026,6 +6144,12 @@ int en_atm_ok(void)                              /* (host tests) the Atmosphere'
         ok &= atm_fine(fr_hp[ch]) && atm_fine(fr_hs[ch]);
     ok &= atm_fine(fr_wait) && atm_fine(fr_cw) && atm_fine(fr_fz) && atm_fine(fr_fl) && atm_fine(cw_ph) &&
           atm_fine(cw_dt) && atm_fine(cw_u) && atm_fine(cw_vph) && atm_fine(cw_wait) && atm_fine(cw_n);
+    for (k = 0; k < CH_N; k++) {                 /* (AISLING: Chimes') */
+        int p;
+        for (p = 0; p < CH_P; p++)
+            ok &= atm_fine(ch_e[k][p]) && atm_fine(ch_ph[k][p]);
+    }
+    ok &= atm_fine(ch_wait) && atm_fine(ch_cw) && atm_fine(ch_ca);
     return ok;
 }
 #endif

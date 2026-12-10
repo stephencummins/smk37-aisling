@@ -1608,7 +1608,9 @@ static void test_atmospheres(void)
     en_param_text(P_NCHAR, 7, t);
     CHECK(!strcmp(t, "Fire"), "test_fire_listed: atmosphere 7 %s", t);
     en_param_text(P_NCHAR, 8, t);
-    CHECK(en_param_info(P_NCHAR)->hi == 8 && !strcmp(t, "Curlew"), "test_curlew_listed: atmosphere 8 %s, hi %d", t,
+    CHECK(!strcmp(t, "Curlew"), "test_curlew_listed: atmosphere 8 %s", t);
+    en_param_text(P_NCHAR, 9, t);
+    CHECK(en_param_info(P_NCHAR)->hi == 9 && !strcmp(t, "Chimes"), "test_chimes_listed: atmosphere 9 %s, hi %d", t,
           en_param_info(P_NCHAR)->hi);
     at_solo(0, 1, 7, 0);                         /* Wind, Timewind's */
     at_cap(45.0f);
@@ -1677,6 +1679,19 @@ static void test_atmospheres(void)
     CHECK(inr > 0.9, "test_curlew_range: %.0f%% of the calling within 1.4 .. 3.2 kHz", 100.0 * inr);
     CHECK(peak > 0.005f && peak < 0.5f, "test_curlew_range: peak %.3f", (double)peak);
     CHECK(fabs(al - wind25) < 3.0, "test_curlew_level: %.1f dB(A) calling, Wind at the same level %.1f", al, wind25);
+    at_solo(-1, 9, 25, 1);                       /* (AISLING) Chimes, dry */
+    peak = 0.0f;
+    bad = 0;
+    at_cap(60.0f);
+    at_spec();
+    al = at_alevel();
+    lo = at_band(600.0, 3000.0) - at_band(150.0, 400.0);
+    printf("  chimes: 600 Hz..3 kHz %.1f dB over 150..400 Hz, peak %.3f, %.1f dB(A) (Wind %.1f)\n", lo, (double)peak,
+           al, wind25);
+    CHECK(!bad, "test_chimes_range: not finite");
+    CHECK(lo > 6.0, "test_chimes_pitched: 600 Hz .. 3 kHz %.1f dB over 150 .. 400 Hz", lo);
+    CHECK(peak > 0.005f && peak < 0.5f, "test_chimes_range: peak %.3f", (double)peak);
+    CHECK(fabs(al - wind25) < 3.0, "test_chimes_level: %.1f dB(A), Wind at the same level %.1f", al, wind25);
     for (c = 1; c < EN_NNCHAR; c++) {            /* (each character played, stopped, the gate shut) */
         at_solo(-1, c, 60, 0);
         run(3.0f);
@@ -6666,8 +6681,9 @@ int main(void)
         CHECK(dreamy, "test_pieces_lead_dreamy: a piece's Lead reverb or echo not 90");
         CHECK(player, "test_pieces_player: a piece sets Tune or MIDI out");
         for (a = 0; a < EN_NPIECES; a++) {
-            static const int LV[EN_NNCHAR] = {25, 7, 5, 10, -1, 10, 7, 7, 7};   /* (None Wind Surf Space Air Tape Rain
-                                                                                * Fire Curlew; Air: unused) */
+            static const int LV[EN_NNCHAR] = {25, 7, 5, 10, -1, 10, 7, 7, 7, -1};   /* (None Wind Surf Space Air Tape
+                                                                                * Rain Fire Curlew Chimes; Air and
+                                                                                * Chimes: unused) */
             const int c = pa[a][P_NCHAR];
             CHECK(c >= 0 && c < EN_NNCHAR && LV[c] >= 0 && pa[a][P_CRACKLE] == LV[c],
                   "test_pieces_atmos_levels: %s: %s at %d", en_piece_name(a), c >= 0 && c < EN_NNCHAR ? EN_NCHAR_NAME[c] : "?",

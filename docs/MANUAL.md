@@ -350,11 +350,13 @@ band, swept slowly, louder as it climbs: gusts), **Surf** (waves of dark, deep n
 (soft drops, each a short ring at its own pitch, over a quiet hush), **Fire** (a turf fire in the hearth: a warm
 glow and a hiss that flares and settles, soft pops low in the turf, now and then a few together), or **Curlew** (the
 whaup over the bog: now and then a call, whistled, the "cour-li" rising, sometimes the bubbling song, near or far,
-here or there, into the echo). Wind and Surf are dark, their top end soft (the FM-1's speaker is bright). Rain, Fire
-and Curlew sound as loud as Wind at the same level (A-weighted; Curlew while it calls).
+here or there, into the echo), or **Chimes** (a wind chime on the gable: five tubes tuned to every other note of
+the piece's scale, low on the left, high on the right, struck as the wind gusts: in a lull a tube now and then, in a gust
+a run of them, over a soft wind of its own, into the echo). Wind and Surf are dark, their top end soft (the FM-1's speaker is bright). Rain, Fire,
+Curlew and Chimes sound as loud as Wind at the same level (A-weighted; Curlew while it calls).
 
 Its knobs keep their jobs whatever it is: Density, how busy (on Wind, how often its band turns; on Rain, how many
-drops; on Fire, how many pops; on Curlew, how often it calls); Drift, how quickly it changes (Wind's band, Surf's
+drops; on Fire, how many pops; on Curlew, how often it calls; on Chimes, how hard the wind blows); Drift, how quickly it changes (Wind's band, Surf's
 waves, Rain's showers coming and going, Fire's breathing and flicker); Colour, darker or brighter (where Wind's band
 wanders, the drops' pitch, the fire's glow, hiss and pops, how reedy the curlew's whistle); Ring, how much it rings
 (how narrow Wind's band, how long each drop and each pop, how slow the curlew's calls); Air, the hiss under it; Width,
