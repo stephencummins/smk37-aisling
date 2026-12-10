@@ -4233,7 +4233,10 @@ static void draw_main(void)
         }
         else
             text_c(SCX, SCY - 6, &FONT_XS, nm, ch_c);
-        if ((proj.par[P_PMODE] & EN_PLOOP) && en_prog_pos >= 0 && prog_count()) {   /* Loop: where it is ("2/4") */
+        if (en_following) {                      /* (SESH) a leader's chord: its own place in its Loop means nothing */
+            cv_round(SCX - 12, SCY + 14, 24, 11, 3, K_BG);
+            text_c(SCX, SCY + 11, &FONT_XS, "SESH", K_DIM);
+        } else if ((proj.par[P_PMODE] & EN_PLOOP) && en_prog_pos >= 0 && prog_count()) {   /* Loop: where it is ("2/4") */
             char t[8];
             t[0] = (char)('1' + en_prog_pos), t[1] = '/', t[2] = (char)('0' + prog_count()), t[3] = 0;
             cv_round(SCX - 12, SCY + 14, 24, 11, 3, K_BG);     /* (1.4.1) clear of the orbits' dots: it is small */

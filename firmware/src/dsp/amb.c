@@ -7321,7 +7321,7 @@ static void render_drone(uint32_t n)
  * their colours */
 static const float LV_GAIN[5] = {0.507f, 0.638f, 1.55f, 0.86f, 1.0f};   /* the Chanter's, the Fiddle's, the Voice's, the
                                                   * Slide's */
-#define FIDDLE_SOFT 0.35f                       /* (SESH) the Fiddle's top cut: 1 - exp(-2 pi 3000 / 44100) */
+#define FIDDLE_SOFT 0.30f                       /* (SESH) the Fiddle's top cut: 1 - exp(-2 pi 2500 / 44100) */
 #define LV_TRIM 0.031f                           /* (the Fiddle's: octaves a semitone over its middle, 66; a saw's low
                                                   * notes, many overtones in the ear's best octaves, heard ~6 dB over
                                                   * its high ones, where the Flute's sine is the other way) */
@@ -7483,7 +7483,7 @@ static void render_lead(uint32_t n)
         case 6: {                                /* the Fiddle: a saw; the bow's hiss, loudest as the string slips
                                                   * (the end of its turn), and its scrape at the start */
             const float u = lead.ph * lead.ph;
-            x = blep_saw(lead.ph, dt) + (0.07f + 0.5f * ck) * u * lv_noise();   /* (SESH: gentler bow) */
+            x = blep_saw(lead.ph, dt) + (0.04f + 0.35f * ck) * u * lv_noise();   /* (SESH: gentler bow) */
             break;
         }
         case 7:                                  /* the Voice: a saw tilted to a throat's (the Choir's), a breath in it */
@@ -7528,9 +7528,9 @@ static void render_lead(uint32_t n)
             float b1, b2;
             svf_lp(lead.c4, lead.s4, x, &b1);
             svf_lp(lead.c5, lead.s5, x, &b2);
-            x = (x + 0.5f * b1 + 0.15f * b2) * trim;   /* (SESH: a lower bridge hill) */
-            lead.soft += FIDDLE_SOFT * (x - lead.soft);    /* (SESH) and a gentle top cut, about 3 kHz: less harsh */
-            x = lead.soft;
+            x = (x + 0.5f * b1 + 0.08f * b2) * trim;   /* (SESH: a lower bridge hill) */
+            lead.soft += FIDDLE_SOFT * (x - lead.soft);    /* (SESH) and a gentle top cut, about 2.5 kHz: less harsh */
+            x = 1.1f * lead.soft;                        /* (as loud as before: the cut took ~1.5 dB(A)) */
         } else if (lv == 8) {                    /* the Slide's cone, and the picked note's fall to what the glass
                                                   * keeps ringing */
             float b1, b2;
