@@ -152,6 +152,7 @@ static uint32_t min_q[MQ], mi_w, mi_r;
 static FILE *midi_log;
 static uint32_t midi_out_count, clock_out_count;
 static uint32_t fxcc_count, fxcc_last;
+static uint32_t chordcc_count, chordcc_last;   /* (SESH) the chord's CC out: how many, the last value */
 int plat_midi_in(uint32_t *pkt)
 {
     if (mi_r == mi_w)
@@ -172,7 +173,9 @@ void plat_midi_out(uint32_t pkt)
         clock_out_count++;
         return;
     }
-    if (((pkt >> 8) & 0xFF) == 0xBF)             /* (1.3) the effects' CCs out: how many, the last (cc << 8 | value) */
+    if (((pkt >> 8) & 0xFF) == 0xBF && ((pkt >> 16) & 0xFF) == 85)   /* (SESH) the chord, for a follower: EN_CC_CHORD */
+        chordcc_count++, chordcc_last = (pkt >> 24) & 0xFF;
+    else if (((pkt >> 8) & 0xFF) == 0xBF)        /* (1.3) the effects' CCs out: how many, the last (cc << 8 | value) */
         fxcc_count++, fxcc_last = ((pkt >> 16) & 0xFF) << 8 | ((pkt >> 24) & 0xFF);
     if (midi_log)
         fprintf(midi_log, "%u ms: %02X %02X %02X\n", now_ms, (pkt >> 8) & 0xFF, (pkt >> 16) & 0xFF, (pkt >> 24) & 0xFF);
@@ -559,7 +562,7 @@ static void run_ms(uint32_t ms)
         now_ms++;
         while (audio_due_ms <= (double)now_ms) {      /* 256-frame blocks, as the device renders them */
             double t0 = now_ns(), dt;
-            en_render(blk, 256, master * ui_gain_q12 >> 12);   /* (1.1) the sleep timer's fade, as the device */
+            en_render(blk, 256, (master * ui_gain_q12 >> 12) * ui_vol_q12 >> 12);   /* (1.1) the sleep timer's fade, as the device */
             seq_apart += en_loop_pos[0] != en_loop_pos[1];
 #ifdef EN_WEB
             web_audio(blk, 256);
@@ -1067,6 +1070,22 @@ static int expect(const char *what, const char *val)
         got = (int)en_bars;
     else if (!strcmp(what, "ext"))
         got = en_ext;
+    else if (!strcmp(what, "chordcc"))            /* (SESH) the last chord said to a follower: kind * 12 + root */
+        got = (int)chordcc_last;
+    else if (!strcmp(what, "chordccs"))
+        got = (int)chordcc_count;
+    else if (!strcmp(what, "following"))          /* (SESH) the chords are a leader's */
+        got = en_following;
+    else if (!strcmp(what, "vol"))                /* (SESH) the volume CC 7 set, Q12 */
+        got = (int)ui_vol_q12;
+    else if (!strncmp(what, "voice", 5) && what[5] >= '0' && what[5] <= '3' && !what[6])
+        got = en_voice_now(what[5] - '0');        /* (SESH) voiceL: the voice layer L sounds (0 Drone, 1 Sequence, 2 Lead,
+                                                   * 3 Sequence 2: its parameter's value, the engine's) */
+    else if (!strcmp(what, "keys"))               /* (SESH) the layer the keys play: 0 Lead, 1 Sequence, 2 Sequence 2 */
+        got = en_keys_layer;
+    else if (!strcmp(what, "keyvoice"))           /* (SESH) the last pluck the keys played: its voice (SV_*: 6 Harp,
+                                                   * 9 Bodhran; 255 none) */
+        got = en_pl_key_voice;
     else if (!strcmp(what, "midi_out"))
         got = (int)midi_out_count;
     else if (!strcmp(what, "pad_level"))

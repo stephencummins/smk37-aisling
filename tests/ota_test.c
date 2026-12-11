@@ -20,6 +20,8 @@
 #define FELUCCA_OTA_DRYRUN 0
 #include "fwsc.h"                        /* the package reader, and the board's addresses (T_*) */
 #define OTA_FLASH_ID() 0x856014u           /* the firmware's hook: the flash's JEDEC ID read at boot */
+static const uint8_t test_uid[8] = {0xD1, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
+#define OTA_UNIQUE_ID() test_uid           /* (SESH) and its unique ID */
 
 static uint8_t nor[0x100000];
 static uint8_t *logical;
@@ -208,7 +210,8 @@ int main(int argc, char **argv)
     {
         /* the plain answer: the text and zeros only (installers that strip only the trailing zeros); the query with
          * the body 01: the same text, zeros, then the flash's JEDEC ID in bytes 24..26 */
-        static const uint8_t q1[8] = {0, 0x59, 0x11, 1, 0, 0, 1, 0xFE}, q2[8] = {0, 0x59, 0x11, 1, 0, 0, 2, 0xFD};
+        static const uint8_t q1[8] = {0, 0x59, 0x11, 1, 0, 0, 1, 0xFE}, q2[8] = {0, 0x59, 0x11, 1, 0, 0, 2, 0xFD},
+                             q3[8] = {0, 0x59, 0x11, 1, 0, 0, 3, 0xFC};
         uint32_t i, z = 1;
         for (i = sizeof FELUCCA_ID - 1u; i < 27u; i++) z &= ota_msg[6 + i] == 0;
         bad += check("plain answer: zeros after the text, no chip ID", z);
@@ -221,9 +224,29 @@ int main(int argc, char **argv)
                      !memcmp(ota_msg + 6, FELUCCA_ID, sizeof FELUCCA_ID - 1) && z);
         bad += check("body 01: the JEDEC ID in bytes 24..26, big-endian",
                      ota_msg[30] == 0x85 && ota_msg[31] == 0x60 && ota_msg[32] == 0x14);
-        host_reply(q2, 8);
+        host_reply(q2, 8);                   /* (SESH) 02: the text, the JEDEC ID, the unique ID; 42 bytes, so not
+                                              * the installer's 34 */
         ota_service();
-        bad += check("another one-byte body: not answered", ident_replies == 2);
+        z = 1;
+        for (i = sizeof FELUCCA_ID - 1u; i < 24u; i++) z &= ota_msg[6 + i] == 0;
+        bad += check("body 02: answered, 35 bytes: the same text, zeros between",
+                     ident_replies == 3 && ota_msg[2] == 0x11 && ota_rd24(ota_msg + 3) == 35u &&
+                     !memcmp(ota_msg + 6, FELUCCA_ID, sizeof FELUCCA_ID - 1) && z);
+        bad += check("body 02: the JEDEC ID in bytes 24..26, the unique ID in 27..34",
+                     ota_msg[30] == 0x85 && ota_msg[31] == 0x60 && ota_msg[32] == 0x14 &&
+                     !memcmp(ota_msg + 33, test_uid, 8));
+        {                                    /* on the wire: F0, 48 bytes, F7, and its checksum good */
+            uint8_t u[64];
+            uint32_t s = 0, k;
+            const uint32_t d = unpack7h(ota_wire + 1, 48, u);
+            for (k = 6; k < 41; k++) s += u[k];
+            bad += check("body 02: 50 bytes on the wire, 42 unpacked, its checksum",
+                         ota_wire[0] == 0xF0 && ota_wire[49] == 0xF7 && d == 42 && u[41] == (uint8_t)~s &&
+                         !memcmp(u, "\x00\x59\x11\x23\x00\x00", 6));
+        }
+        host_reply(q3, 8);
+        ota_service();
+        bad += check("another one-byte body: not answered", ident_replies == 3);
     }
 
     /* full session */

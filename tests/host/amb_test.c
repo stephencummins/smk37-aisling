@@ -59,10 +59,18 @@ static void lg_end(void)
         lg[lg_open].off = en_bars;
     lg_open = -1;
 }
+/* (SESH) Sequence 2's every note on and off (channel 4), in order: the sixteenth, the status, the note; the keys'
+ * plucks' note-ons (channels 5 and 6) */
+#define S2EN 4096
+static uint32_t s2e_n, s2e[S2EN], hand_ons[2];
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
     uint32_t b = en_bars / 16u;
     midi_count++;
+    if ((st & 15u) == 3u && ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u) && s2e_n < S2EN)
+        s2e[s2e_n++] = en_bars << 16 | ((st & 0xF0u) == 0x90u && d2 ? 1u : 0u) << 8 | (d1 & 127u);
+    if (((st & 15u) == 4u || (st & 15u) == 5u) && (st & 0xF0u) == 0x90u && d2)
+        hand_ons[(st & 15u) - 4u]++;
     if (st == 0x92u && d2 > 0u) {
         lg_end();
         if (lg_n < LGN) {
@@ -1706,6 +1714,182 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
     const int n = near_scale(note, root, pl);
     return n < 36 ? 36 : n > 100 ? 100 : n;
 }
+/* (SESH) the keys on Sequence 2 (en_keys 2), its voice the Bodhran: each key a hit over its pattern, which plays on
+ * exactly as with no keys at all (every note on and off at the same sixteenth: no hit takes one of its voices); the
+ * hits on channel 6, none on the Lead's or the pattern's. Then a voice from outside (en_voice) held through a piece
+ * change, and let go back to the piece's own */
+static void test_keys_over_pattern(void)
+{
+    static uint32_t ref[S2EN];
+    uint32_t nref = 0, i, same;
+    int pass, k, ons = 0;
+    for (pass = 0; pass < 2; pass++) {
+        fresh();
+        shipped(6);                              /* Connemara: Sequence 2 a bodhran */
+        en_play(1);
+        run(0.2f);
+        CHECK(en_voice_now(3) == 9, "test_keys_over_pattern: Connemara's Sequence 2 not the Bodhran (%d)", en_voice_now(3));
+        if (pass)
+            en_keys(2);
+        run(0.05f);
+        s2e_n = 0;
+        hand_ons[0] = hand_ons[1] = 0;
+        for (k = 0; k < 160; k++) {              /* a flourish: up and down the keys, fast; and MIDI, soft to loud */
+            if (pass) {
+                if (k & 1)
+                    en_lead_midi(40 + k % 40, 20 + k % 100);
+                else
+                    en_lead_key(k % 16, 1);
+                ons += k & 1 ? 0 : 1;
+            }
+            run(0.06f);
+            if (pass && !(k & 1))
+                en_lead_key(k % 16, 0);
+        }
+        if (!pass) {
+            nref = s2e_n;
+            memcpy(ref, s2e, sizeof ref);
+            CHECK(hand_ons[0] == 0 && hand_ons[1] == 0, "test_keys_over_pattern: hits with no keys (%u %u)", hand_ons[0], hand_ons[1]);
+        }
+    }
+    for (i = 0, same = nref == s2e_n; same && i < nref; i++)
+        same = ref[i] == s2e[i];
+    CHECK(nref > 20, "test_keys_over_pattern: the pattern played only %u events", nref);
+    CHECK(same, "test_keys_over_pattern: the keys changed the pattern (%u events against %u)", s2e_n, nref);
+    CHECK(hand_ons[1] == 160u && hand_ons[0] == 0, "test_keys_over_pattern: %u hits of 160 on channel 6, %u on 5",
+          hand_ons[1], hand_ons[0]);
+    (void)ons;
+
+    en_keys(0);                                  /* (back to the Lead) */
+    en_voice(3, 0);                              /* Sequence 2's voice from outside: 2600 */
+    run(0.05f);
+    CHECK(en_voice_now(3) == 0, "test_keys_over_pattern: en_voice gave %d", en_voice_now(3));
+    shipped(2);                                  /* a piece change: the voice stays */
+    run(0.05f);
+    CHECK(en_voice_now(3) == 0, "test_keys_over_pattern: a piece change took the voice (%d)", en_voice_now(3));
+    en_voice(3, -1);                             /* the piece's own again: the new piece's */
+    run(0.05f);
+    CHECK(en_voice_now(3) == 9, "test_keys_over_pattern: back to %d, not the piece's 9", en_voice_now(3));
+}
+
+/* (SESH) the Bodhran's groove (en_groove, CC 93): Sequence 2 plays it in place of its pattern, on every bar, and no two
+ * phrases of four bars alike (picked afresh: not a loop); off again, the pattern comes back. Then the keys' three
+ * strokes, each heard alone, none out of bounds: a tone low, the edge high, a swish on the top key */
+static void test_bodhran_groove(void)
+{
+    uint32_t i, b, ons[16] = {0}, sig[4] = {0}, nbars = 0, last = 0;
+    int k, differ = 0;
+    fresh();
+    shipped(6);                                  /* Connemara: Sequence 2 a bodhran */
+    en_play(1);
+    run(0.3f);
+    en_groove(1);
+    run(0.05f);
+    s2e_n = 0;
+    peak = 0.0f, bad = 0;
+    run(48.0f);
+    for (i = 0; i < s2e_n; i++)
+        if (s2e[i] >> 8 & 1u) {
+            b = (s2e[i] >> 16) / 16u;
+            if (b > last)
+                last = b;
+            if (b < 16u) {
+                ons[b]++;
+                sig[b / 4u % 4u] = sig[b / 4u % 4u] * 31u + (s2e[i] >> 16 & 15u) + 1u;
+            }
+        }
+    if (last > 15u)
+        last = 15u;
+    for (b = 1; b < last; b++)                   /* (whole bars: not the first, nor the last, cut short) */
+        if (ons[b])
+            nbars++;
+    for (k = 1; k < 4; k++)
+        differ += sig[k] != sig[0];
+    CHECK(last >= 13u && nbars == last - 1u, "test_bodhran_groove: the groove played in %u bars of %u", nbars, last - 1u);
+    CHECK(differ >= 2, "test_bodhran_groove: the phrases repeat (%d of 3 differ)", differ);
+    CHECK(!bad && peak < 1.0f, "test_bodhran_groove: out of bounds (peak %.2f, %d bad)", (double)peak, bad);
+    en_groove(0);
+    run(0.2f);
+    s2e_n = 0;
+    run(4.0f);
+    CHECK(s2e_n > 4u, "test_bodhran_groove: the pattern did not come back (%u events)", s2e_n);
+
+    {                                            /* a jig's: each beat its first stroke on the grid, the rest a third
+                                                  * of a beat apart; every bar at least one stroke a beat */
+        uint32_t per[16] = {0}, off = 0, lastj = 0, low = 0;
+        fresh();
+        shipped(6);
+        en_play(1);
+        run(0.3f);
+        en_groove(2);
+        run(0.05f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(48.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                const uint32_t six = s2e[i] >> 16;
+                b = six / 16u;
+                if (b > lastj)
+                    lastj = b;
+                if (b < 16u)
+                    per[b]++;
+            }
+        if (lastj > 15u)
+            lastj = 15u;
+        for (b = 1; b < lastj; b++) {
+            low += per[b] < 4u;
+            off += per[b] > 13u;                 /* (twelve eighths, or a roll's four in the last beat: 13) */
+        }
+        CHECK(lastj >= 13u && !low, "test_bodhran_groove: a jig's bars with under a stroke a beat: %u of %u", low, lastj - 1u);
+        CHECK(!off, "test_bodhran_groove: a jig's bars with more strokes than its eighths: %u", off);
+        CHECK(!bad && peak < 1.0f, "test_bodhran_groove: a jig out of bounds (peak %.2f, %d bad)", (double)peak, bad);
+        printf("  bodhran: a jig, bars 1..%u: strokes %u %u %u %u\n", lastj - 1u, per[1], per[2], per[3], per[4]);
+    }
+    for (k = 0; k < 2; k++) {                    /* (SESH) the knob's Bodh Reel and Bodh Jig: the groove, no page */
+        uint32_t per[16] = {0}, lastk = 0, low = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_set(P_S2VOICE, EN_NS2V + k);
+        en_param_text(P_S2VOICE, EN_NS2V + k, nm);
+        en_play(1);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > lastk)
+                    lastk = b;
+                if (b < 16u)
+                    per[b]++;
+            }
+        if (lastk > 15u)
+            lastk = 15u;
+        for (b = 1; b < lastk; b++)
+            low += per[b] < 4u;
+        CHECK(lastk >= 6u && !low && !bad && peak < 1.0f, "test_bodhran_groove: %s: %u of %u bars short (peak %.2f)", nm, low,
+              lastk - 1u, (double)peak);
+        CHECK(!strcmp(nm, k ? "Bodh Jig" : "Bodh Reel"), "test_bodhran_groove: the knob's name %s", nm);
+    }
+
+    for (k = 0; k < 3; k++) {                    /* a low key, a high one, the top: tone, edge, swish */
+        static const int KEY[3] = {1, 13, 15};
+        fresh();
+        shipped(6);                              /* (stopped: the keys' hits alone) */
+        en_keys(2);
+        run(0.6f);
+        peak = 0.0f, bad = 0;
+        en_lead_key(KEY[k], 1);
+        run(0.05f);
+        en_lead_key(KEY[k], 0);
+        run(0.6f);
+        CHECK(!bad && peak > 0.05f && peak < 1.0f, "test_bodhran_groove: key %d's stroke peak %.4f (%d bad)", KEY[k], (double)peak, bad);
+    }
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -2001,8 +2185,9 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 10,
-                  "test_voices_listed: hi %d, %d (8, 10)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 12,   /* (SESH: the two grooves
+                                                  * after Sequence 2's Patch) */
+                  "test_voices_listed: hi %d, %d (8, 12)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
             en_param_text(P_SVOICE, 3, t);
             CHECK(!strcmp(t, "Pulse"), "test_voices_listed: seq voice 3 %s (Pulse, kept)", t);
         }
@@ -3642,6 +3827,8 @@ int main(void)
     /* (BERLIN) PERFORM finished: the Lead muted stops its note (and a key held while muted plays nothing); the Drone
      * muted sends no MIDI (its notes let go at the mute); Energy's Repeat B works; Wet moves every layer's echo alike */
     test_midi_lead();
+    test_keys_over_pattern();
+    test_bodhran_groove();
     test_density_drift();
     {
         uint32_t ons;

@@ -145,6 +145,25 @@ enum { EN_M_CHORD = 1, EN_M_PINGS = 2, EN_M_BASS = 4, EN_M_KICK = 8, EN_M_HATS =
                                                 * OCT- + OCT+ on its page; its level kept) */
 enum { EN_PF_SWEEP = 1, EN_PF_OPEN = 2, EN_PF_CLOSE = 4, EN_PF_DROP = 8, EN_PF_ECHO = 16 };   /* (KICKDROP: Drop, the kick and the bass) */
 void en_mute(uint32_t mask);
+/* SESH: the chord taken from a leader (root 0..11; kind EN_CQ_*, or 0: the scale's own chord on the degree nearest
+ * that root). While these come the piece makes no chord changes of its own; four bars with none and it does again.
+ * The leader's side: with MIDI out on, the chord sounding is sent each bar as CC 85 on channel 16, kind * 12 + root. */
+void en_follow(int root, int kind);
+void en_hands(int on);                          /* the Lead rests but for the keys (a supporter: any FM-1 may still solo);
+                                                 * and the keys' Sequence too, when they play one (en_keys) */
+/* SESH: a layer's voice from outside, over the piece's (layer 0 the Drone, 1 the Sequence, 2 the Lead, 3 Sequence 2;
+ * v its voice parameter's value, or -1: the piece's own again). Never saved: the piece keeps its own, and its own
+ * changing (a piece, a turn) changes nothing heard while one is set */
+void en_voice(int layer, int v);
+int en_voice_now(int layer);                    /* the voice a layer sounds (its parameter's value, the engine's) */
+/* SESH: which layer the white keys and MIDI notes in play: 0 the Lead, 1 the Sequence, 2 Sequence 2. On a Sequence each
+ * note is one pluck (one hit, the Bodhran) on its voice, at the scale's nearest note: the keys in the Sequence's own
+ * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
+void en_keys(int layer);
+void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern:
+                                                  * 0 off, 1 a reel's, 2 a jig's */
+extern volatile uint8_t en_keys_layer;
+#define EN_CC_CHORD 85
 void en_day(int p, int o);                      /* (1.4) the day's offset on parameter p (0: none; never saved) */
 void en_thin(uint32_t mask);                    /* (1.4) the Drone and the Atmosphere eased out (EN_M_CHORD, EN_M_NOISE) */
 void en_perf(uint32_t flags);
@@ -209,6 +228,8 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * voices batch: Pluck appended to both, so every saved value keeps its voice;
                                          * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,
                                          * Dulcimer, Sequence 2's 5 Sub and 6..9 the Harp .. Bodhran) */
+#define EN_NS2K (EN_NS2V + 2)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
+                                         * reel's and a jig's (after the Patch, so every saved value keeps its voice) */
 extern const char *const EN_SV_NAME[EN_NS2V];   /* all ten: 2600 .. Glass, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                                  * engine's own numbers) */
 /* (1.6) Patch, each family's last voice: a sound the player makes, 16 bytes a layer (0 the Drone, 1 the Sequence,
@@ -239,7 +260,8 @@ extern volatile uint16_t en_seq_lane[5], en_seq_acc[2];   /* the Pattern page's 
                                                           * Sequence's skips; their accents */
 void en_lead_key(int degree, int on);           /* the white keys: the Lead plays scale degree `degree` (0: the
                                                  * root) from the root up, in its register; on 0 lets it go */
-void en_lead_midi(int note, int on);            /* MIDI in, a note on or off: the Lead, to the scale's nearest note;
+void en_lead_midi(int note, int on);            /* MIDI in, a note on (on: its velocity, 1..127) or off (0): the Lead,
+                                                 * to the scale's nearest note;
                                                  * note -1: an all notes off, whichever MIDI note it holds let go */
 extern volatile int8_t en_lead_deg;             /* the degree the Lead sounds (played or its own): -1 none */
 void en_lead_forget(void);                      /* (PERFORM's top key) the Lead forgets all it remembers:
@@ -263,6 +285,7 @@ extern volatile uint32_t en_shm_work;            /* (Shimmer) the shifter's samp
 extern volatile float en_shm_ret;                /* (Shimmer) its return's share, 1 (0: the dry's lift alone) */
 int en_state_ok(void);                           /* 1: the plate's and the shifter's state finite (no NaN, Inf) */
 extern volatile uint32_t en_ks_struck;           /* (Pluck) its strings struck so far */
+extern volatile uint8_t en_pl_key_voice;         /* (SESH) the last pluck the keys played: its voice (6 Harp, 9 Bodhran) */
 extern volatile float en_pl_steal;               /* the loudest a sounding sequence voice was (its last output sample)
                                                   * when taken for a new note, since it was last set to 0 */
 int en_ks_ok(void);                              /* 1: Pluck's strings' float state finite, no denormals */
@@ -325,6 +348,7 @@ extern volatile float en_pluck_cut[2];          /* (for tests) each sequence's l
 
 /* state for the screen (UI) */
 extern volatile uint8_t en_playing, en_frozen, en_ext;
+extern volatile uint8_t en_following;           /* (SESH) the chords are a leader's */
 extern volatile uint8_t en_chord[EN_NPAD];     /* the chord's notes (MIDI), as the voices play them */
 extern volatile uint8_t en_chord_root;         /* the chord's root, MIDI pitch class 0..11 */
 extern volatile uint8_t en_chord_n;            /* its distinct tones: 3 or 4 */

@@ -42,7 +42,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Repeat A time", 0, 5, 1},    {"Repeat B", 0, 100, 0},
     {"Length", 3, 16, 8},    {"Atmosphere", 0, 100, 25},  {"Repeat B time", 0, 5, 2},     {"Size", 0, 100, 55},
     {"Cloud", 0, 100, 30},
-    {"Seq voice", 0, EN_NSV - 1, 0}, {"Lead voice", 0, EN_NBV - 1, 0}, {"Seq2 voice", 0, EN_NS2V - 1, 1},
+    {"Seq voice", 0, EN_NSV - 1, 0}, {"Lead voice", 0, EN_NBV - 1, 0}, {"Seq2 voice", 0, EN_NS2K - 1, 1},
     {"Attack", 0, 100, 40},   {"Colour", -50, 50, 0},   {"Resonance", -50, 50, 0}, {"Release", 0, 100, 50},
     {"Pedal", 0, 100, 70},    {"Seq reverb", 0, 100, 50}, {"Seq echo", 0, 100, 50}, {"Lead reverb", 0, 100, 90},
     {"Lead oct", -2, 1, 0},   {"Vibrato", 0, 100, 40},  {"Lead echo", 0, 100, 90}, {"Glide", 0, 100, 25},
@@ -292,10 +292,11 @@ static char *itoa_s(int v, char *b)
 #define SV_BODH 9
 #define SV_PATCH 10                              /* (1.6) the player's own: an oscillator voice, after the strings */
 #define SV_STRUNG(v) ((v) >= SV_PLUCK && (v) != SV_PATCH)   /* (a string or the drum) */
+#define SV_LINE(v) (SV_STRUNG(v) && (v) != SV_BODH)              /* (a string: ks_line) */
 static int sv_of(int l, int v)
 {
     if (l)
-        return (unsigned)v < EN_NS2V ? v : 0;
+        return (unsigned)v < EN_NS2V ? v : v < EN_NS2K ? SV_BODH : 0;   /* (SESH: the grooves the Bodhran) */
     return (unsigned)v < EN_NSV ? (v == EN_NSV - 1 ? SV_PATCH : v >= 5 ? v + 1 : v) : 0;
 }
 
@@ -314,7 +315,7 @@ void en_param_text(int i, int v, char *b)
     else if (i == P_LVOICE)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_S2VOICE)
-        s = EN_SV_NAME[sv_of(1, v)];
+        s = v == EN_NS2V ? "Bodh Reel" : v == EN_NS2V + 1 ? "Bodh Jig" : EN_SV_NAME[sv_of(1, v)];
     else if (i >= P_CR0 && i <= P_CR7)
         s = EN_NOTE_NAME[(unsigned)v < 12u ? v : 0];
     else if (i >= P_CQ0 && i <= P_CQ7)
@@ -509,7 +510,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 
 /* ------------------------------------------------------------ commands --- */
 static float cho_t;                              /* (1.3) the Chorus knob, 0..1 */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_SEQ, C_MACRO, C_PROT, C_REWALK, C_LOCK, C_SEQSET, C_LKEY, C_LMIDI, C_MOVE, C_LFORGET, C_FX2, C_CHORUS, C_AMT, C_THIN, C_DAY, C_NOTE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_SEQ, C_MACRO, C_PROT, C_REWALK, C_LOCK, C_SEQSET, C_LKEY, C_LMIDI, C_MOVE, C_LFORGET, C_FX2, C_CHORUS, C_AMT, C_THIN, C_DAY, C_NOTE, C_FOLLOW, C_HANDS, C_VOICE, C_KEYS, C_GROOVE };
 #define QN 512u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
 static uint32_t q[QN];
@@ -533,6 +534,11 @@ void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg) { post(C_CLOCK, msg, 0); }
 void en_regrow(void) { post(C_REGROW, 0, 0); }
 void en_mute(uint32_t m) { post(C_MUTE, (int)(m & 0xFFu), 0); }
+void en_follow(int root, int kind) { post(C_FOLLOW, kind, root); }
+void en_hands(int on) { post(C_HANDS, on != 0, 0); }
+void en_voice(int layer, int v) { post(C_VOICE, layer & 3, v < 0 ? -1 : v); }
+void en_keys(int layer) { post(C_KEYS, (unsigned)layer < 3u ? layer : 0, 0); }
+void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 2 ? 1 : on, 0); }
 void en_perf(uint32_t f) { post(C_PERF, (int)(f & 0xFFu), 0); }
 void en_day(int p, int o) { post(C_DAY, p, o); }
 void en_thin(uint32_t m) { post(C_THIN, (int)(m & 0xFFu), 0); }
@@ -569,6 +575,11 @@ const char *const EN_FX_NAME[EN_NFX] = {"Repeat", "Time", "Tape stop", "Shimmer"
 
 /* -------------------------------------------------------------- state --- */
 volatile uint8_t en_playing, en_frozen, en_ext;
+volatile uint8_t en_following;
+/* (SESH) the voices set from outside (en_voice): each layer's, over the piece's (-1: none), and the piece's own, kept */
+static const uint8_t VO_P[4] = {P_CVOICE, P_SVOICE, P_LVOICE, P_S2VOICE};
+static int8_t vo_ovr[4] = {-1, -1, -1, -1};
+static int8_t vo_own[4];
 volatile uint8_t en_chord[EN_NPAD], en_chord_root, en_chord_n;
 volatile float en_drift, en_pad_level, en_bass_level;
 volatile uint8_t en_loop_pos[EN_NLOOP];
@@ -886,6 +897,10 @@ static void scale_set(void)
 /* the chord to the four voices: the voicing on the degree, its root moved the least from the last one,
  * in C3..B3 (as a chord memory: the shape kept, transposed whole; 1.3.0 up from F#2..F3, out of the low-mids) */
 static int chord_slot = -1;                     /* the slot whose chord sounds (-1: one of the scale) */
+static uint8_t fol_root, fol_kind, fol_bars;    /* (SESH) a leader's chord: its root, its kind (0: the scale's), the bars
+                                                 * since it was last said */
+static uint8_t in_bar;                          /* (SESH) bar_start is sending the chord */
+static void chord_out(void);
 /* ------------------------------------------------------------------ the drone --- */
 /* (BERLIN) the Drone: the chord held, its four notes and the root an octave under (a pedal), swelling in over Attack
  * and away over Release; a new chord swells in on the other bank while the old one dies. Its voices: Organ
@@ -960,14 +975,20 @@ static void drone_chord(void)                    /* the chord as voiced (stab[].
 static void voice_chord(void)
 {
     int iv[4], i, pc, n;
-    if (chord_slot >= 0 && par[P_CQ0 + chord_slot]) {   /* a slot's chord, as written */
-        int r = par[P_CR0 + chord_slot];
-        en_chord_iv(par[P_CQ0 + chord_slot], par[P_CX0 + chord_slot], iv);
+    const int led = en_following;                /* (SESH) a leader's chord: written (its kind), or the scale's on its root */
+    if (led && !fol_kind) {
+        chord_slot = -1;
+        deg = en_deg_of(pool, (int)fol_root - par[P_ROOT]);
+    }
+    if (led ? fol_kind != 0 : chord_slot >= 0 && par[P_CQ0 + chord_slot]) {   /* a slot's chord, as written */
+        const int r = led ? fol_root : par[P_CR0 + chord_slot], kq = led ? fol_kind : par[P_CQ0 + chord_slot],
+                  kx = led ? EN_CX_TRIAD : par[P_CX0 + chord_slot];
+        en_chord_iv(kq, kx, iv);
         for (i = 0; i < 4; i++)
             chord_pcs[i] = (r + iv[i]) % 12;
         {                                        /* (in name order for the bass: the root, its third, its fifth) */
             int t[4];
-            en_chord_iv(par[P_CQ0 + chord_slot], EN_CX_7, t);
+            en_chord_iv(kq, EN_CX_7, t);
             chord_pcs[1] = (r + t[3] - 12) % 12;
             chord_pcs[2] = (r + t[1]) % 12;
             chord_pcs[3] = (r + t[2]) % 12;
@@ -997,6 +1018,17 @@ static void voice_chord(void)
     en_chord_n = (uint8_t)chord_nt;
     if (en_playing)
         drone_chord();
+    if (en_playing && !in_bar)                   /* (SESH: a change off the bar line is said at once) */
+        chord_out();
+}
+
+/* (SESH) the chord sounding, for whoever follows: CC 85 on channel 16, kind * 12 + root (kind 0: of the scale). Each
+ * bar, and at a change between bars. A follower says nothing: its chord is not its own. */
+static void chord_out(void)
+{
+    const int kq = chord_slot >= 0 ? par[P_CQ0 + chord_slot] : 0;
+    if (!en_following)
+        midi(0xBFu, EN_CC_CHORD, (uint32_t)(kq * 12 + chord_pcs[0] % 12));
 }
 
 /* the chords' slots: how far the progression runs (to its last filled slot; 0: none, or Play at Random), a
@@ -1545,9 +1577,17 @@ static void ar_tick_bar(void)                    /* a bar line (the first, at th
  * pluck (render_plucks): the Sequence (layer 0, MIDI channel 2) with its two repeats, played again as notes
  * (Repeat A, Repeat B: only into a rest), and Sequence 2 (layer 1, channel 4). A pattern grown here is thinned by
  * Density as it plays; one written (en_seq_set) plays as written */
-#define NPLUCK 6
+#define NPL_KS 6                                 /* the sequences' voices, each with its string (ks_line) */
+#define NPLUCK (NPL_KS + 2)                      /* (SESH) and two more for the keys alone (en_keys), with none: so a
+                                                  * hand's Bodhran (or any voice but a string) always has a voice of its
+                                                  * own, never one of the pattern's. ~170 B of RAM each; a string is
+                                                  * 2.8 KB, more than the pool can spare */
 typedef struct {
     uint8_t on, note, layer, voice, tk;          /* (tk: taken while sounding, not yet rendered since) */
+    uint8_t groove;                              /* (SESH) the Bodhran's groove's (br_hit): at Sequence 2's level as set, as
+                                                  * a key's, not as the arc has it, so it plays from the first bar */
+    uint8_t hand;                                /* (SESH) played on the keys (en_keys), over the pattern: its own MIDI
+                                                  * channel, and never takes a pattern's note */
     float ph, ph2, dt, dt2, amp, att, adec, env, edec, gl, gr, cut, c1[4], c2[4], s1[2], s2[2];
     float last;                                  /* (its last output sample, before the pan: a steal's step) */
     uint16_t ks_w, ks_r;                         /* (Pluck: its string, ks_line[its slot]) where it writes, where it
@@ -1562,6 +1602,10 @@ typedef struct {
     float ph3;                                   /* (1.6) Patch's sub */
 } pluck_t;
 static pluck_t pluck[NPLUCK];
+/* each pluck's MIDI channel (the status's low nibble): the Sequence's 2, Sequence 2's 4; (SESH) the keys' over them 5
+ * and 6, so whoever listens can tell a hand from the pattern */
+#define PL_CH(v) ((v)->hand ? 4u + (v)->layer : (v)->layer ? 3u : 1u)
+#define PL_HAND_MAX 3                            /* (SESH) the keys' plucks in the pattern's voices at once, at most */
 
 /* (the voices batch, item 2) Pluck: a plucked string, Karplus-Strong. After fm1_open's third_party/synth/pluck.c
  * (M-VAVE's FM1 adaptation of DaisySP's String; MIT licence, notice below), written again for this engine: a burst of
@@ -1601,7 +1645,7 @@ static pluck_t pluck[NPLUCK];
 #define KS_RING 6.0f                             /* (Harp) how much longer than the other voices a string rings at 48,
                                                   * twice that two octaves down, half two up */
 #define KS_POS 0.4f                              /* (Harp) where the finger takes the string: the pluck's apex */
-static int16_t ks_line[NPLUCK][KS_N] EN_POOL;
+static int16_t ks_line[NPL_KS][KS_N] EN_POOL;
 static uint32_t ks_rng = 0x6C078965u;
 static seq_t sq[2], sq_pend[2];
 static seq_hist_t sq_hist[2];
@@ -1658,9 +1702,21 @@ static int sq_audible(int l)
         return 0;
     return l ? seq2_vol > 0.0f && !(mutes & (EN_M_KICK | EN_M_HATS)) : seq_vol > 0.0f && !(mutes & EN_M_PINGS);
 }
+/* (SESH) the keys' plucks on a sequence (en_keys): its level as set, not as the arc has it (a hand plays from the
+ * first bar, before the layer comes in), and never under PL_HAND_LVL (a piece whose Sequence 2 is silent still has a
+ * drum for the keys); a mute or Drop silences them still */
+#define PL_HAND_LVL 40
+static float sq_hand_vol(int l)
+{
+    const int v = par[l ? P_SEQ2 : P_SEQ] > PL_HAND_LVL ? par[l ? P_SEQ2 : P_SEQ] : PL_HAND_LVL;
+    if (perf & EN_PF_DROP || mutes & (l ? (EN_M_KICK | EN_M_HATS) : EN_M_PINGS))
+        return 0.0f;
+    return (float)(v * v) * 0.0001f;
+}
 
 #ifdef EN_HOST
 volatile uint32_t en_ks_struck;
+volatile uint8_t en_pl_key_voice = 0xFFu;       /* (SESH, for the tests) the last key's pluck's voice (SV_*) */
 volatile float en_pl_steal;
 static int ks_fine(float x) { return x == x && fm_fabsf(x) < 1e30f && (x == 0.0f || fm_fabsf(x) >= 1.17549435e-38f); }
 int en_ks_ok(void)                               /* (host tests) the strings' float state: finite, no denormals */
@@ -1873,28 +1929,99 @@ static void br_strike(pluck_t *v)
     v->env = 1.0f;
     v->edec = 0.998867f;                         /* (exp(-1 / 20 ms)) */
     v->ks_g = v->amp;                            /* (the strike's level: the slap's) */
+    v->dt2 = 0.03f;                              /* (SESH) how fast it comes in: a strike at once, a swish slowly */
     svf_coefs(v->c1, fm_clampf(3.0f * v->cut * fx_swm, 300.0f, 5000.0f), 1.2f);
+}
+
+/* (SESH) the Bodhran's three kinds of stroke, a key's or the groove's (br_groove_step). tight: a tone's, 0 open and
+ * deep .. 1 tight by the rim; BR_EDGE the tipper on the frame's edge, a dry woody click with little of the skin;
+ * BR_SWISH the hand swept across the skin, a soft "shh" that comes in and goes, no tone at all */
+#define BR_EDGE 2.0f
+#define BR_SWISH 3.0f
+static void br_stroke(pluck_t *v, float tight)
+{
+    if (tight >= BR_SWISH - 0.5f) {
+        v->dt = 0.0f;                            /* (no skin: sine(0)) */
+        v->ks_g = v->amp * 0.16f;
+        v->adec = 0.99967f;                      /* (heard for ~0.4 s: amp is its gate) */
+        v->edec = 0.999943f;                     /* (the noise's env, cubed, ~130 ms) */
+        v->dt2 = 0.00057f;                       /* (in over ~40 ms) */
+        svf_coefs(v->c1, 1400.0f, 0.8f);
+    } else if (tight >= BR_EDGE - 0.5f) {
+        v->dt *= 2.2f;
+        v->ks_g = v->amp * 1.1f;
+        v->amp *= 0.3f;                          /* (little of the skin) */
+        v->adec = 1.0f - (1.0f - v->adec) * 10.0f;
+        v->edec = 0.99435f;                      /* (~4 ms: a click) */
+        svf_coefs(v->c1, 3500.0f, 2.0f);
+    } else {
+        const float t = fm_clampf(tight, 0.0f, 1.0f);
+        v->dt *= 1.0f + 0.5f * t;                /* (the skin pressed: up to half as high again) */
+        v->adec = 1.0f - (1.0f - v->adec) * (0.6f + 2.4f * t);   /* (open: rings longer; tight: a third as long) */
+        v->ks_g = v->amp * (0.6f + 1.0f * t);    /* (the slap: softer open, sharper tight) */
+        svf_coefs(v->c1, fm_clampf((1.5f + 4.5f * t) * v->cut * fx_swm, 300.0f, 6000.0f), 1.2f);
+    }
 }
 
 #ifdef EN_HOST
 static uint32_t sq_hand;                         /* (the plugin: en_hand) */
 #endif
-static void pluck_voice(int l, int n, int vel, int rep)   /* rep: a repeat, panned across from the note */
+static uint8_t br_now;                           /* (SESH) a stroke of the groove's being started (br_hit) */
+static uint8_t ld_hands, keys_l;                 /* (SESH) the Lead for the keys alone; the layer the keys play (0 the Lead,
+                                                  * 1 the Sequence, 2 Sequence 2) */
+volatile uint8_t en_keys_layer;
+/* a note on a sequence's voice. rep: a repeat, panned across from the note. (SESH) hand: played on the keys (en_keys),
+ * over the pattern. A key never takes a voice the pattern has sounding, but for a string's last resort below, so the
+ * pattern plays on as it was (and the pattern takes a key's voice before its own: test_keys_over_pattern). A key takes
+ * one of its own two voices (the last two: no line), free first, or the quieter; or a free voice of the pattern's
+ * while fewer than PL_HAND_MAX of the keys' sound there; or the quietest of the keys' own. A string (Harp, Bouzouki,
+ * Dulcimer) needs a line, so only the pattern's six: with all six sounding, one with no line (a drum, an oscillator)
+ * is moved whole to a free voice of the keys', where it sounds on untouched; failing that, the quietest of the
+ * pattern's strings is taken (its ring cut short, faded out over ~2 ms, as the pattern's own next note would): a
+ * seventh line is 2.8 KB, more than the pool can spare. tight (0..1, the key's height): on the Bodhran, the stroke,
+ * from an open, deep one (low keys) to a tight one near the rim (high): the skin a little higher, shorter, the slap
+ * brighter and louder */
+static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
 {
-    int i, best = 0, sv;
+    int i, best = -1, sv, nh = 0, top;
     float lo = 9.0f, p;
     pluck_t *v;
-    if (!sq_audible(l) || vel <= 0)
+    if (!(hand || br_now ? sq_hand_vol(l) > 0.0f : sq_audible(l)) || vel <= 0)
         return;
-    for (i = 0; i < NPLUCK; i++) {               /* a free voice, or the quietest */
-        float a = pluck[i].on ? pluck[i].amp : -1.0f;
+    sv = sv_of(l, par[l ? P_S2VOICE : P_SVOICE]);
+    top = hand && !SV_LINE(sv) ? NPLUCK : NPL_KS;
+    if (hand)
+        for (i = 0; i < NPL_KS; i++)
+            nh += pluck[i].on && pluck[i].hand;
+    if (hand && SV_LINE(sv)) {                   /* a string: if no line is free, a voice sounding with none (the
+                                                  * Bodhran, an oscillator) moved, whole, to a free voice of the keys',
+                                                  * where it sounds on as it was, so its line is free */
+        int f = -1, m = -1, j;
+        for (i = 0; i < NPL_KS && pluck[i].on; i++)
+            if (!SV_LINE(pluck[i].voice))
+                m = i;
+        for (j = NPL_KS; j < NPLUCK; j++)
+            if (!pluck[j].on)
+                f = j;
+        if (i == NPL_KS && m >= 0 && f >= 0) {
+            pluck[f] = pluck[m];
+            pluck[m].on = 0;
+        }
+    }
+    for (i = 0; i < top; i++) {                  /* a free voice, or the quietest (the pattern: a free one, then a
+                                                  * key's, then its own, so keys never shorten its notes) */
+        float a = pluck[i].on ? pluck[i].amp - (pluck[i].hand ? 2.0f : 0.0f) : i >= NPL_KS ? -4.0f : -3.0f;
+        if (hand && (pluck[i].on ? !pluck[i].hand && !(top == NPL_KS && nh < PL_HAND_MAX)
+                                 : i < NPL_KS && nh >= PL_HAND_MAX))
+            continue;                            /* (a string's: the pattern's quietest too, as its own next note would) */
         if (a < lo)
             lo = a, best = i;
     }
+    if (best < 0)
+        return;
     v = &pluck[best];
-    sv = sv_of(l, par[l ? P_S2VOICE : P_SVOICE]);
     if (v->on) {
-        midi(v->layer ? 0x83u : 0x81u, v->note, 0);
+        midi(0x80u | PL_CH(v), v->note, 0);
 #ifdef EN_HOST
         if (!SV_STRUNG(sv) && fm_fabsf(v->last) > en_pl_steal)    /* (the step a take leaves: an oscillator's
                                                                    * last sample; a string's or the drum's,
@@ -1907,6 +2034,8 @@ static void pluck_voice(int l, int n, int vel, int rep)   /* rep: a repeat, pann
     v->ks_dk = v->on && SV_STRUNG(sv) ? v->last : 0.0f;
     v->tk = (uint8_t)(v->on && SV_STRUNG(sv));
     v->on = 1;
+    v->hand = (uint8_t)(hand != 0);
+    v->groove = br_now;
     v->note = (uint8_t)n;
     v->layer = (uint8_t)l;
     v->voice = (uint8_t)sv;
@@ -1929,8 +2058,16 @@ static void pluck_voice(int l, int n, int vel, int rep)   /* rep: a repeat, pann
     v->last = 0.0f;
     if (v->voice == SV_PLUCK)
         ks_strike(v, ks_line[best]);
-    else if (v->voice == SV_BODH)
+    else if (v->voice == SV_BODH) {
         br_strike(v);
+        if (tight >= 1.5f)                       /* (SESH) the groove's edge or swish */
+            br_stroke(v, tight);
+        else if (hand)                           /* (SESH) a key: low keys open and deep, up to tight by the rim; the
+                                                  * top quarter the edge, the very top a swish */
+            br_stroke(v, tight >= 0.95f ? BR_SWISH : tight >= 0.75f ? BR_EDGE : tight * (1.0f / 0.75f));
+        else if (tight > 0.0f)                   /* (SESH) the groove's tones */
+            br_stroke(v, tight);
+    }
     else if (SV_STRUNG(v->voice))
         ks2_strike(v, ks_line[best]);
     p = ((l ? 0.0f : rep ? 0.35f : -0.25f) + 1.0f) * (FM_PI / 4.0f);
@@ -1942,8 +2079,13 @@ static void pluck_voice(int l, int n, int vel, int rep)   /* rep: a repeat, pann
         en_seq_reps[l]++;
     else
         en_seq_hits[l]++;
-    midi(l ? 0x93u : 0x91u, (uint32_t)n, (uint32_t)vel);
+    midi(0x90u | PL_CH(v), (uint32_t)n, (uint32_t)vel);
+#ifdef EN_HOST
+    if (hand)
+        en_pl_key_voice = (uint8_t)sv;
+#endif
 }
+static void pluck_voice(int l, int n, int vel, int rep) { pluck_start(l, n, vel, rep, 0, 0.0f); }
 
 /* (AISLING) a recipe's pulse: in Auto, the accents it sets (a jig's every third step) always play, accented, over
  * the grown pattern (a step it never grew: the root); not once the keys have written the pattern, nor in Pattern */
@@ -2077,6 +2219,97 @@ static void roll_hit(void)
         if (roll_n[l] >= 0)
             pluck_voice(l, roll_n[l], (int)((float)(roll_v[l] / 2) * FX_A(EN_FX_ROLL)), 0);
 }
+/* (SESH) the Bodhran's groove, on Sequence 2 in place of its pattern (en_groove, CC 93): a reel's bar of sixteenths
+ * from a few, picked afresh each bar by its own dice (never the piece's), so it never sounds a loop; syncopated, low
+ * strokes on the beat and pushed ahead of it, light high ones between, now and then the frame's edge or a swish; at
+ * the end of a phrase of four bars, sometimes, a triplet. Quiet: under the tune (BR_GROOVE_VEL). Tuned to the key. */
+static const char BR_BARS[][17] = {
+    "L.h.l.H.L.h.l.h.",                          /* (the push on the and of two) */
+    "L.h.e.h.L.h.e.h.",                          /* (the edge on two and four) */
+    "L..hL..hL.h.l.h.",                          /* (three, three, two) */
+    "L.h.l.h.s...l.h.",                          /* (a swish on three) */
+    "l.h.L.h.l.h.H.h.",
+    "L.h.h.l.L.h.e.h.",
+};
+#define BR_NBARS (sizeof BR_BARS / sizeof BR_BARS[0])
+/* (SESH) a jig's: the bar's four beats each three eighths (12/8, two bars of 6/8), DUM-da-da; the strokes after a
+ * beat's first fall a third of a beat apart (br_q). Its flourish at a phrase's end: a roll, four in the last beat */
+static const char BR_JIG[][13] = {
+    "LhhlhhLhhlhh",
+    "LhhehhLhhehh",
+    "L.hl.hL.hl.h",
+    "LhhlhhHhhlhh",
+    "Lhhl.hs..lhh",
+    "lhhLhhlhhehh",
+};
+#define BR_NJIG (sizeof BR_JIG / sizeof BR_JIG[0])
+#define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
+static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's) */
+static char br_q[3];                             /* the strokes waiting after this sixteenth's, br_gap apart */
+static float br_gap;
+static uint32_t gr_rng = 0x2545F491u;
+static int32_t br_wait;
+static int gr_rand(int n)
+{
+    gr_rng = gr_rng * 1664525u + 1013904223u;
+    return (int)((gr_rng >> 16) % (uint32_t)n);
+}
+static void br_hit(char c)
+{
+    static const char K[] = "LlHhes";
+    static const float T[] = {0.1f, 0.15f, 0.7f, 0.75f, BR_EDGE, BR_SWISH};
+    static const uint8_t V[] = {100, 70, 88, 56, 64, 72};
+    int i;
+    for (i = 0; K[i] && K[i] != c; i++)
+        ;
+    if (!c || !K[i])
+        return;
+    br_now = 1;
+    pluck_start(1, 36 + par[P_ROOT] % 12, (int)((float)V[i] * BR_GROOVE_VEL + 0.5f), 0, 0, T[i]);
+    br_now = 0;
+}
+static void br_groove_step(int feel)
+{
+    const int st = (int)(sixteenth & 15u), jig = feel == 2;
+    if (!st) {
+        br_bar = (uint8_t)gr_rand(jig ? (int)BR_NJIG : (int)BR_NBARS);
+        br_trip = (uint8_t)((bar & 3u) == 3u ? gr_rand(10) < 4 : gr_rand(10) < 1);   /* (a phrase's end: 4 in 10) */
+    }
+    if (jig) {
+        const char *b;
+        if (br_trip && st >= 12) {               /* the roll: four strokes in the last beat, the last a low one */
+            br_hit(st == 15 ? 'l' : 'h');
+            return;
+        }
+        if (st & 3)
+            return;
+        b = BR_JIG[br_bar] + 3 * (st >> 2);
+        br_hit(b[0]);
+        br_q[0] = b[1], br_q[1] = b[2], br_left = 2;
+        br_gap = step_len * (4.0f / 3.0f);
+        br_wait = (int32_t)br_gap;
+        return;
+    }
+    if (br_trip && st >= 12) {                   /* the flourish: three light strokes in two sixteenths, then a low one */
+        if (st == 12) {
+            br_hit('h');
+            br_q[0] = br_q[1] = 'h', br_left = 2;
+            br_gap = step_len * (2.0f / 3.0f);
+            br_wait = (int32_t)br_gap;
+        } else if (st == 14)
+            br_hit('l');
+        return;
+    }
+    br_hit(BR_BARS[br_bar][st]);
+}
+static void br_trip_hit(void)                  /* the next waiting stroke (a triplet's, a jig beat's) */
+{
+    const char c = br_q[2 - br_left];
+    br_hit(c);                                   /* (a '.' is a rest) */
+    if (--br_left)
+        br_wait = (int32_t)br_gap;
+}
+
 static void seq_tick(void)                       /* a sixteenth: the sequences' steps, the repeats */
 {
     static const uint8_t DT[6] = {2, 3, 4, 6, 8, 16};   /* the repeats' times (the echo's), in sixteenths */
@@ -2100,6 +2333,13 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
             }
     for (l = 0; l < 2; l++) {
         int played = -1, vel = 0, n, v;
+        if (l && sv_of(1, par[P_S2VOICE]) == SV_BODH &&   /* (SESH) the groove, not the pattern: the page's
+                                                  * (CC 93), or the voice knob's Bodh Reel or Jig */
+            (br_groove || par[P_S2VOICE] >= EN_NS2V)) {
+            br_groove_step(br_groove ? br_groove : par[P_S2VOICE] - EN_NS2V + 1);
+            seq_hist_push(&sq_hist[l], -1, 0);
+            continue;
+        }
         if (on_grid) {
             seq_t q = sq[l];                     /* (Pattern: the lanes' steps, octaves, skips, accents, its length) */
             const int pat = par[P_SMODE] != 0, ch = par[l ? P_SCH1 : P_SCH0];
@@ -2161,7 +2401,7 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
 static struct {
     uint8_t on, note;                            /* sounding (its gate); the note it glides to */
     float cur, ph, ph2, ph3, vph, env, fenv, vt, s1[2], s2[2], c1[4], c2[4];
-    float art, s3[2], s4[2], s5[2], c3[4], c4[4], c5[4];   /* (AISLING) the Chanter's stop; the formant, the Fiddle's
+    float art, s3[2], s4[2], s5[2], c3[4], c4[4], c5[4], soft;   /* (AISLING) the Chanter's stop; the formant, the Fiddle's
                                                   * body */
     float vw, vwt, vg, tl, fy[3][2];             /* (AISLING) the Voice: its vowel (0 'oo' .. 4 'ee', CH_F), the note's,
                                                   * its gain, the source's tilt, the formants' y1 y2 */
@@ -2457,6 +2697,18 @@ static int ld_deg_note(int d)                    /* (kept within 36 .. 100) */
 {
     const int n = ld_deg_raw(d);
     return n < 36 ? 36 : n > 100 ? 100 : n;
+}
+/* (SESH) a note played on a Sequence (en_keys): scale degree d from base's root, one pluck on its voice. The white keys
+ * from the Sequence's register (its Octave), MIDI from middle C's octave, so a note sounds as played (to the scale) */
+static int ld_midi_deg(int note);
+static void keys_pluck(int d, int midi_in, int vel)
+{
+    const int l = keys_l - 1, ns = nsteps ? nsteps : 7, o = (d + 64 * ns) / ns - 64, k = (d + 64 * ns) % ns;
+    const int base = midi_in ? 60 : 48 + 12 * (l ? par[P_SEQ2OCT] + en_s2oct_shift : par[P_SEQOCT]);
+    int n = base + par[P_ROOT] % 12 + 12 * o + (nsteps ? steps[k] : 2 * k);
+    n = n < 24 ? 24 : n > 108 ? 108 : n;
+    /* (the stroke's height: the white keys' place on the keys (0 the lowest .. 15); MIDI's, C2 .. C6) */
+    pluck_start(l, n, vel, 0, 1, midi_in ? (float)(n - 36) * (1.0f / 48.0f) : (float)d * (1.0f / 15.0f));
 }
 
 static int ld_cdeg(int k) { return en_deg_of(pool, chord_pcs[k] - par[P_ROOT]); }   /* chord tone k's degree */
@@ -3710,6 +3962,8 @@ static void lead_tick(void)                      /* a sixteenth: the phrase goes
     if (ld_i < ld_n) {
         if (ld_dg[ld_i] == LD_REST) {
             lead_off();                          /* (a rest: the note let go, silence its length) */
+        } else if (ld_hands) {
+            lead_off();                          /* (SESH: a supporter's Lead keeps its own line to itself) */
         } else {
             lead_note(ld_note[ld_i]);
             en_lead_deg = lead.on ? ld_dg[ld_i] : -1;
@@ -3765,10 +4019,15 @@ static void bar_start(void)
         cr_dbars--;
     if (pb == 0 && bar > 0 && !lock)             /* (Lock: the noise's groove kept) */
         noise_pattern();                         /* (the noise's groove: new, or the last one again) */
-    if (!en_frozen && (change_pending || (db && bar > 0 && chord_bars >= (uint32_t)db))) {
+    in_bar = 1;
+    if (en_following && ++fol_bars > 4u)         /* (SESH: the leader has gone quiet: the piece's own chords again) */
+        en_following = 0;
+    if (!en_frozen && !en_following && (change_pending || (db && bar > 0 && chord_bars >= (uint32_t)db))) {
         change_pending = 0;
         chord_change();
     }
+    in_bar = 0;
+    chord_out();
     en_drift = db ? fm_clampf((float)chord_bars / (float)db, 0.0f, 1.0f) : 0.0f;
     chord_bars++;
     bar++;
@@ -4520,7 +4779,7 @@ static void quiet(void)
     for (i = 0; i < NPLUCK; i++)
         if (pluck[i].on) {
             pluck[i].on = 0;
-            midi(pluck[i].layer ? 0x83u : 0x81u, pluck[i].note, 0);
+            midi(0x80u | PL_CH(&pluck[i]), pluck[i].note, 0);
         }
     notes_off();
 }
@@ -4566,6 +4825,9 @@ void en_init(void)
     memset(&orn, 0, sizeof orn);                 /* (AISLING: the Lead's ornament, and its dice) */
     or_rng = 0x5BE0CD19u;
     ld_key = -1;
+    keys_l = en_keys_layer = 0;                  /* (SESH: the keys the Lead's, the voices the piece's) */
+    for (i = 0; i < 4; i++)
+        vo_ovr[i] = -1;
     ld_reseed();
     ld_airq = 1;                                 /* (AISLING: the piece's air, once its parameters are set) */
     dr_on[0] = dr_on[1] = dr_midi[0] = dr_midi[1] = 0;
@@ -4712,6 +4974,7 @@ static void macro(int i, int v)
         }
 }
 
+int en_voice_now(int l) { return par[VO_P[l & 3]]; }
 static void drain(void)
 {
     while (q_r != q_w) {
@@ -4721,8 +4984,15 @@ static void drain(void)
         q_r++;
         switch (c >> 24) {
         case C_SET:
-            if (a < P_NPARAMS)
+            if (a < P_NPARAMS) {
+                int l;
+                for (l = 0; l < 4; l++)          /* (SESH) a voice set from outside stays: the piece's own kept for later */
+                    if (a == VO_P[l] && vo_ovr[l] >= 0) {
+                        vo_own[l] = (int8_t)b;
+                        b = vo_ovr[l];
+                    }
                 apply(a, b);
+            }
             break;
         case C_POOL: pool_set((uint32_t)b & 0xFFFu); break;
         case C_PLAY:
@@ -4760,14 +5030,20 @@ static void drain(void)
             break;
         case C_PANIC: quiet(); break;
         case C_LKEY:                             /* (the white keys: the Lead, in the scale) */
-            if (b)
+            if (keys_l) {                        /* (SESH: a Sequence's, a pluck a key) */
+                if (b)
+                    keys_pluck(a, 0, 100);       /* (the keys have no velocity: a firm stroke) */
+            } else if (b)
                 lead_press(a, a);
             else
                 lead_release(a);
             break;
         case C_LMIDI:                            /* (MIDI in: as the keys, one at a time: the last one held sounds, its
                                                   * release lets go; a figure played is taken as a theme) */
-            if (a == 0xFF) {                     /* (-1, in the queue's 8 bits: all notes off) */
+            if (keys_l) {                        /* (SESH: a Sequence's, a pluck a note on) */
+                if (a != 0xFF && b)
+                    keys_pluck(ld_midi_deg(a), 1, b > 127 ? 127 : b);   /* (on: its velocity) */
+            } else if (a == 0xFF) {              /* (-1, in the queue's 8 bits: all notes off) */
                 if (ld_key >= LD_MKEY)
                     lead_release(ld_key);
             } else if (!b)
@@ -4811,6 +5087,38 @@ static void drain(void)
             mutes = (uint32_t)a;
             break;
         case C_PERF: perf = (uint32_t)a; break;
+        case C_FOLLOW: {                         /* (SESH) a leader's chord: heard at once if it is news */
+            const int kq = a < EN_NCQ ? a : 0, r = b % 12, news = !en_following || fol_root != r || fol_kind != kq;
+            fol_root = (uint8_t)r;
+            fol_kind = (uint8_t)kq;
+            fol_bars = 0;
+            en_following = 1;
+            if (news)
+                voice_chord();
+            break;
+        }
+        case C_HANDS: ld_hands = (uint8_t)a; break;
+        case C_VOICE:                            /* (SESH) a layer's voice from outside; -1 the piece's own again */
+            if (b >= 0) {
+                if (vo_ovr[a] < 0)
+                    vo_own[a] = (int8_t)par[VO_P[a]];
+                vo_ovr[a] = (int8_t)b;
+                apply(VO_P[a], b);
+            } else if (vo_ovr[a] >= 0) {
+                vo_ovr[a] = -1;
+                apply(VO_P[a], vo_own[a]);
+            }
+            break;
+        case C_GROOVE:                           /* (SESH) the Bodhran's groove on Sequence 2, or its pattern */
+            br_groove = (uint8_t)a;
+            br_left = 0, br_wait = 0;
+            break;
+        case C_KEYS:                             /* (SESH) the layer the keys play */
+            if (a && ld_key >= 0)                /* (the Lead's key let go: it is no longer theirs) */
+                lead_release(ld_key);
+            keys_l = (uint8_t)a;
+            en_keys_layer = (uint8_t)a;
+            break;
 #ifdef EN_HOST
         case C_NOTE: {
             const int l = b >> 8 & 3, vel = b & 127;
@@ -6257,7 +6565,7 @@ static void render_ks(pluck_t *v, int16_t *line, uint32_t n, float g, float es, 
     v->ks_w = (uint16_t)w, v->ks_r = (uint16_t)r;
     if (amp < 0.0008f) {
         v->on = 0;
-        midi(v->layer ? 0x83u : 0x81u, v->note, 0);
+        midi(0x80u | PL_CH(v), v->note, 0);
     }
 }
 
@@ -6320,7 +6628,7 @@ static void render_ks2(pluck_t *v, int16_t *line, uint32_t n, float g, float es,
     v->ks_w = (uint16_t)w, v->ks_r = (uint16_t)r, v->ks_r2 = (uint16_t)r2;
     if (amp < 0.0008f) {
         v->on = 0;
-        midi(v->layer ? 0x83u : 0x81u, v->note, 0);
+        midi(0x80u | PL_CH(v), v->note, 0);
     }
 }
 
@@ -6329,7 +6637,7 @@ static void render_ks2(pluck_t *v, int16_t *line, uint32_t n, float g, float es,
 static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
 {
     const float adec = v->adec, edec = v->edec, dt = v->dt, sg = v->ks_g * BR_SLAP, bg = g * BR_GAIN, gl = v->gl,
-                gr = v->gr;
+                gr = v->gr, ar = v->dt2;
     float amp = v->amp, env = v->env, att = v->att, ph = v->ph, dk = v->ks_dk, y = 0.0f;
     uint32_t rng = br_rng, j;
     for (j = 0; j < n; j++) {
@@ -6352,7 +6660,7 @@ static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
         esend[j] += y * es;
         amp *= adec;
         env *= edec;
-        att += (1.0f - att) * 0.03f;
+        att += (1.0f - att) * ar;
     }
     br_rng = rng;
     v->amp = amp, v->att = att, v->ph = ph, v->last = y;
@@ -6360,7 +6668,7 @@ static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
     v->ks_dk = fm_fabsf(dk) < 1e-6f ? 0.0f : dk, v->tk = 0;
     if (amp < 0.0008f) {
         v->on = 0;
-        midi(v->layer ? 0x83u : 0x81u, v->note, 0);
+        midi(0x80u | PL_CH(v), v->note, 0);
     }
 }
 
@@ -6492,17 +6800,17 @@ static void render_pt_pluck(pluck_t *v, uint32_t n, float g, float es, float rv)
 #undef PT_RUN
     if (v->amp < 0.0008f) {
         v->on = 0;
-        midi(v->layer ? 0x83u : 0x81u, v->note, 0);
+        midi(0x80u | PL_CH(v), v->note, 0);
     }
 }
 static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_ks) */
 {
     int i;
-    const float g0 = seq_vol * 1.2f, g1 = seq2_vol * 1.2f;
+    const float g0 = seq_vol * 1.2f, g1 = seq2_vol * 1.2f, h0 = sq_hand_vol(0) * 1.2f, h1 = sq_hand_vol(1) * 1.2f;
     for (i = 0; i < NPLUCK; i++) {
         pluck_t *v = &pluck[i];
         float amp = v->amp, env = v->env, att = v->att, ph = v->ph, ph2 = v->ph2;
-        const float g = v->layer ? g1 : g0, dt = v->dt, dt2 = v->dt2, adec = v->adec, edec = v->edec,
+        const float g = v->hand || v->groove ? (v->layer ? h1 : h0) : v->layer ? g1 : g0, dt = v->dt, dt2 = v->dt2, adec = v->adec, edec = v->edec,
                     /* (x2 since the echo report: the Sequences' repeats were barely heard against their dry) */
                     es = 1.2f * (sq_echo[v->layer] + fx_rep * (2.5f - sq_echo[v->layer]));   /* (Repeat: thrown in) */
         uint32_t j;
@@ -6556,7 +6864,7 @@ static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_
         v->amp = amp, v->env = env, v->att = att, v->ph = ph, v->ph2 = ph2, v->last = y;
         if (amp < 0.0008f) {
             v->on = 0;
-            midi(v->layer ? 0x83u : 0x81u, v->note, 0);
+            midi(0x80u | PL_CH(v), v->note, 0);
         }
     }
 }
@@ -6605,7 +6913,7 @@ static float ens_tap(float d)                    /* d samples back, between two 
 #define CH_TILT 0.0950f                          /* (the tilt's one-pole: 1 - exp(-2 pi 700 / fs), its corner 700 Hz) */
 #define CH_GAIN 0.57f                            /* (its level: about Strings' at the same Colour and Resonance) */
 #define CH_NG 39                                 /* (the level's estimate: 80 Hz x 2^(i/6), i < 39) */
-static float ch_gt[CH_NG][6];                    /* (each step: cos w, sin w, cos 2w, sin 2w, tan(w / 2), its weight) */
+static float ch_gt[CH_NG][6] EN_POOL;                    /* (each step: cos w, sin w, cos 2w, sin 2w, tan(w / 2), its weight) */
 static float ch_tw[CH_NG];                       /* (the weight with the tilt's power) */
 static uint8_t ch_gt_ok;
 static float ch_g, ch_bw;                        /* the gain now (ramped to its next), Resonance's factor (eased) */
@@ -6651,7 +6959,7 @@ int en_ld_ok(void)                               /* (host tests, AISLING) the Le
     for (i = 0; i < OR_MAX; i++)                 /* (the ornament's events: a pitch, or -1 for "from where it is") */
         ok &= ks_fine(orn.cu[i]) & ks_fine(orn.to[i]) & ks_fine(orn.k[i]);
     ok &= (lead.ph >= 0.0f && lead.ph < 1.0f) & (lead.ph2 >= 0.0f && lead.ph2 < 1.0f) &
-          (lead.ph3 >= 0.0f && lead.ph3 < 1.0f) & (lead.vph >= 0.0f && lead.vph < 1.0f);
+          (lead.ph3 >= 0.0f && lead.ph3 < 1.0f) & (lead.vph >= 0.0f && lead.vph < 1.0f) & ks_fine(lead.soft);
     for (i = 0; i < 2; i++) {
         ok &= ks_fine(lead.s1[i]) & ks_fine(lead.s2[i]) & ks_fine(lead.s3[i]) & ks_fine(lead.s4[i]) &
               ks_fine(lead.s5[i]);
@@ -7045,6 +7353,7 @@ static void render_drone(uint32_t n)
  * their colours */
 static const float LV_GAIN[5] = {0.507f, 0.638f, 1.55f, 0.86f, 1.0f};   /* the Chanter's, the Fiddle's, the Voice's, the
                                                   * Slide's */
+#define FIDDLE_SOFT 0.30f                       /* (SESH) the Fiddle's top cut: 1 - exp(-2 pi 2500 / 44100) */
 #define LV_TRIM 0.031f                           /* (the Fiddle's: octaves a semitone over its middle, 66; a saw's low
                                                   * notes, many overtones in the ear's best octaves, heard ~6 dB over
                                                   * its high ones, where the Flute's sine is the other way) */
@@ -7206,7 +7515,7 @@ static void render_lead(uint32_t n)
         case 6: {                                /* the Fiddle: a saw; the bow's hiss, loudest as the string slips
                                                   * (the end of its turn), and its scrape at the start */
             const float u = lead.ph * lead.ph;
-            x = blep_saw(lead.ph, dt) + (0.12f + 0.8f * ck) * u * lv_noise();
+            x = blep_saw(lead.ph, dt) + (0.04f + 0.35f * ck) * u * lv_noise();   /* (SESH: gentler bow) */
             break;
         }
         case 7:                                  /* the Voice: a saw tilted to a throat's (the Choir's), a breath in it */
@@ -7251,7 +7560,9 @@ static void render_lead(uint32_t n)
             float b1, b2;
             svf_lp(lead.c4, lead.s4, x, &b1);
             svf_lp(lead.c5, lead.s5, x, &b2);
-            x = (x + 0.5f * b1 + 0.35f * b2) * trim;
+            x = (x + 0.5f * b1 + 0.08f * b2) * trim;   /* (SESH: a lower bridge hill) */
+            lead.soft += FIDDLE_SOFT * (x - lead.soft);    /* (SESH) and a gentle top cut, about 2.5 kHz: less harsh */
+            x = 1.1f * lead.soft;                        /* (as loud as before: the cut took ~1.5 dB(A)) */
         } else if (lv == 8) {                    /* the Slide's cone, and the picked note's fall to what the glass
                                                   * keeps ringing */
             float b1, b2;
@@ -7530,11 +7841,18 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             k = (uint32_t)tick_wait;
         if (roll_wait > 0 && (uint32_t)roll_wait < k)   /* (1.3: Roll's thirty-second) */
             k = (uint32_t)roll_wait;
+        if (br_wait > 0 && (uint32_t)br_wait < k)   /* (SESH: the Bodhran's triplet) */
+            k = (uint32_t)br_wait;
         if (timed)
             pulse_left -= (float)k;
         control(k);
         th_step(k);
         render_chunk(out, k, gain);
+        if (br_wait > 0 && (br_wait -= (int32_t)k) <= 0) {
+            br_wait = 0;
+            if (en_playing && br_left)
+                br_trip_hit();
+        }
         if (roll_wait > 0 && (roll_wait -= (int32_t)k) <= 0) {
             roll_wait = 0;
             if (en_playing)

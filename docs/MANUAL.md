@@ -737,7 +737,8 @@ MIDI comes in over USB and the TRS jack, and goes out over USB. The TRS jack has
 clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tried.
 
 - **Out** (on by default; a muted layer sends nothing): the Drone on channel 1, the Sequence (and its repeats) on 2, the Lead on 3,
-  Sequence 2 on 4, and, on its own tempo, clock with start and stop.
+  Sequence 2 on 4, and, on its own tempo, clock with start and stop. Notes the keys play on a Sequence (CC 91,
+  below) go out on channel 5 (the Sequence's) or 6 (Sequence 2's), so they can be told from its pattern.
 - **In, clock:** the sequences follow MIDI clock, and start, continue and stop start, continue and stop
   the music. The screen shows EXT for the tempo; when the clock stops, AISLING goes back to its own.
 - **In, notes:** a note on any channel plays the Lead, as a white key does, on whatever page you're on: the scale's
@@ -766,6 +767,32 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
 - **Out, effects:** an effect you play by hand, in PERFORM or on the effects grid, sends its CC on channel 16: 127 as
   it starts, 0 as it ends. So a DAW can record a performance and play it back, and a screen can follow which effects
   are sounding. Only with MIDI out on. An effect held by a CC isn't sent back.
+- **In, a leader's chord (for playing along with another FM-1):** CC 85 on any channel is a chord to play: its
+  value is the kind times 12 plus the root (C is 0), kind 0 being the scale's own chord on the note nearest that root,
+  1 major, 2 minor, 3 sus2, 4 sus4, 5 diminished, 6 augmented. While these come, the piece makes no chord changes of
+  its own, and the Drone and the sequences play on the chord given; four bars with none and its own chords go on.
+  CC 7 is the volume (127 is whole; it comes after MASTER), and CC 86 takes layers out, a bit each: 1 the Drone, 2 the
+  Sequence, 4 the Lead, 8 Sequence 2, 16 the Atmosphere. CC 87, from 64 up, keeps the Lead for the keys alone: its
+  own line rests but a hand can still play, so anyone at the table can take a solo. None of the four is saved.
+- **In, the instrument (for playing along):** on any channel, CC 88 sets the Lead's voice, 89 the Sequence's, 90
+  Sequence 2's and 92 the Drone's, by its place on the layer's ALGORITHM, counting from 0: the Lead 0 Odyssey,
+  1 Mini, 2 Flute, 3 Theremin, 4 Synthi, 5 Chanter, 6 Fiddle, 7 Voice, 8 Slide, 9 Patch; the Sequence 0 2600,
+  1 Moog, 2 Synthi, 3 Pulse, 4 Glass, 5 Harp, 6 Bouzouki, 7 Dulcimer, 8 Patch; Sequence 2 0 2600, 1 Moog, 2 Synthi,
+  3 Pulse, 4 Glass, 5 Sub, 6 Harp, 7 Bouzouki, 8 Dulcimer, 9 Bodhran, 10 Patch; the Drone 0 Organ, 1 Strings,
+  2 Pipes, 3 Harmonium, 4 Glass, 5 Choir, 6 Patch. 127 gives the layer back the piece's own voice; any other
+  value past the list is ignored. The voice holds through a change of piece, and the piece keeps its own: the
+  layer's page still shows the piece's, and nothing is saved. CC 91 chooses what the keys and MIDI notes in play:
+  0 the Lead (as always), 1 the Sequence, 2 Sequence 2. On a Sequence each note is one pluck on its voice, at the
+  scale's nearest note (the keys in the Sequence's own octave, a MIDI note as played, its velocity its loudness; the
+  keys have none, so a firm one), added over the pattern, which plays on as it was; a note off does nothing, a
+  pluck rings its own length. A hand's plucks sound from the first bar, before the layer comes in, and at no less
+  than 40 of its level, so a piece whose Sequence 2 is silent still has a drum for the keys; a mute silences them.
+  On the Bodhran the key chooses the stroke: the low keys open and deep, the high ones tight, near the rim, a little
+  higher, shorter and brighter, so a run up the keys is a flourish. The keys' hits have two voices of their own and
+  never take one of the pattern's; a string (Harp, Bouzouki, Dulcimer) has no spare, so with six notes ringing a
+  key's pluck cuts the quietest short, as the pattern's own next note would. Not saved.
+- **Out, the chord:** with MIDI out on, the chord sounding is sent at every bar line as CC 85 on channel 16, in the
+  same form, so another FM-1 can follow it.
 - **Don't send it straight back:** if a computer returns the FM-1's own MIDI out (a DAW's thru, say), every layer's
   notes play the Lead. Turn thru off, or MIDI out off on GLO's Setup page.
 

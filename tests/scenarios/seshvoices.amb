@@ -1,0 +1,113 @@
+# SESH: the page sets each FM-1's instrument, and which layer its keys play. On any channel, none saved:
+# CC 88 the Lead's voice, 89 the Sequence's, 90 Sequence 2's, 92 the Drone's (the voice's place on ALGORITHM; out of
+# range ignored; 127 the piece's own again), CC 91 the layer the keys and MIDI notes play (0 the Lead, 1 the Sequence,
+# 2 Sequence 2). A key on a Sequence is one pluck (a Bodhran: one hit) over its pattern, sent on channel 5 (the
+# Sequence's) or 6 (Sequence 2's). voiceL: the voice layer L sounds (0 Drone, 1 Sequence, 2 Lead, 3 Sequence 2).
+wait 500
+# Skellig: the Drone Pipes (2), the Sequence the Harp (5), the Lead the Flute (2), Sequence 2 Moog (1, silent)
+expect voice0 2
+expect voice1 5
+expect voice2 2
+expect voice3 1
+# the Lead: the Fiddle (6)
+midi B0 58 06
+wait 50
+expect voice2 6
+# out of range (the Lead's ten voices: 0 .. 9): ignored, on any channel
+midi B5 58 0A
+wait 50
+expect voice2 6
+# 127: the piece's own again
+midi B0 58 7F
+wait 50
+expect voice2 2
+# the Sequence: 2600 (0); 9 is past its nine (0 .. 8); then its own
+midi B0 59 00
+wait 50
+expect voice1 0
+midi B0 59 09
+wait 50
+expect voice1 0
+midi B0 59 7F
+wait 50
+expect voice1 5
+# Sequence 2: the Bodhran (9); 13 is past its thirteen (11 and 12 the Bodhran's grooves)
+midi B0 5A 09
+wait 50
+expect voice3 9
+midi B0 5A 0D
+wait 50
+expect voice3 9
+# the Drone: the Choir (5); 7 is past its seven
+midi B0 5C 05
+wait 50
+expect voice0 5
+midi B0 5C 07
+wait 50
+expect voice0 5
+# none of it is the piece's: nothing to save
+expect dirty 0
+expect store_writes 0
+# a piece change keeps a voice set from outside: Connemara (its Drone the Organ, 0)
+midi C0 06 00
+wait 500
+expect voice0 5
+midi B0 5C 7F
+wait 50
+expect voice0 0
+midi B0 5A 7F
+wait 50
+expect voice3 9
+# the keys on the Sequence (Connemara's Harp): the Lead's own line rested (CC 87) so its channel says only the keys
+expect keys 0
+midi B0 57 7F
+midi B0 5B 01
+wait 50
+expect keys 1
+peakreset
+# G4 (67), in G's scale: one pluck, as played, on the Harp (SV 6), a key's, on channel 5; nothing on the Lead
+# (Connemara's Sequence has not come in yet: the keys sound all the same)
+midi 90 43 64
+wait 50
+expect keyvoice 6
+expect notes_ch5 1
+expect lastnote_ch5 67
+midi 80 43 00
+wait 100
+# a white key too
+tapkey w3
+wait 50
+expect notes_ch5 2
+expect notes_ch3 0
+# the keys on Sequence 2, the Bodhran: hits on channel 6, over its pattern, which goes on, on channel 4
+midi B0 5B 02
+wait 50
+expect keys 2
+peakreset
+midi 90 30 7F
+wait 50
+expect keyvoice 9
+tapkey w0
+tapkey w2
+tapkey w4
+tapkey w6
+tapkey w7
+tapkey w5
+tapkey w3
+tapkey w1
+wait 4000
+expect notes_ch6 9
+expect notes_ch4 >0
+expect notes_ch3 0
+# back to the Lead: the keys play it again
+midi B0 5B 00
+midi B0 57 00
+wait 50
+expect keys 0
+peakreset
+tapkey w3
+wait 50
+expect notes_ch3 >0
+expect notes_ch6 0
+# (the piece changed by a program change is the project's, as ever: nothing written yet)
+expect store_writes 0
