@@ -1,6 +1,8 @@
 # AISLING on the SMK-37 Elite
 
-**Status.** This is 1.8.2: the FM-1's 1.8.2 look on the Elite's screen: the harp on the main screen, its strings the layers' meters; torcs, a triskele, purple for Sequence 2, a more Celtic quilt. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at. Under it is 1.8.1:
+**Status.** This is 1.9. It is the FM-1's 1.9 on the Elite: SESH, devices that play together as a session band from the SESH page (https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under it is 1.8.2:
+
+1.8.2 is the FM-1's 1.8.2 look on the Elite's screen: the harp on the main screen, its strings the layers' meters; torcs, a triskele, purple for Sequence 2, a more Celtic quilt. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at. Under it is 1.8.1:
 
 1.8.1 is the FM-1's AISLING 1.8 on the Elite's controls (section 2 has what 1.7 and 1.8 added, and
 1.5, 1.6, 1.4 and 1.4.1 before them), with Screen on Setup as well and 1.3.2's shorter identity (section 8). 1.8's package was installed on one Elite on 3 December 2026, from a computer, over 1.6: it started, reported its identity and played with no dropouts, the saved pieces were the same bytes before and after, and the Elite still reported the Saints & Sinners pack installed. Its screens and RUN4's mode were not looked at then: nobody has yet recorded them on an Elite, and RUN4's mode has not been tried with RUN4. 1.8.1, the same with the pads' lights in the screen's four colours (orange, green, dark blue, white), was installed on that Elite the same day, over 1.8, with the saved pieces and the pack as they were; the lights' new colours were not recorded as looked at. 1.6 had been tested on that Elite by 26 November 2026, all OK. The keys,
@@ -231,7 +233,7 @@ The default board is the FM-1: `./build.sh` makes the same bytes it always has, 
 into `build/smk37/` with the same file names (`amb.bin`, `loader/ota.bin`, the package), and its own checks: the app
 must fit the Elite's app area (0x4000–0x9CFFF), leave at least 1.5 KiB of RAM (2 KiB until 1.8) and 8 KiB of the pool spare, and pass the
 pin guard. A release's identity is `SMK-37 Elite_353` and the version's three numbers, one digit each (1.4.1 is
-`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`, 1.8.2 `SMK-37 Elite_353182`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
+`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`, 1.8.2 `SMK-37 Elite_353182`, 1.9 `SMK-37 Elite_353190`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
 has. (1.3.1's, `SMK-37 Elite_353010301` in 36 blocks, was cut short by tools that read 20.)
 
 `tools/mini_build.sh --board smk37` does the same on another Mac over ssh and fetches the package back.
@@ -297,7 +299,7 @@ sudo python3 tools/fm1_rescue.py --location LOCATION "SMK-37 Elite_016.fwsc"
 The first starts a loader that writes nothing and leaves the chip in its own update mode; the second, with no
 `--write`, reads the flash to a file. Switch the Elite off and on afterwards. Keep the file private: it is that unit's.
 
-**Installing:** `python3 tools/fm1_install.py aisling-smk37-elite-1.8.2.fwsc --port "SMK-37 Elite"`; over an AISLING
+**Installing:** `python3 tools/fm1_install.py aisling-smk37-elite-1.9.fwsc --port "SMK-37 Elite"`; over an AISLING
 already on the Elite, use `--port "DUB-1"` (1.6's package went on one Elite this way on 23 November 2026, and 1.8's on 3 December; the installs
 over M-VAVE's firmware were 1.3.1's). The backup's dry loader above is in the
 [1.4.1 release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.4.1). On M-VAVE's
