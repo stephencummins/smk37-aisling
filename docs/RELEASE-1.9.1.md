@@ -19,7 +19,7 @@ Nothing saved changes, and the other pieces sound as they did in 1.9.
 ## Tried
 
 The test builds were installed on two FM-1s and an SMK-37 Elite, their saves unchanged. The harp was heard and liked;
-the Bouzouki's triplet is still to be heard.
+the Bouzouki's triplet was heard too, and takes a little practice to time.
 
 ## To release
 
