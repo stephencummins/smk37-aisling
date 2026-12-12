@@ -1723,7 +1723,7 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
  * exactly as with no keys at all (every note on and off at the same sixteenth: no hit takes one of its voices); the
  * hits on channel 6, none on the Lead's or the pattern's. Then a voice from outside (en_voice) held through a piece
  * change, and let go back to the piece's own */
-/* (2.0) the Bouzouki's triplet: a key held on it plays ta-ta-TUM each beat (two light picks, then a full one), at 120
+/* (2.0) the Bouzouki's triplet: a key held on it plays TU-tu-tu each beat (a full pick, then two light ones), at 120
  * held 2 s: the key's pick and three or four figures, playing or stopped; a tap one pick; the Harp, held, one pick */
 static void test_bouz_triplet(void)
 {
@@ -1748,16 +1748,16 @@ static void test_bouz_triplet(void)
             run(0.5f);
             held = hand_ons[0];
             for (i = 1; i < held && i < 64u; i++)   /* (after the key's own: light, light, full, in turn) */
-                shape &= hand_vel[i] == ((i - 1u) % 3u == 2u ? 100u : 75u);
+                shape &= hand_vel[i] == ((i - 1u) % 3u == 0u ? 100u : 75u);
             hand_ons[0] = 0;
             en_lead_key(4, 1);
             run(0.04f);
             en_lead_key(4, 0);
             run(1.0f);
             tap = hand_ons[0];
-            printf("  triplet: %s %s, held 2 s %u picks (ta-ta-TUM %s), a tap %u\n", v == 6 ? "Bouzouki" : "Harp",
+            printf("  triplet: %s %s, held 2 s %u picks (TU-tu-tu %s), a tap %u\n", v == 6 ? "Bouzouki" : "Harp",
                    play ? "playing" : "stopped", held, shape ? "yes" : "no", tap);
-            CHECK(tap == 1u && (v == 6 ? held >= 10u && held <= 13u && (held - 1u) % 3u != 1u && shape : held == 1u),
+            CHECK(tap == 1u && (v == 6 ? held >= 10u && held <= 13u && shape : held == 1u),
                   "test_bouz_triplet: %s %s: held %u picks (shape %u), a tap %u", v == 6 ? "Bouzouki" : "Harp",
                   play ? "playing" : "stopped", held, shape, tap);
         }
