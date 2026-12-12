@@ -1798,6 +1798,7 @@ static const float KS2_S[2] = {0.42f, 0.27f}, KS2_RING[2] = {2.5f, 4.0f}, KS2_CE
                    KS2_ONE[2] = {1.3f, 3.2f},      /* (one string, low: heard as loud as the two) */
                    KS2_TILT[2] = {1.8f, 2.6f};     /* (dB an octave, 36 .. 72: the Harp's dark, heard louder up
                                                   * high; theirs brighter, less so) */
+#define KS2_BEAT 1.6f                            /* (2.0) the Bouzouki's course's beat, a second */
 #define KS2_B 0.7f                               /* (the second string's level) */
 #define KS2_CLANG 0.3f                           /* (the clang, of the burst's +-1) */
 #define KS2_BREF 0.6269f                         /* (the burst's one-pole at Cutoff's default, 45, no sweep: 6.9 kHz,
@@ -1877,7 +1878,12 @@ static void ks2_fill(int16_t *top, int nb, float b, int hammer)
 static void ks2_strike(pluck_t *v, int16_t *line)
 {
     const int k = v->voice - SV_BOUZ, h = KS_N / 2;
-    const float s = KS2_S[k], c = fm_exp2f(KS2_CENTS[k] * (1.0f / 1200.0f)),
+    /* (2.0) the Bouzouki's course: its two strings as far apart as beat KS2_BEAT times a second, as a player's pair
+     * does (a chorus of its own), at most 6 cents either side (a low note) and at least its old 2 (a high one); the
+     * Dulcimer's unisons as they were */
+    const float s = KS2_S[k],
+                c = k ? fm_exp2f(KS2_CENTS[1] * (1.0f / 1200.0f))
+                      : fm_clampf(fm_sqrtf(1.0f + KS2_BEAT / (v->dt * EN_SR)), 1.0011559f, 1.0034717f),
                 b = 1.0f - fm_expf(-FM_TWO_PI * fm_minf(v->cut * 11.3137085f * fx_swm, 0.45f * EN_SR) * (1.0f / EN_SR)),
                 ring = KS2_RING[k] * fm_exp2f(fm_clampf(48.0f - (float)v->note, -36.0f, 24.0f) * (1.0f / 24.0f));
     const int two = c / v->dt < (float)(h - 3);  /* (the lower string's period in a half) */
@@ -2717,6 +2723,33 @@ static void keys_pluck(int d, int midi_in, int vel)
     n = n < 24 ? 24 : n > 108 ? 108 : n;
     /* (the stroke's height: the white keys' place on the keys (0 the lowest .. 15); MIDI's, C2 .. C6) */
     pluck_start(l, n, vel, 0, 1, midi_in ? (float)(n - 36) * (1.0f / 48.0f) : (float)d * (1.0f / 15.0f));
+}
+
+/* (2.0, SESH) the Bouzouki's tremolo: a key held on it is picked again every sixteenth, down and up (the up stroke a
+ * little lighter), as a player's plectrum does; the first repeat once it has been held past a sixteenth, so a tap is
+ * one note. Playing, on the band's own sixteenths (swung as it is, the lead's clock when following); stopped, at the
+ * Tempo. The key held: its degree (-1 none), from MIDI (and its note), its velocity, the sixteenths since */
+static int8_t kt_deg = -1;
+static uint8_t kt_midi, kt_note, kt_vel, kt_n;
+static int32_t kt_wait;                          /* (stopped: samples to the next repeat) */
+static int kt_bouz(void)
+{
+    return keys_l && sv_of(keys_l - 1, par[keys_l == 1 ? P_SVOICE : P_S2VOICE]) == SV_BOUZ;
+}
+static void kt_start(int d, int midi_in, int note, int vel)
+{
+    kt_deg = (int8_t)d, kt_midi = (uint8_t)midi_in, kt_note = (uint8_t)note, kt_vel = (uint8_t)vel, kt_n = 0;
+    kt_wait = en_playing ? 0 : (int32_t)(2.0f * step_len);
+}
+static void kt_stop(void) { kt_deg = -1, kt_wait = 0; }
+static void kt_pick(void)
+{
+    keys_pluck(kt_deg, kt_midi, kt_n & 1 ? (kt_vel * 4 + 2) / 5 : kt_vel);
+}
+static void kt_tick(void)                        /* (each sixteenth, playing) */
+{
+    if (kt_deg >= 0 && kt_bouz() && ++kt_n >= 2)
+        kt_pick();
 }
 
 static int ld_cdeg(int k) { return en_deg_of(pool, chord_pcs[k] - par[P_ROOT]); }   /* chord tone k's degree */
@@ -4042,9 +4075,11 @@ static void bar_start(void)
 }
 
 /* the grid: one call a sixteenth (MIDI clock: 6 ticks) */
+static void kt_tick(void);
 static void tick(void)
 {
     int st = (int)(sixteenth & 15u), d;
+    kt_tick();                                   /* (2.0: the Bouzouki's tremolo, on the sixteenth) */
     if (st == 0)
         bar_start();
     noise_step((int)(sixteenth & 31u));         /* (the noise's groove: two bars) */
@@ -4834,6 +4869,7 @@ void en_init(void)
     or_rng = 0x5BE0CD19u;
     ld_key = -1;
     keys_l = en_keys_layer = 0;                  /* (SESH: the keys the Lead's, the voices the piece's) */
+    kt_stop();
     for (i = 0; i < 4; i++)
         vo_ovr[i] = -1;
     ld_reseed();
@@ -5040,7 +5076,9 @@ static void drain(void)
         case C_LKEY:                             /* (the white keys: the Lead, in the scale) */
             if (keys_l) {                        /* (SESH: a Sequence's, a pluck a key) */
                 if (b)
-                    keys_pluck(a, 0, 100);       /* (the keys have no velocity: a firm stroke) */
+                    keys_pluck(a, 0, 100), kt_start(a, 0, 0, 100);   /* (the keys have no velocity: a firm stroke) */
+                else if (kt_deg == a && !kt_midi)
+                    kt_stop();
             } else if (b)
                 lead_press(a, a);
             else
@@ -5050,7 +5088,10 @@ static void drain(void)
                                                   * release lets go; a figure played is taken as a theme) */
             if (keys_l) {                        /* (SESH: a Sequence's, a pluck a note on) */
                 if (a != 0xFF && b)
-                    keys_pluck(ld_midi_deg(a), 1, b > 127 ? 127 : b);   /* (on: its velocity) */
+                    keys_pluck(ld_midi_deg(a), 1, b > 127 ? 127 : b),   /* (on: its velocity) */
+                        kt_start(ld_midi_deg(a), 1, a, b > 127 ? 127 : b);
+                else if (a == 0xFF || (kt_midi && kt_note == a))
+                    kt_stop();
             } else if (a == 0xFF) {              /* (-1, in the queue's 8 bits: all notes off) */
                 if (ld_key >= LD_MKEY)
                     lead_release(ld_key);
@@ -5126,6 +5167,7 @@ static void drain(void)
                 lead_release(ld_key);
             keys_l = (uint8_t)a;
             en_keys_layer = (uint8_t)a;
+            kt_stop();
             break;
 #ifdef EN_HOST
         case C_NOTE: {
@@ -7851,11 +7893,21 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             k = (uint32_t)roll_wait;
         if (br_wait > 0 && (uint32_t)br_wait < k)   /* (SESH: the Bodhran's triplet) */
             k = (uint32_t)br_wait;
+        if (kt_wait > 0 && (uint32_t)kt_wait < k)   /* (2.0: the Bouzouki's tremolo, stopped) */
+            k = (uint32_t)kt_wait;
         if (timed)
             pulse_left -= (float)k;
         control(k);
         th_step(k);
         render_chunk(out, k, gain);
+        if (kt_wait > 0 && (kt_wait -= (int32_t)k) <= 0) {
+            kt_wait = 0;
+            if (!en_playing && kt_deg >= 0 && kt_bouz()) {
+                kt_n++;
+                kt_pick();
+                kt_wait = (int32_t)step_len;
+            }
+        }
         if (br_wait > 0 && (br_wait -= (int32_t)k) <= 0) {
             br_wait = 0;
             if (en_playing && br_left)

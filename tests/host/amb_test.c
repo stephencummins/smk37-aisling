@@ -1720,6 +1720,47 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
  * change, and let go back to the piece's own */
 /* (2.0, SESH's harper lead) the keys on the Sequence, its voice the Harp, both patterns playing: a note held on the
  * keys is never taken for a pattern's note (the pattern takes its own quietest first), in every piece */
+/* (2.0) the Bouzouki's tremolo: a key held on it picked again every sixteenth (at 120, 2 s: ~16 picks), playing or
+ * stopped; a tap one pick; the Harp, held, one pick */
+static void test_bouz_tremolo(void)
+{
+    int16_t pp[P_NPARAMS];
+    uint16_t pl;
+    int v, play;
+    for (v = 5; v <= 6; v++)
+        for (play = 0; play < 2; play++) {
+            uint32_t held, tap;
+            fresh();
+            en_piece(2, pp, &pl);
+            apply(pp, pl);
+            en_set(P_TEMPO, 120);
+            en_voice(1, v);                      /* (5 the Harp, 6 the Bouzouki) */
+            en_keys(1);
+            if (play)
+                en_play(1);
+            run(1.0f);
+            hand_ons[0] = 0;
+            en_lead_key(2, 1);
+            run(2.0f);
+            en_lead_key(2, 0);
+            run(0.5f);
+            held = hand_ons[0];
+            hand_ons[0] = 0;
+            en_lead_key(4, 1);
+            run(0.05f);
+            en_lead_key(4, 0);
+            run(1.0f);
+            tap = hand_ons[0];
+            printf("  tremolo: %s %s, held 2 s %u picks, a tap %u\n", v == 6 ? "Bouzouki" : "Harp", play ? "playing" : "stopped",
+                   held, tap);
+            CHECK(tap == 1u && (v == 6 ? held >= 14u && held <= 17u : held == 1u),
+                  "test_bouz_tremolo: %s %s: held %u picks, a tap %u", v == 6 ? "Bouzouki" : "Harp", play ? "playing" : "stopped",
+                  held, tap);
+        }
+    en_keys(0);
+    en_voice(1, -1);
+}
+
 static void test_harp_keys_kept(void)
 {
     int16_t pp[P_NPARAMS];
@@ -3863,6 +3904,7 @@ int main(void)
     test_midi_lead();
     test_keys_over_pattern();
     test_harp_keys_kept();
+    test_bouz_tremolo();
     test_bodhran_groove();
     test_density_drift();
     {
