@@ -1,4 +1,4 @@
-# AISLING 1.9.1 (candidate, not released)
+# AISLING 1.9.1
 
 1.9 with the strings better to play by hand at a session, and a wind chime. For the FM-1 and the SMK-37 Elite.
 
@@ -27,13 +27,6 @@ Nothing saved changes, and the other pieces sound as they did in 1.9.
 
 ## Tried
 
-Installed on two FM-1s and an SMK-37 Elite, their settings unchanged. The harp was heard and liked. The Bouzouki's
-triplet took practice to time at first; with a key on the beat starting the figure itself it is much better. A Wind
-Chimes piece played for 40 seconds on an FM-1 and on the Elite with no dropouts; the chimes are still to be judged by ear.
-
-## To release
-
-1. Merge `aisling-1.9.1` into `main` in both repositories.
-2. Build with `tools/mini_build.sh --release 1.9.1` (and `--board smk37 --release 1.9.1`).
-3. Bump the version in the README, `fmhub.json` and the site; tag, attach the packages and `wind-chimes.aispack`,
-   publish the site (its Packs page lists every pack in `packs/`).
+Installed on two FM-1s and an SMK-37 Elite on 12 December 2026, their settings unchanged. The harp and the Bouzouki were
+played on them at a session; the chimes were listened to as recordings from the simulator, and a Wind Chimes piece played
+for 40 seconds on an FM-1 and on the Elite with no dropouts.

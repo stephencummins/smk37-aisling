@@ -2,7 +2,7 @@
 
 <img src="docs/card-smk37.png" width="240" height="240" alt="AISLING on the SMK-37: a gold 8-bit harp on green, with 37">
 
-**[Download 1.9](https://github.com/stephencummins/smk37-aisling/releases/latest)** ·
+**[Download 1.9.1](https://github.com/stephencummins/smk37-aisling/releases/latest)** ·
 **[Installing](docs/SMK37.md#11-installing-and-going-back)** ·
 **[Controls](https://aisling.stephen8n.com/smk37/controls/)** ·
 **[Manual](https://aisling.stephen8n.com/smk37/manual/)** ·
@@ -22,7 +22,7 @@ held, and its 4 faders set the mix.
 
 It is for the **SMK-37 Elite** only: not the SMK-37 Pro, and not the MKE-P37.
 
-**Status: 1.9.** It is the FM-1's 1.9 on the Elite: SESH, devices that play together as a session band from [the SESH page](https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Its identity is `SMK-37 Elite_353190`. Under it is 1.8.2:
+**Status: 1.9.1.** It is the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_353191`. Under it is 1.9: SESH, devices that play together as a session band from [the SESH page](https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
 
 1.8.2 is the FM-1's 1.8.2 look on the Elite's screen: the main screen drawn around a harp whose five strings are the layers' meters, torcs for the knobs, a triskele before every page's name, purple for Sequence 2 and a more Celtic quilt. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at. Its identity was `SMK-37 Elite_353182`. Under it is 1.8.1:
 
@@ -38,9 +38,9 @@ AISLING's web installer hasn't been tried on an Elite yet, so install from a com
 
 1. **First, a backup of the whole flash** ([section 11](docs/SMK37.md#11-installing-and-going-back)). It holds that
    unit's velocity calibration and its stock presets, and nothing else can bring those back.
-2. `python3 tools/fm1_install.py aisling-smk37-elite-1.9.fwsc --port "SMK-37 Elite"`, with the package from the
-   [release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.9). Its identity is
-   `SMK-37 Elite_353190`; the installers refuse a package made for the other model.
+2. `python3 tools/fm1_install.py aisling-smk37-elite-1.9.1.fwsc --port "SMK-37 Elite"`, with the package from the
+   [release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.9.1). Its identity is
+   `SMK-37 Elite_353191`; the installers refuse a package made for the other model.
 
 **Going back:** the same command with M-VAVE's own `SMK-37 Elite_016.fwsc`. The Elite then runs V016 again.
 
