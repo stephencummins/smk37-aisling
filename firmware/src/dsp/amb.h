@@ -286,6 +286,7 @@ extern volatile float en_shm_ret;                /* (Shimmer) its return's share
 int en_state_ok(void);                           /* 1: the plate's and the shifter's state finite (no NaN, Inf) */
 extern volatile uint32_t en_ks_struck;           /* (Pluck) its strings struck so far */
 extern volatile uint8_t en_pl_key_voice;         /* (SESH) the last pluck the keys played: its voice (6 Harp, 9 Bodhran) */
+extern volatile uint32_t en_pl_took_key;       /* (1.9.1) a held string on the keys taken for a pattern's note: never */
 extern volatile float en_pl_steal;               /* the loudest a sounding sequence voice was (its last output sample)
                                                   * when taken for a new note, since it was last set to 0 */
 int en_ks_ok(void);                              /* 1: Pluck's strings' float state finite, no denormals */
@@ -423,8 +424,8 @@ void en_prog_rewalk(void);                     /* the walk's character turned (b
                                                 * the one playing (yours and the gaps kept) */
 enum { EN_WALK_HOME, EN_WALK_WANDER, EN_WALK_FREE, EN_NWALK, EN_PLOOP = 4 };
 extern const char *const EN_WALK_NAME[EN_NWALK];
-#define EN_NNCHAR 9                      /* (BERLIN) the Atmosphere's: None, Wind, Surf, Space, Air, Tape, Rain (the voices
-                                          * batch: appended, so the saves keep their meaning), Fire, Curlew (AISLING:
+#define EN_NNCHAR 10                     /* (BERLIN) the Atmosphere's: None, Wind, Surf, Space, Air, Tape, Rain (the voices
+                                          * batch: appended, so the saves keep their meaning), Fire, Curlew, Chimes (AISLING:
                                           * appended the same way) */
 extern const char *const EN_NCHAR_NAME[EN_NNCHAR];   /* the noise's characters */
 extern volatile int8_t en_chord_slot;          /* the slot whose chord sounds, -1: a chord of the scale */
@@ -436,11 +437,11 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
 #define EN_NPIECES 8
 #define EN_NAIRS 8                             /* (AISLING) the airs (P_AIR), one a piece; EN_NAIRS + 1 the pack's,
                                                 * en_air_set */
-#define EN_LEVEL 3                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
+#define EN_LEVEL 4                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
                                                 * voice, a scale or a parameter is appended (never moved: a pack's
                                                 * numbers stay true). 1: AISLING 1.0's; 2: the Blues scale, the Slide,
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
-                                                * family's last voice */
+                                                * family's last voice; 4: the Chimes Atmosphere */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_recipe_apply(const uint8_t *pairs, int n, int16_t *par, uint16_t *pool);   /* (packs: a recipe as data) */

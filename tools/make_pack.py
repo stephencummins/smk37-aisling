@@ -102,9 +102,12 @@ def build(src):
     table, names, level, airs = engine_table()
     idx = {n: i for i, n in enumerate(names)}
     patched = any(pc.get("patch") for pc in src["pieces"])
-    need = int(src.get("level", 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
+    chimes = any(str(pc["recipe"].get("NCHAR", "")).lower() in ("chimes", "9") for pc in src["pieces"])
+    need = int(src.get("level", 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
     if patched and need < 3:
         sys.exit("a pack with patches is level 3 (AISLING 1.6)")
+    if chimes and need < 4:
+        sys.exit("a pack with the Chimes Atmosphere is level 4")   # (an older engine would play None in its place)
     if need > level:
         sys.exit("the pack asks for engine level %d; this engine is level %d" % (need, level))
     pieces = src["pieces"]
