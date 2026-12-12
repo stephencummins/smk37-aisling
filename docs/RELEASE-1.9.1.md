@@ -1,6 +1,14 @@
 # AISLING 1.9.1 (candidate, not released)
 
-1.9 with the strings better to play by hand at a session. For the FM-1 and the SMK-37 Elite.
+1.9 with the strings better to play by hand at a session, and a wind chime. For the FM-1 and the SMK-37 Elite.
+
+## New
+
+- **Chimes, a tenth Atmosphere.** A wind chime on the gable: five tubes tuned to the piece's scale, struck as the wind
+  gusts, over a soft wind of its own. Ring sets how long they ring, Colour how bright, Density how hard it blows, Drift
+  how quickly the gusts come and go. After Curlew on the list, so saved pieces keep the one they have.
+- **Wind Chimes, a sound pack.** Eight sparse pieces built on it: Gable End, Porch Light, Bamboo, Storm Coming, Temple
+  Bell, Harbour Wind, Lullaby and Night Garden. It needs 1.9.1: an older AISLING refuses it.
 
 ## Changed
 
@@ -21,10 +29,11 @@ Nothing saved changes, and the other pieces sound as they did in 1.9.
 
 The test builds were installed on two FM-1s and an SMK-37 Elite, their saves unchanged. The harp was heard and liked;
 the Bouzouki's triplet was heard too, and took practice to time,
-so a key on the beat now starts the figure itself (that change not yet heard).
+so a key on the beat now starts the figure itself (that change not yet heard). Chimes and its pack have been tried in the simulator only.
 
 ## To release
 
 1. Merge `aisling-1.9.1` into `main` in both repositories.
 2. Build with `tools/mini_build.sh --release 1.9.1` (and `--board smk37 --release 1.9.1`).
-3. Bump the version in the README, `fmhub.json` and the site; tag, attach the packages, publish the site.
+3. Bump the version in the README, `fmhub.json` and the site; tag, attach the packages and `wind-chimes.aispack`,
+   publish the site (its Packs page lists every pack in `packs/`).

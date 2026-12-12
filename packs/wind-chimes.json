@@ -2,7 +2,7 @@
   "_note": "Every piece has the Chimes Atmosphere (level 4): five tubes on every other note of the scale, struck as the wind gusts. Ring (NTUNE) is how long they ring, Noise tone (NCOL) how bright, Noise density (NGRAIN) how hard the wind blows, Noise drift (NDRIFT) how quickly the gusts come and go. The music is kept sparse so the chimes have room.",
   "name": "Wind Chimes",
   "version": 1,
-  "needs": "1.9",
+  "needs": "1.9.1",
   "sides": ["Day", "Night"],
   "about": "Eight pieces built around a wind chime: a held drone, a few slow notes, and the chime on the gable struck as the wind gusts. Short wooden knocks to long temple rings, a still evening to a storm coming in.",
   "pieces": [
