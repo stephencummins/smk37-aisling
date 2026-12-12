@@ -27,9 +27,9 @@ Nothing saved changes, and the other pieces sound as they did in 1.9.
 
 ## Tried
 
-The test builds were installed on two FM-1s and an SMK-37 Elite, their saves unchanged. The harp was heard and liked;
-the Bouzouki's triplet was heard too, and took practice to time,
-so a key on the beat now starts the figure itself (that change not yet heard). Chimes and its pack have been tried in the simulator only.
+Installed on two FM-1s and an SMK-37 Elite, their settings unchanged. The harp was heard and liked. The Bouzouki's
+triplet took practice to time at first; with a key on the beat starting the figure itself it is much better. A Wind
+Chimes piece played for 40 seconds on an FM-1 and on the Elite with no dropouts; the chimes are still to be judged by ear.
 
 ## To release
 
