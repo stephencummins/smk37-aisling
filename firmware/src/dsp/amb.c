@@ -2725,31 +2725,57 @@ static void keys_pluck(int d, int midi_in, int vel)
     pluck_start(l, n, vel, 0, 1, midi_in ? (float)(n - 36) * (1.0f / 48.0f) : (float)d * (1.0f / 15.0f));
 }
 
-/* (2.0, SESH) the Bouzouki's tremolo: a key held on it is picked again every sixteenth, down and up (the up stroke a
- * little lighter), as a player's plectrum does; the first repeat once it has been held past a sixteenth, so a tap is
- * one note. Playing, on the band's own sixteenths (swung as it is, the lead's clock when following); stopped, at the
- * Tempo. The key held: its degree (-1 none), from MIDI (and its note), its velocity, the sixteenths since */
+/* (2.0, SESH) the Bouzouki's triplet: a key held on it plays ta-ta-TUM on every beat, as a player's plectrum
+ * does: two light picks a triplet's sixteenth apart (two thirds of one) leading into a full one on the beat, which
+ * rings to the next. The first once it has been held into the beat's second half, so a tap is one note. Playing, on
+ * the band's own beats (the lead's clock when following); stopped, its own beats from the key at the Tempo. The key
+ * held: its degree (-1 none), from MIDI (and its note), its velocity; the sixteenths since; a TUM due on the beat;
+ * the picks waiting before it, and the samples to the next; stopped, the samples to its own next sixteenth and which */
 static int8_t kt_deg = -1;
-static uint8_t kt_midi, kt_note, kt_vel, kt_n;
-static int32_t kt_wait;                          /* (stopped: samples to the next repeat) */
+static uint8_t kt_midi, kt_note, kt_vel, kt_n, kt_tum, kt_left, kt_st;
+static int32_t kt_wait, kt_sw;
 static int kt_bouz(void)
 {
     return keys_l && sv_of(keys_l - 1, par[keys_l == 1 ? P_SVOICE : P_S2VOICE]) == SV_BOUZ;
 }
 static void kt_start(int d, int midi_in, int note, int vel)
 {
-    kt_deg = (int8_t)d, kt_midi = (uint8_t)midi_in, kt_note = (uint8_t)note, kt_vel = (uint8_t)vel, kt_n = 0;
-    kt_wait = en_playing ? 0 : (int32_t)(2.0f * step_len);
+    kt_deg = (int8_t)d, kt_midi = (uint8_t)midi_in, kt_note = (uint8_t)note, kt_vel = (uint8_t)vel;
+    kt_n = kt_tum = kt_left = 0, kt_wait = 0;
+    kt_st = 1, kt_sw = en_playing ? 0 : (int32_t)step_len;   /* (stopped: the key is a beat) */
 }
-static void kt_stop(void) { kt_deg = -1, kt_wait = 0; }
-static void kt_pick(void)
+static void kt_stop(void) { kt_deg = -1, kt_tum = kt_left = 0, kt_wait = kt_sw = 0; }
+static void kt_pick(int full) { keys_pluck(kt_deg, kt_midi, full ? kt_vel : (kt_vel * 3 + 2) / 4); }
+static void kt_grid(int st)                      /* (a sixteenth: st its place in the beat, 0 on it) */
 {
-    keys_pluck(kt_deg, kt_midi, kt_n & 1 ? (kt_vel * 4 + 2) / 5 : kt_vel);
+    if (kt_deg < 0 || !kt_bouz())
+        return;
+    kt_n++;
+    if (!st && kt_tum)                           /* TUM */
+        kt_pick(1), kt_tum = 0;
+    if (st == 2 && kt_n >= 1) {                  /* ta-ta, two thirds of a sixteenth on from here, and again */
+        kt_tum = 1, kt_left = 2;
+        kt_wait = (int32_t)(step_len * (2.0f / 3.0f));
+    }
 }
-static void kt_tick(void)                        /* (each sixteenth, playing) */
+static void kt_tick(void) { kt_grid((int)(sixteenth & 3u)); }   /* (each sixteenth, playing) */
+static void kt_time(int32_t k)                   /* (the samples just rendered: a ta due, or, stopped, a sixteenth) */
 {
-    if (kt_deg >= 0 && kt_bouz() && ++kt_n >= 2)
-        kt_pick();
+    if (kt_wait > 0 && (kt_wait -= k) <= 0) {
+        kt_wait = 0;
+        if (kt_left && kt_deg >= 0 && kt_bouz()) {
+            kt_pick(0);
+            if (--kt_left)
+                kt_wait = (int32_t)(step_len * (2.0f / 3.0f));
+        }
+    }
+    if (kt_sw > 0 && (kt_sw -= k) <= 0) {
+        kt_sw = 0;
+        if (!en_playing && kt_deg >= 0) {
+            kt_grid(kt_st++ & 3);
+            kt_sw = (int32_t)step_len;
+        }
+    }
 }
 
 static int ld_cdeg(int k) { return en_deg_of(pool, chord_pcs[k] - par[P_ROOT]); }   /* chord tone k's degree */
@@ -4079,7 +4105,7 @@ static void kt_tick(void);
 static void tick(void)
 {
     int st = (int)(sixteenth & 15u), d;
-    kt_tick();                                   /* (2.0: the Bouzouki's tremolo, on the sixteenth) */
+    kt_tick();                                   /* (2.0: the Bouzouki's triplet, on the sixteenth) */
     if (st == 0)
         bar_start();
     noise_step((int)(sixteenth & 31u));         /* (the noise's groove: two bars) */
@@ -7893,21 +7919,16 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             k = (uint32_t)roll_wait;
         if (br_wait > 0 && (uint32_t)br_wait < k)   /* (SESH: the Bodhran's triplet) */
             k = (uint32_t)br_wait;
-        if (kt_wait > 0 && (uint32_t)kt_wait < k)   /* (2.0: the Bouzouki's tremolo, stopped) */
+        if (kt_wait > 0 && (uint32_t)kt_wait < k)   /* (2.0: the Bouzouki's triplet) */
             k = (uint32_t)kt_wait;
+        if (kt_sw > 0 && (uint32_t)kt_sw < k)
+            k = (uint32_t)kt_sw;
         if (timed)
             pulse_left -= (float)k;
         control(k);
         th_step(k);
         render_chunk(out, k, gain);
-        if (kt_wait > 0 && (kt_wait -= (int32_t)k) <= 0) {
-            kt_wait = 0;
-            if (!en_playing && kt_deg >= 0 && kt_bouz()) {
-                kt_n++;
-                kt_pick();
-                kt_wait = (int32_t)step_len;
-            }
-        }
+        kt_time((int32_t)k);
         if (br_wait > 0 && (br_wait -= (int32_t)k) <= 0) {
             br_wait = 0;
             if (en_playing && br_left)

@@ -63,6 +63,7 @@ static void lg_end(void)
  * plucks' note-ons (channels 5 and 6) */
 #define S2EN 4096
 static uint32_t s2e_n, s2e[S2EN], hand_ons[2];
+static uint8_t hand_vel[64];                     /* (2.0) the keys' plucks on channel 5: their velocities, in turn */
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
     uint32_t b = en_bars / 16u;
@@ -70,7 +71,11 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
     if ((st & 15u) == 3u && ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u) && s2e_n < S2EN)
         s2e[s2e_n++] = en_bars << 16 | ((st & 0xF0u) == 0x90u && d2 ? 1u : 0u) << 8 | (d1 & 127u);
     if (((st & 15u) == 4u || (st & 15u) == 5u) && (st & 0xF0u) == 0x90u && d2)
+    {
+        if ((st & 15u) == 4u && hand_ons[0] < 64u)
+            hand_vel[hand_ons[0]] = (uint8_t)d2;
         hand_ons[(st & 15u) - 4u]++;
+    }
     if (st == 0x92u && d2 > 0u) {
         lg_end();
         if (lg_n < LGN) {
@@ -1718,49 +1723,51 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
  * exactly as with no keys at all (every note on and off at the same sixteenth: no hit takes one of its voices); the
  * hits on channel 6, none on the Lead's or the pattern's. Then a voice from outside (en_voice) held through a piece
  * change, and let go back to the piece's own */
-/* (2.0, SESH's harper lead) the keys on the Sequence, its voice the Harp, both patterns playing: a note held on the
- * keys is never taken for a pattern's note (the pattern takes its own quietest first), in every piece */
-/* (2.0) the Bouzouki's tremolo: a key held on it picked again every sixteenth (at 120, 2 s: ~16 picks), playing or
- * stopped; a tap one pick; the Harp, held, one pick */
-static void test_bouz_tremolo(void)
+/* (2.0) the Bouzouki's triplet: a key held on it plays ta-ta-TUM each beat (two light picks, then a full one), at 120
+ * held 2 s: the key's pick and three or four figures, playing or stopped; a tap one pick; the Harp, held, one pick */
+static void test_bouz_triplet(void)
 {
     int16_t pp[P_NPARAMS];
     uint16_t pl;
     int v, play;
     for (v = 5; v <= 6; v++)
         for (play = 0; play < 2; play++) {
-            uint32_t held, tap;
+            uint32_t held, tap, i, shape = 1;
             fresh();
             en_piece(2, pp, &pl);
             apply(pp, pl);
             en_set(P_TEMPO, 120);
             en_voice(1, v);                      /* (5 the Harp, 6 the Bouzouki) */
             en_keys(1);
-            if (play)
-                en_play(1);
-            run(1.0f);
+            en_play(play);
+            run(1.07f);
             hand_ons[0] = 0;
             en_lead_key(2, 1);
             run(2.0f);
             en_lead_key(2, 0);
             run(0.5f);
             held = hand_ons[0];
+            for (i = 1; i < held && i < 64u; i++)   /* (after the key's own: light, light, full, in turn) */
+                shape &= hand_vel[i] == ((i - 1u) % 3u == 2u ? 100u : 75u);
             hand_ons[0] = 0;
             en_lead_key(4, 1);
-            run(0.05f);
+            run(0.04f);
             en_lead_key(4, 0);
             run(1.0f);
             tap = hand_ons[0];
-            printf("  tremolo: %s %s, held 2 s %u picks, a tap %u\n", v == 6 ? "Bouzouki" : "Harp", play ? "playing" : "stopped",
-                   held, tap);
-            CHECK(tap == 1u && (v == 6 ? held >= 14u && held <= 17u : held == 1u),
-                  "test_bouz_tremolo: %s %s: held %u picks, a tap %u", v == 6 ? "Bouzouki" : "Harp", play ? "playing" : "stopped",
-                  held, tap);
+            printf("  triplet: %s %s, held 2 s %u picks (ta-ta-TUM %s), a tap %u\n", v == 6 ? "Bouzouki" : "Harp",
+                   play ? "playing" : "stopped", held, shape ? "yes" : "no", tap);
+            CHECK(tap == 1u && (v == 6 ? held >= 10u && held <= 13u && (held - 1u) % 3u != 1u && shape : held == 1u),
+                  "test_bouz_triplet: %s %s: held %u picks (shape %u), a tap %u", v == 6 ? "Bouzouki" : "Harp",
+                  play ? "playing" : "stopped", held, shape, tap);
         }
+    en_play(0);
     en_keys(0);
     en_voice(1, -1);
 }
 
+/* (2.0, SESH's harper lead) the keys on the Sequence, its voice the Harp, both patterns playing: a note held on the
+ * keys is never taken for a pattern's note (the pattern takes its own quietest first), in every piece */
 static void test_harp_keys_kept(void)
 {
     int16_t pp[P_NPARAMS];
@@ -3904,7 +3911,7 @@ int main(void)
     test_midi_lead();
     test_keys_over_pattern();
     test_harp_keys_kept();
-    test_bouz_tremolo();
+    test_bouz_triplet();
     test_bodhran_groove();
     test_density_drift();
     {
