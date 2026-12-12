@@ -38,15 +38,14 @@
       "name": "Bamboo",
       "icon": "M6 3v18M11 3v14M16 3v16M6 8h0M11 9h0M16 7h0M4 3h14",
       "side": "light",
-      "about": "G pentatonic. Dark, short knocks like hollow bamboo, clattering in quick gusts, with a dulcimer picking a loop of eleven under them.",
+      "about": "G pentatonic. Dark, short knocks like hollow bamboo, clattering in quick gusts, and now and then a low, soft bass note under them.",
       "recipe": {
         "TEMPO": 84, "ROOT": "G", "MODE": "Pent maj",
-        "CHORD": 35, "CVOICE": "Harmonium", "PEDAL": 70,
-        "SEQ": 0,
-        "SEQ2": 45, "S2VOICE": "Dulcimer", "SEQ2OCT": 0, "SEQ2LEN": 11, "S2DEC": 60,
-        "LEAD": 0,
+        "CHORD": 0, "SEQ": 0, "LEAD": 0,
+        "SEQ2": 65, "S2VOICE": "Sub", "SEQ2OCT": -1, "SEQ2LEN": 16, "S2DEC": 70, "S2REV": 45, "S2ECHO": 10,
+        "SMODE": "Pattern", "SGATE1": "0x0101", "SCH1": 28,
         "REVERB": 55, "SIZE": 60, "ECHO": 25, "ETIME": "1/8.", "FEEDBACK": 35,
-        "NCHAR": "Chimes", "CRACKLE": 89, "NTUNE": 15, "NCOL": -40, "NGRAIN": 25, "NDRIFT": 20, "NWIDTH": 90
+        "NCHAR": "Chimes", "CRACKLE": 100, "NTUNE": 15, "NCOL": -40, "NGRAIN": 25, "NDRIFT": 20, "NWIDTH": 90
       }
     },
     {
@@ -112,15 +111,14 @@
       "name": "Night Garden",
       "icon": "M12 21v-7M12 14c-3 0-5-2-5-5 3 0 5 2 5 5M12 14c3 0 5-2 5-5-3 0-5 2-5 5M18 3h0M6 4h0M20 8h0",
       "side": "dark",
-      "about": "E flat Lydian. Glass notes very far apart into a long echo, a strings pad, and bright little chimes in the trees.",
+      "about": "E flat Lydian. Bright little chimes in the trees, ringing into a long echo, and far apart a low, soft bass note in the dark.",
       "recipe": {
         "TEMPO": 64, "ROOT": "Eb", "MODE": "Lydian",
-        "CHORD": 40, "CVOICE": "Strings", "PEDAL": 85, "CATT": 90, "DREL": 90,
-        "SEQ": 35, "SVOICE": "Glass", "SEQOCT": 0, "DENSITY": 10, "DECAY": 75, "SQREV": 90, "SQECHO": 70,
-        "SEQ2": 0, "LEAD": 0,
+        "CHORD": 0, "SEQ": 0, "LEAD": 0,
+        "SEQ2": 65, "S2VOICE": "Sub", "SEQ2OCT": -1, "SEQ2LEN": 16, "S2DEC": 80, "S2REV": 60, "S2ECHO": 15,
+        "SMODE": "Pattern", "SGATE1": "0x0101", "SCH1": 28,
         "REVERB": 80, "SIZE": 90, "CLOUD": 60, "ECHO": 45, "ETIME": "1/4.", "FEEDBACK": 60, "EBLUR": 75,
-        "CUTOFF": 30,
-        "NCHAR": "Chimes", "CRACKLE": 37, "NTUNE": 70, "NCOL": 40, "NGRAIN": -5, "NWIDTH": 90
+        "NCHAR": "Chimes", "CRACKLE": 45, "NTUNE": 70, "NCOL": 40, "NGRAIN": -5, "NWIDTH": 90
       }
     }
   ]
