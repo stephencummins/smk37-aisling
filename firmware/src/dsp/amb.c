@@ -2727,50 +2727,81 @@ static void keys_pluck(int d, int midi_in, int vel)
 
 /* (1.9.1, SESH) the Bouzouki's triplet: a key held on it plays TU-tu-tu on every beat, as a player's plectrum does: a
  * full pick on the beat and two light ones after it, a triplet's sixteenth apart (two thirds of one), the last ringing
- * to the next beat. From the first beat a sixteenth or more after the key (whose own pick starts it), so a tap is one
- * note. Playing, on the band's own beats (the lead's clock when following); stopped, its own beats from the key at the
- * Tempo. The key held: its degree (-1 none), from MIDI (and its note), its velocity; the sixteenths since; the light
- * picks still to come, and the samples to the next; stopped, the samples to its own next sixteenth and which */
+ * to the next beat. A key pressed on the beat (from a sixteenth before it to half of one after) is that beat's TU: its
+ * tu-tu follow, evenly, the last where the beat's own would be, and the beat isn't picked again; pressed elsewhere, one
+ * pick, and the figure from the next beat. Let go before the first tu, one note. Playing, on the band's own beats and
+ * their length (the lead's clock when following); stopped, its own beats from the key at the Tempo. The key held: its
+ * degree (-1 none), from MIDI (and its note), its velocity; the next beat already played; the light picks still to
+ * come, the samples to the next and between them; stopped, the samples to its own next sixteenth and which; the samples
+ * since the band's last beat, and that beat's length (0: not known yet) */
 static int8_t kt_deg = -1;
-static uint8_t kt_midi, kt_note, kt_vel, kt_n, kt_left, kt_st;
-static int32_t kt_wait, kt_sw;
+static uint8_t kt_midi, kt_note, kt_vel, kt_skip, kt_left, kt_st;
+static int32_t kt_wait, kt_gap, kt_sw, kt_since, kt_beat;
 static int kt_bouz(void)
 {
     return keys_l && sv_of(keys_l - 1, par[keys_l == 1 ? P_SVOICE : P_S2VOICE]) == SV_BOUZ;
 }
+static float kt_step(void)                       /* a sixteenth, in samples: following, the lead's */
+{
+    return en_playing && en_ext && kt_beat > 0 ? 0.25f * (float)kt_beat : step_len;
+}
+static void kt_tutu(float r)                     /* the two light picks, the last r samples on */
+{
+    kt_left = 2;
+    kt_wait = kt_gap = (int32_t)(0.5f * r) + 1;
+}
 static void kt_start(int d, int midi_in, int note, int vel)
 {
+    const float st = kt_step(), at = en_playing ? (float)kt_since : 0.0f;   /* (stopped: the key is a beat) */
     kt_deg = (int8_t)d, kt_midi = (uint8_t)midi_in, kt_note = (uint8_t)note, kt_vel = (uint8_t)vel;
-    kt_n = kt_left = 0, kt_wait = 0;
-    kt_st = 1, kt_sw = en_playing ? 0 : (int32_t)step_len;   /* (stopped: the key is a beat) */
+    kt_skip = kt_left = 0, kt_wait = 0;
+    kt_st = 1, kt_sw = en_playing ? 0 : (int32_t)step_len;
+    if (at >= 3.0f * st)                         /* just before the beat */
+        kt_skip = 1, kt_tutu(st * (4.0f / 3.0f) + fm_maxf(4.0f * st - at, 0.0f));
+    else if (at <= 0.5f * st)                    /* on it, or just after */
+        kt_tutu(st * (4.0f / 3.0f) - at);
 }
 static void kt_stop(void) { kt_deg = -1, kt_left = 0, kt_wait = kt_sw = 0; }
 static void kt_pick(int full) { keys_pluck(kt_deg, kt_midi, full ? kt_vel : (kt_vel * 3 + 2) / 4); }
-static void kt_grid(int st)                      /* (a sixteenth: st its place in the beat, 0 on it) */
+static void kt_on_beat(void)
 {
     if (kt_deg < 0 || !kt_bouz())
         return;
-    if (++kt_n >= 2 && !st) {                    /* TU on the beat; tu-tu two thirds of a sixteenth on, and again */
-        kt_pick(1);
-        kt_left = 2;
-        kt_wait = (int32_t)(step_len * (2.0f / 3.0f));
-    }
+    if (!kt_skip)
+        kt_pick(1), kt_tutu(kt_step() * (4.0f / 3.0f));
+    kt_skip = 0;
 }
-static void kt_tick(void) { kt_grid((int)(sixteenth & 3u)); }   /* (each sixteenth, playing) */
-static void kt_time(int32_t k)                   /* (the samples just rendered: a ta due, or, stopped, a sixteenth) */
+static void kt_reset(void)                       /* (the band starts: where in the beat; from the top, about to) */
 {
+    const uint32_t st = sixteenth & 3u;
+    kt_since = (int32_t)((float)(st ? st : 4u) * step_len), kt_beat = 0, kt_skip = 0;
+}
+static void kt_tick(void)                        /* (each sixteenth, playing) */
+{
+    if (sixteenth & 3u)
+        return;
+    if (sixteenth)
+        kt_beat = kt_since;
+    kt_since = 0;
+    kt_on_beat();
+}
+static void kt_time(int32_t k)                   /* (the samples just rendered: a tu due, or, stopped, a sixteenth) */
+{
+    if (en_playing && kt_since < 1 << 20)
+        kt_since += k;
     if (kt_wait > 0 && (kt_wait -= k) <= 0) {
         kt_wait = 0;
         if (kt_left && kt_deg >= 0 && kt_bouz()) {
             kt_pick(0);
             if (--kt_left)
-                kt_wait = (int32_t)(step_len * (2.0f / 3.0f));
+                kt_wait = kt_gap;
         }
     }
     if (kt_sw > 0 && (kt_sw -= k) <= 0) {
         kt_sw = 0;
         if (!en_playing && kt_deg >= 0) {
-            kt_grid(kt_st++ & 3);
+            if (!(kt_st++ & 3))
+                kt_on_beat();
             kt_sw = (int32_t)step_len;
         }
     }
@@ -4987,6 +5018,7 @@ static void play_start(int from_top)
     }
     pulse_left = 0.0f;
     tick_wait = 0;
+    kt_reset();
     en_playing = 1;
     drone_chord();
     if (ld_key < 0)                              /* (a Start while playing: the note let go, not sounding on through

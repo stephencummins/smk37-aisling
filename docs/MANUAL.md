@@ -786,7 +786,8 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   scale's nearest note (the keys in the Sequence's own octave, a MIDI note as played, its velocity its loudness; the
   keys have none, so a firm one), added over the pattern, which plays on as it was; a pluck rings its own length,
   and a note off does nothing, but on the Bouzouki (from 1.9.1) a note held plays a triplet on every beat until it is
-  let go: a full pick on the beat and two light ones after it. A hand's plucks sound from the first bar, before the layer comes in, and at no less
+  let go: a full pick on the beat and two light ones after it. A key pressed on the beat, or a little before or after, is
+  that beat's full pick, its two light ones following, so a new note each beat plays the whole figure. A hand's plucks sound from the first bar, before the layer comes in, and at no less
   than 40 of its level, so a piece whose Sequence 2 is silent still has a drum for the keys; a mute silences them.
   On the Bodhran the key chooses the stroke: the low keys open and deep, the high ones tight, near the rim, a little
   higher, shorter and brighter, so a run up the keys is a flourish. The keys' hits have two voices of their own and

@@ -63,7 +63,8 @@ static void lg_end(void)
  * plucks' note-ons (channels 5 and 6) */
 #define S2EN 4096
 static uint32_t s2e_n, s2e[S2EN], hand_ons[2];
-static uint8_t hand_vel[64];                     /* (1.9.1) the keys' plucks on channel 5: their velocities, in turn */
+static uint8_t hand_vel[64];                     /* (1.9.1) the keys' plucks on channel 5: their velocities, in turn, and when */
+static uint32_t hand_at[64], hand_now;           /* (hand_now: test_bouz_beat's samples so far) */
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
     uint32_t b = en_bars / 16u;
@@ -73,7 +74,7 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
     if (((st & 15u) == 4u || (st & 15u) == 5u) && (st & 0xF0u) == 0x90u && d2)
     {
         if ((st & 15u) == 4u && hand_ons[0] < 64u)
-            hand_vel[hand_ons[0]] = (uint8_t)d2;
+            hand_vel[hand_ons[0]] = (uint8_t)d2, hand_at[hand_ons[0]] = hand_now;
         hand_ons[(st & 15u) - 4u]++;
     }
     if (st == 0x92u && d2 > 0u) {
@@ -1747,8 +1748,9 @@ static void test_bouz_triplet(void)
             en_lead_key(2, 0);
             run(0.5f);
             held = hand_ons[0];
-            for (i = 1; i < held && i < 64u; i++)   /* (after the key's own: light, light, full, in turn) */
-                shape &= hand_vel[i] == ((i - 1u) % 3u == 0u ? 100u : 75u);
+            for (i = 0; i < held && i < 64u; i++)   /* (full, light, light, in turn; playing, the key here is past
+                                                     * the beat: its own pick alone first) */
+                shape &= hand_vel[i] == ((play ? !i || (i - 1u) % 3u == 0u : i % 3u == 0u) ? 100u : 75u);
             hand_ons[0] = 0;
             en_lead_key(4, 1);
             run(0.04f);
@@ -1757,11 +1759,87 @@ static void test_bouz_triplet(void)
             tap = hand_ons[0];
             printf("  triplet: %s %s, held 2 s %u picks (TU-tu-tu %s), a tap %u\n", v == 6 ? "Bouzouki" : "Harp",
                    play ? "playing" : "stopped", held, shape ? "yes" : "no", tap);
-            CHECK(tap == 1u && (v == 6 ? held >= 10u && held <= 13u && shape : held == 1u),
+            CHECK(tap == 1u && (v == 6 ? held >= 10u && held <= 14u && shape : held == 1u),
                   "test_bouz_triplet: %s %s: held %u picks (shape %u), a tap %u", v == 6 ? "Bouzouki" : "Harp",
                   play ? "playing" : "stopped", held, shape, tap);
         }
     en_play(0);
+    en_keys(0);
+    en_voice(1, -1);
+}
+
+/* (1.9.1) a Bouzouki key pressed on the beat is its TU: from the FM-1's own clock at 120, and following a lead at 140
+ * with its own Tempo at 90. Pressed at p of a beat from the beat: the picks, and the next beat's */
+static double kt_next_clk, kt_clk;               /* (the lead's clock: the next pulse, their spacing, in samples; 0 none) */
+static void kt_run(double to)                    /* on to sample `to`, in blocks of 32 */
+{
+    while ((double)hand_now < to) {
+        if (kt_clk > 0.0 && (double)hand_now >= kt_next_clk)
+            en_clock(EN_CLK_TICK), kt_next_clk += kt_clk;
+        en_render(buf, 32, 2048);
+        hand_now += 32u;
+    }
+}
+static void test_bouz_beat(void)
+{
+    static const float P[] = {-0.2f, -0.06f, 0.0f, 0.08f, 0.5f};
+    int16_t pp[P_NPARAMS];
+    uint16_t pl;
+    int ext, i, k;
+    for (ext = 0; ext < 2; ext++) {
+        const double beat = 44100.0 * 60.0 / (ext ? 140.0 : 120.0);
+        double b = 8.0 * beat;
+        uint32_t bad_b = 0;
+        fresh();
+        en_piece(2, pp, &pl);
+        apply(pp, pl);
+        en_set(P_TEMPO, ext ? 90 : 120);
+        en_voice(1, 6);
+        en_keys(1);
+        hand_now = 0;
+        kt_clk = ext ? beat / 24.0 : 0.0, kt_next_clk = 0.0;
+        if (ext)
+            en_clock(EN_CLK_START);
+        else
+            en_play(1);
+        for (i = 0; i < 5; i++, b += 6.0 * beat) {
+            const int on = i < 4;
+            double e[4];
+            kt_run(b + (double)P[i] * beat);
+            hand_ons[0] = 0;
+            en_lead_key(2, 1);
+            kt_run(b + 1.2 * beat);
+            en_lead_key(2, 0);
+            kt_run(b + 3.0 * beat);
+            e[0] = (double)P[i], e[2] = 1.0 / 3.0, e[1] = 0.5 * (e[0] + e[2]), e[3] = 1.0;   /* (TU, tu, tu, the next TU) */
+            printf("  beat: %s, a key at %+.2f:", ext ? "following" : "own clock", (double)P[i]);
+            for (k = 0; k < (int)hand_ons[0] && k < 8; k++)
+                printf(" %+.3f(%u)", ((double)hand_at[k] - b) / beat, hand_vel[k]);
+            printf("\n");
+            if (!on)
+                e[1] = 1.0;
+            for (k = 0; k < (on ? 4 : 2); k++) {
+                const double x = ((double)hand_at[k] - b) / beat - e[k];
+                CHECK((int)hand_ons[0] > k && x > -0.012 && x < 0.012 && hand_vel[k] == (on && (k == 1 || k == 2) ? 75u : 100u),
+                      "test_bouz_beat: %s, a key at %+.2f: pick %d at %+.3f (%u), not %+.3f", ext ? "following" : "own clock",
+                      (double)P[i], k, x + e[k], hand_vel[k], e[k]);
+            }
+        }
+        for (i = 0; i < 8; i++, b += beat) {     /* a new key every beat: the whole figure each time */
+            kt_run(b + (i & 1 ? 0.04 : -0.04) * beat);
+            hand_ons[0] = 0;
+            en_lead_key(2 + (i & 3), 1);
+            kt_run(b + 0.7 * beat);
+            en_lead_key(2 + (i & 3), 0);
+            bad_b += !(hand_ons[0] == 3u && hand_vel[0] == 100u && hand_vel[1] == 75u && hand_vel[2] == 75u);
+        }
+        printf("  beat: %s, a new key every beat: %u of 8 not TU-tu-tu\n", ext ? "following" : "own clock", bad_b);
+        CHECK(!bad_b, "test_bouz_beat: %s, a new key every beat: %u of 8 not TU-tu-tu", ext ? "following" : "own clock", bad_b);
+        if (ext)
+            en_clock(EN_CLK_STOP);
+        en_play(0);
+        run(0.7f);
+    }
     en_keys(0);
     en_voice(1, -1);
 }
@@ -3912,6 +3990,7 @@ int main(void)
     test_keys_over_pattern();
     test_harp_keys_kept();
     test_bouz_triplet();
+    test_bouz_beat();
     test_bodhran_groove();
     test_density_drift();
     {
