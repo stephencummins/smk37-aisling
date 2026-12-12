@@ -1718,6 +1718,40 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
  * exactly as with no keys at all (every note on and off at the same sixteenth: no hit takes one of its voices); the
  * hits on channel 6, none on the Lead's or the pattern's. Then a voice from outside (en_voice) held through a piece
  * change, and let go back to the piece's own */
+/* (2.0, SESH's harper lead) the keys on the Sequence, its voice the Harp, both patterns playing: a note held on the
+ * keys is never taken for a pattern's note (the pattern takes its own quietest first), in every piece */
+static void test_harp_keys_kept(void)
+{
+    int16_t pp[P_NPARAMS];
+    uint16_t pl;
+    uint32_t ons = 0;
+    int pc, k;
+    en_pl_took_key = 0;
+    for (pc = 0; pc < EN_NPIECES; pc++) {
+        fresh();
+        en_piece(pc, pp, &pl);
+        apply(pp, pl);
+        en_set(P_SEQ, 100);
+        en_voice(1, 5);                          /* the Sequence on the Harp, the keys on it */
+        en_keys(1);
+        en_play(1);
+        run(2.0f);
+        for (k = 0; k < 12; k++) {
+            const uint32_t s = en_ks_struck;
+            en_lead_key((k * 3) % 12, 1);
+            run(1.2f);
+            ons += en_ks_struck != s;
+            en_lead_key((k * 3) % 12, 0);
+            run(0.2f);
+        }
+    }
+    en_keys(0);
+    en_voice(1, -1);
+    CHECK(ons >= 8u * 12u, "test_harp_keys_kept: %u of %d keys struck a string", ons, 8 * 12);
+    CHECK(en_pl_took_key == 0u, "test_harp_keys_kept: %u held notes on the keys taken by the pattern", en_pl_took_key);
+    printf("  harp keys: %u held notes over both patterns, %u taken\n", ons, en_pl_took_key);
+}
+
 static void test_keys_over_pattern(void)
 {
     static uint32_t ref[S2EN];
@@ -3828,6 +3862,7 @@ int main(void)
      * muted sends no MIDI (its notes let go at the mute); Energy's Repeat B works; Wet moves every layer's echo alike */
     test_midi_lead();
     test_keys_over_pattern();
+    test_harp_keys_kept();
     test_bodhran_groove();
     test_density_drift();
     {

@@ -1718,6 +1718,9 @@ static float sq_hand_vol(int l)
 volatile uint32_t en_ks_struck;
 volatile uint8_t en_pl_key_voice = 0xFFu;       /* (SESH, for the tests) the last key's pluck's voice (SV_*) */
 volatile float en_pl_steal;
+#ifdef EN_HOST
+volatile uint32_t en_pl_took_key;
+#endif
 static int ks_fine(float x) { return x == x && fm_fabsf(x) < 1e30f && (x == 0.0f || fm_fabsf(x) >= 1.17549435e-38f); }
 int en_ks_ok(void)                               /* (host tests) the strings' float state: finite, no denormals */
 {
@@ -2009,8 +2012,11 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
         }
     }
     for (i = 0; i < top; i++) {                  /* a free voice, or the quietest (the pattern: a free one, then a
-                                                  * key's, then its own, so keys never shorten its notes) */
-        float a = pluck[i].on ? pluck[i].amp - (pluck[i].hand ? 2.0f : 0.0f) : i >= NPL_KS ? -4.0f : -3.0f;
+                                                  * key's, then its own, so keys never shorten its notes; but a key's
+                                                  * string (a tune, not a hit) after its own, so a note held on the keys
+                                                  * rings on under both patterns: the harper's tune over her own harp) */
+        float a = pluck[i].on ? pluck[i].amp + (pluck[i].hand ? (!hand && SV_LINE(pluck[i].voice) ? 2.0f : -2.0f) : 0.0f)
+                              : i >= NPL_KS ? -4.0f : -3.0f;
         if (hand && (pluck[i].on ? !pluck[i].hand && !(top == NPL_KS && nh < PL_HAND_MAX)
                                  : i < NPL_KS && nh >= PL_HAND_MAX))
             continue;                            /* (a string's: the pattern's quietest too, as its own next note would) */
@@ -2023,6 +2029,8 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
     if (v->on) {
         midi(0x80u | PL_CH(v), v->note, 0);
 #ifdef EN_HOST
+        if (!hand && v->hand && SV_LINE(v->voice))
+            en_pl_took_key++;
         if (!SV_STRUNG(sv) && fm_fabsf(v->last) > en_pl_steal)    /* (the step a take leaves: an oscillator's
                                                                    * last sample; a string's or the drum's,
                                                                    * render_ks's) */
