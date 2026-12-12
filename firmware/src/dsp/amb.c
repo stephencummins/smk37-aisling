@@ -1798,7 +1798,7 @@ static const float KS2_S[2] = {0.42f, 0.27f}, KS2_RING[2] = {2.5f, 4.0f}, KS2_CE
                    KS2_ONE[2] = {1.3f, 3.2f},      /* (one string, low: heard as loud as the two) */
                    KS2_TILT[2] = {1.8f, 2.6f};     /* (dB an octave, 36 .. 72: the Harp's dark, heard louder up
                                                   * high; theirs brighter, less so) */
-#define KS2_BEAT 1.6f                            /* (2.0) the Bouzouki's course's beat, a second */
+#define KS2_BEAT 1.6f                            /* (1.9.1) the Bouzouki's course's beat, a second */
 #define KS2_B 0.7f                               /* (the second string's level) */
 #define KS2_CLANG 0.3f                           /* (the clang, of the burst's +-1) */
 #define KS2_BREF 0.6269f                         /* (the burst's one-pole at Cutoff's default, 45, no sweep: 6.9 kHz,
@@ -1878,7 +1878,7 @@ static void ks2_fill(int16_t *top, int nb, float b, int hammer)
 static void ks2_strike(pluck_t *v, int16_t *line)
 {
     const int k = v->voice - SV_BOUZ, h = KS_N / 2;
-    /* (2.0) the Bouzouki's course: its two strings as far apart as beat KS2_BEAT times a second, as a player's pair
+    /* (1.9.1) the Bouzouki's course: its two strings as far apart as beat KS2_BEAT times a second, as a player's pair
      * does (a chorus of its own), at most 6 cents either side (a low note) and at least its old 2 (a high one); the
      * Dulcimer's unisons as they were */
     const float s = KS2_S[k],
@@ -2725,7 +2725,7 @@ static void keys_pluck(int d, int midi_in, int vel)
     pluck_start(l, n, vel, 0, 1, midi_in ? (float)(n - 36) * (1.0f / 48.0f) : (float)d * (1.0f / 15.0f));
 }
 
-/* (2.0, SESH) the Bouzouki's triplet: a key held on it plays TU-tu-tu on every beat, as a player's plectrum does: a
+/* (1.9.1, SESH) the Bouzouki's triplet: a key held on it plays TU-tu-tu on every beat, as a player's plectrum does: a
  * full pick on the beat and two light ones after it, a triplet's sixteenth apart (two thirds of one), the last ringing
  * to the next beat. From the first beat a sixteenth or more after the key (whose own pick starts it), so a tap is one
  * note. Playing, on the band's own beats (the lead's clock when following); stopped, its own beats from the key at the
@@ -4103,7 +4103,7 @@ static void kt_tick(void);
 static void tick(void)
 {
     int st = (int)(sixteenth & 15u), d;
-    kt_tick();                                   /* (2.0: the Bouzouki's triplet, on the sixteenth) */
+    kt_tick();                                   /* (1.9.1: the Bouzouki's triplet, on the sixteenth) */
     if (st == 0)
         bar_start();
     noise_step((int)(sixteenth & 31u));         /* (the noise's groove: two bars) */
@@ -7917,7 +7917,7 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             k = (uint32_t)roll_wait;
         if (br_wait > 0 && (uint32_t)br_wait < k)   /* (SESH: the Bodhran's triplet) */
             k = (uint32_t)br_wait;
-        if (kt_wait > 0 && (uint32_t)kt_wait < k)   /* (2.0: the Bouzouki's triplet) */
+        if (kt_wait > 0 && (uint32_t)kt_wait < k)   /* (1.9.1: the Bouzouki's triplet) */
             k = (uint32_t)kt_wait;
         if (kt_sw > 0 && (uint32_t)kt_sw < k)
             k = (uint32_t)kt_sw;

@@ -63,7 +63,7 @@ static void lg_end(void)
  * plucks' note-ons (channels 5 and 6) */
 #define S2EN 4096
 static uint32_t s2e_n, s2e[S2EN], hand_ons[2];
-static uint8_t hand_vel[64];                     /* (2.0) the keys' plucks on channel 5: their velocities, in turn */
+static uint8_t hand_vel[64];                     /* (1.9.1) the keys' plucks on channel 5: their velocities, in turn */
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
     uint32_t b = en_bars / 16u;
@@ -1723,7 +1723,7 @@ static int near_lead(int note, int root, uint32_t pl)   /* (the Lead's range: 36
  * exactly as with no keys at all (every note on and off at the same sixteenth: no hit takes one of its voices); the
  * hits on channel 6, none on the Lead's or the pattern's. Then a voice from outside (en_voice) held through a piece
  * change, and let go back to the piece's own */
-/* (2.0) the Bouzouki's triplet: a key held on it plays TU-tu-tu each beat (a full pick, then two light ones), at 120
+/* (1.9.1) the Bouzouki's triplet: a key held on it plays TU-tu-tu each beat (a full pick, then two light ones), at 120
  * held 2 s: the key's pick and three or four figures, playing or stopped; a tap one pick; the Harp, held, one pick */
 static void test_bouz_triplet(void)
 {
@@ -1766,7 +1766,7 @@ static void test_bouz_triplet(void)
     en_voice(1, -1);
 }
 
-/* (2.0, SESH's harper lead) the keys on the Sequence, its voice the Harp, both patterns playing: a note held on the
+/* (1.9.1, SESH's harper lead) the keys on the Sequence, its voice the Harp, both patterns playing: a note held on the
  * keys is never taken for a pattern's note (the pattern takes its own quietest first), in every piece */
 static void test_harp_keys_kept(void)
 {

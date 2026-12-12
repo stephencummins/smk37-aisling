@@ -784,13 +784,15 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   layer's page still shows the piece's, and nothing is saved. CC 91 chooses what the keys and MIDI notes in play:
   0 the Lead (as always), 1 the Sequence, 2 Sequence 2. On a Sequence each note is one pluck on its voice, at the
   scale's nearest note (the keys in the Sequence's own octave, a MIDI note as played, its velocity its loudness; the
-  keys have none, so a firm one), added over the pattern, which plays on as it was; a note off does nothing, a
-  pluck rings its own length. A hand's plucks sound from the first bar, before the layer comes in, and at no less
+  keys have none, so a firm one), added over the pattern, which plays on as it was; a pluck rings its own length,
+  and a note off does nothing, but on the Bouzouki (from 1.9.1) a note held plays a triplet on every beat until it is
+  let go: a full pick on the beat and two light ones after it. A hand's plucks sound from the first bar, before the layer comes in, and at no less
   than 40 of its level, so a piece whose Sequence 2 is silent still has a drum for the keys; a mute silences them.
   On the Bodhran the key chooses the stroke: the low keys open and deep, the high ones tight, near the rim, a little
   higher, shorter and brighter, so a run up the keys is a flourish. The keys' hits have two voices of their own and
   never take one of the pattern's; a string (Harp, Bouzouki, Dulcimer) has no spare, so with six notes ringing a
-  key's pluck cuts the quietest short, as the pattern's own next note would. Not saved.
+  key's pluck cuts the quietest short, as the pattern's own next note would. From 1.9.1 the patterns take
+  their own notes first, so a string played on the keys rings on under them. Not saved.
 - **Out, the chord:** with MIDI out on, the chord sounding is sent at every bar line as CC 85 on channel 16, in the
   same form, so another FM-1 can follow it.
 - **Don't send it straight back:** if a computer returns the FM-1's own MIDI out (a DAW's thru, say), every layer's

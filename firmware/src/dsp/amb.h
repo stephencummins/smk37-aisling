@@ -286,7 +286,7 @@ extern volatile float en_shm_ret;                /* (Shimmer) its return's share
 int en_state_ok(void);                           /* 1: the plate's and the shifter's state finite (no NaN, Inf) */
 extern volatile uint32_t en_ks_struck;           /* (Pluck) its strings struck so far */
 extern volatile uint8_t en_pl_key_voice;         /* (SESH) the last pluck the keys played: its voice (6 Harp, 9 Bodhran) */
-extern volatile uint32_t en_pl_took_key;       /* (2.0) a held string on the keys taken for a pattern's note: never */
+extern volatile uint32_t en_pl_took_key;       /* (1.9.1) a held string on the keys taken for a pattern's note: never */
 extern volatile float en_pl_steal;               /* the loudest a sounding sequence voice was (its last output sample)
                                                   * when taken for a new note, since it was last set to 0 */
 int en_ks_ok(void);                              /* 1: Pluck's strings' float state finite, no denormals */
