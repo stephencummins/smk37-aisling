@@ -1,6 +1,6 @@
 # AISLING on the SMK-37 Elite
 
-**Status.** This is 1.9.1. It is the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Under it is 1.9: SESH, devices that play together as a session band from the SESH page (https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
+**Status.** This is 1.10. It is 1.9.1 with the Elite as a session's mixer: when it leads at SESH its four faders are the other musicians' volumes and K1 is its own, each one a pint on the page; and the quilt comes up after twenty seconds untouched, where it was ten. It was installed on one Elite on @@DATE@@, from a computer, with its saved pieces checked before and after. Under it is 1.9.1, the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Under it is 1.9: SESH, devices that play together as a session band from the SESH page (https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
 
 1.8.2 is the FM-1's 1.8.2 look on the Elite's screen: the harp on the main screen, its strings the layers' meters; torcs, a triskele, purple for Sequence 2, a more Celtic quilt. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at. Under it is 1.8.1:
 
@@ -183,7 +183,7 @@ actions. Each fader moved is sent to the page (channel 16, CC 95 to 98, with MID
 musician's volume, whatever they play through; a fader for an empty chair does nothing. K1 is still the Elite's own
 MASTER, and it is the lead's own volume on the page too (K1 turned is said on channel 16 as CC 99, and the page can
 put it somewhere the same way), so K1 and the four faders are the whole table's mixer. When the lead leaves the stage the faders are the mix
-again. Not yet in a release.
+again. From 1.10.
 
 **Not used yet:** the pitch and mod wheels and the pedal (read, with no job), KNOB
 BANK, the outer keys (C3 to E3 and G♯5 to C6), TRS MIDI out and Bluetooth.
@@ -242,7 +242,7 @@ The default board is the FM-1: `./build.sh` makes the same bytes it always has, 
 into `build/smk37/` with the same file names (`amb.bin`, `loader/ota.bin`, the package), and its own checks: the app
 must fit the Elite's app area (0x4000–0x9CFFF), leave at least 1.5 KiB of RAM (2 KiB until 1.8) and 8 KiB of the pool spare, and pass the
 pin guard. A release's identity is `SMK-37 Elite_353` and the version's three numbers, one digit each (1.4.1 is
-`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`, 1.8.2 `SMK-37 Elite_353182`, 1.9 `SMK-37 Elite_353190`, 1.9.1 `SMK-37 Elite_353191`): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
+`SMK-37 Elite_353141`, 1.6 `SMK-37 Elite_353160`, 1.8 `SMK-37 Elite_353180`, 1.8.1 `SMK-37 Elite_353181`, 1.8.2 `SMK-37 Elite_353182`, 1.9 `SMK-37 Elite_353190`, 1.9.1 `SMK-37 Elite_353191`; from 1.10 the middle number may have two, so 1.10 is `SMK-37 Elite_3531100`, the full 20): a package's identity holds 20 characters, the 20 marker blocks M-VAVE's own Elite package
 has. (1.3.1's, `SMK-37 Elite_353010301` in 36 blocks, was cut short by tools that read 20.)
 
 `tools/mini_build.sh --board smk37` does the same on another Mac over ssh and fetches the package back.
@@ -308,7 +308,7 @@ sudo python3 tools/fm1_rescue.py --location LOCATION "SMK-37 Elite_016.fwsc"
 The first starts a loader that writes nothing and leaves the chip in its own update mode; the second, with no
 `--write`, reads the flash to a file. Switch the Elite off and on afterwards. Keep the file private: it is that unit's.
 
-**Installing:** `python3 tools/fm1_install.py aisling-smk37-elite-1.9.1.fwsc --port "SMK-37 Elite"`; over an AISLING
+**Installing:** `python3 tools/fm1_install.py aisling-smk37-elite-1.10.fwsc --port "SMK-37 Elite"`; over an AISLING
 already on the Elite, use `--port "DUB-1"` (1.6's package went on one Elite this way on 23 November 2026, and 1.8's on 3 December; the installs
 over M-VAVE's firmware were 1.3.1's). The backup's dry loader above is in the
 [1.4.1 release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.4.1). On M-VAVE's

@@ -5216,7 +5216,7 @@ static void pal_sync(void)
  * pieced again on each new chord and the whole quilt stitched again at a new section. The fabrics lean green while the
  * Drone leads, orange while the Sequence does. Any knob, key or button brings the page straight back (and still does
  * its job). A picture, so the same fabrics on the light screen. quilt_ok: the host's tests keep it off unless asked. */
-#define QUILT_IDLE 20000u /* (the user, 17 Dec 2026: ten seconds later than 1.8's ten) */
+#define QUILT_IDLE 20000u /* (1.10: twenty seconds untouched, where 1.8's was ten) */
 static uint8_t quilt_ok = 1, quilt_on;
 static uint16_t quilt_b[64];                     /* a block: piece 3 bits, turn 2, fabrics a, b, c 3 bits each */
 static uint32_t quilt_rng, quilt_sig, quilt_chord, quilt_t;

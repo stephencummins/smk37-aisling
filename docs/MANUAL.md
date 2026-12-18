@@ -543,12 +543,12 @@ Rate and Intro (see [The arc and the filter motion](#6-the-arc-and-the-filter-mo
 opens, a resonant high-pass), Evolve (how often the sequences change
 a step), Motion (how much they change, and how quickly the sections move; 0: Flow for ever), Drift (bars
 per chord: 2–64, or Hold). ALGORITHM: Evolve's timing (see [Nudges](#3-controls)). Leave the page untouched
-for 10 seconds and the screen turns into a quilt (since 1.8): patchwork of six traditional pieces, each piece of
+for 20 seconds (10 before 1.10) and the screen turns into a quilt (since 1.8): patchwork of six traditional pieces, each piece of
 music its own quilt, a block pieced again every 3 seconds and at each chord and the whole stitched again at a new section, greener
 while the Drone leads and more orange while the Sequence does. Any knob, key or button brings the page back and
 still does its job.
 
-![The idle quilt: the Aisling page after 10 seconds untouched](img/screen-quilt.png)
+![The idle quilt: the Aisling page after 20 seconds untouched](img/screen-quilt.png)
 
 **HOME again: Key:** Tempo (60–160), Root, Mode (Minor, Major, Dorian, Mixolydian, Pentatonic minor and
 major, Phrygian, Lydian: the most common first), Transpose: how the sequences follow the chord. **Parallel**
