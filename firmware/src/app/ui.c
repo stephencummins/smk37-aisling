@@ -530,7 +530,7 @@ static const char *mode_name(void)
  * hexatonics last, so the eight keep their places. (The values kept are the engine's, MODE_*) */
 static const uint8_t MODE_ORDER[EN_NMODES] = {MODE_AEOLIAN, MODE_IONIAN, MODE_DORIAN, MODE_MIXOLYDIAN, MODE_PENT_MIN,
                                               MODE_PENT_MAJ, MODE_PHRYGIAN, MODE_LYDIAN, MODE_HEX_MAJ, MODE_HEX_MIN,
-                                              MODE_BLUES};
+                                              MODE_BLUES, MODE_HICAZ, MODE_HARM_MIN, MODE_RAST, MODE_USSAK};
 static int mode_pos(int m)
 {
     int i;
@@ -1637,7 +1637,9 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
                                                   * Sequence, 2 Sequence 2). None is saved */
 #define CC_KEYS 91
 #define CC_CVOICE 92
-#define CC_GROOVE 93                             /* (SESH) the Bodhran's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64 up a reel's */
+#define CC_GROOVE 93                             /* (SESH) the drum's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64-79
+                                                  * Duyek's, 80-95 Sofyan's, 96 up a reel's (an older AISLING: 64 up a
+                                                  * reel's, so the two new ones fall back to it) */
 #define CC_TABLE 94                              /* (SESH) in, to a lead with faders: the musicians at its table (0: none).
                                                   * Out, on channel 16 with MIDI out on: 95-98 a fader moved, the first to
                                                   * the fourth musician's volume (0..127), for the SESH page to pass on */
@@ -1680,7 +1682,7 @@ static void cc_in(int n, int v)
         return;
     }
     if (n == CC_GROOVE) {
-        en_groove(v >= 64 ? 1 : v >= 32 ? 2 : 0);
+        en_groove(v >= 96 ? 1 : v >= 80 ? 4 : v >= 64 ? 3 : v >= 32 ? 2 : 0);
         return;
     }
     if (n == CC_TABLE) {

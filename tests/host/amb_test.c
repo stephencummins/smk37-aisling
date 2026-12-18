@@ -2026,6 +2026,7 @@ static void test_bodhran_groove(void)
         char nm[16];
         fresh();
         shipped(6);
+        en_groove(0);                            /* (the page's jig, left on above: the knob's own) */
         en_set(P_S2VOICE, EN_NS2V + k);
         en_param_text(P_S2VOICE, EN_NS2V + k, nm);
         en_play(1);
@@ -2137,6 +2138,110 @@ static void test_bar_param(void)
         en_piece(kind, pp, &pool);
         CHECK(!pp[P_BAR], "test_bar_param: %s's own Bar %d (0)", en_piece_name(kind), pp[P_BAR]);
     }
+}
+
+/* The Turkish modes: a makam's notes tuned by its cents (EN_MODE_CENTS), every other mode's pitch exactly as it was;
+ * a pitch between two notes between their two tunings (no step in a slide); the tuning following the root. */
+static void test_makam_tuning(void)
+{
+    int m, pc, r, moved = 0;
+    for (m = 0; m < EN_NMODES; m++) {
+        int any = 0;
+        for (pc = 0; pc < 12; pc++)
+            any |= EN_MODE_CENTS[m][pc] != 0;
+        CHECK(any == (m == MODE_HICAZ || m == MODE_RAST || m == MODE_USSAK), "test_makam_tuning: mode %d %s a tuning", m,
+              any ? "has" : "has not");
+        CHECK(!EN_MODE_CENTS[m][0], "test_makam_tuning: mode %d moves its root", m);
+        for (pc = 0; pc < 12; pc++)
+            CHECK((EN_MODE_POOL[m] >> pc & 1u) || !EN_MODE_CENTS[m][pc], "test_makam_tuning: mode %d tunes %d, not its note", m, pc);
+        for (r = 0; r < 12; r += 5) {
+            fresh();
+            en_set(P_ROOT, r);
+            en_set(P_MODE, m);
+            en_pool(EN_MODE_POOL[m]);
+            run(0.05f);
+            for (pc = 0; pc < 24; pc++) {
+                const float n = (float)(48 + r + pc), hz = en_note_hz(n);
+                const float et = 440.0f * powf(2.0f, (n - 69.0f) / 12.0f);
+                const float cents = 1200.0f * log2f(hz / et), want = (float)EN_MODE_CENTS[m][pc % 12];
+                CHECK(fabsf(cents - want) < 0.6f, "test_makam_tuning: %s on root %d, %d over it: %.1f cents, not %.0f",
+                      EN_MODE_NAME[m], r, pc, (double)cents, (double)want);
+                if (!any)
+                    CHECK(cents == 0.0f || fabsf(cents) < 0.05f, "test_makam_tuning: %s moved a pitch", EN_MODE_NAME[m]);
+                moved += fabsf(cents) > 1.0f;
+            }
+        }
+    }
+    CHECK(moved > 20, "test_makam_tuning: nothing was tuned (%d)", moved);
+    fresh();                                     /* Ussak in D: its second (E) low; half way from D to it, half the move */
+    en_set(P_ROOT, 2);
+    en_set(P_MODE, MODE_USSAK);
+    run(0.05f);
+    {
+        const float a = en_note_hz(62.0f), b = en_note_hz(64.0f), mid = en_note_hz(63.5f), near = en_note_hz(63.99f);
+        const float want = (float)EN_MODE_CENTS[MODE_USSAK][2];
+        CHECK(fabsf(1200.0f * log2f(b / a) - (200.0f + want)) < 0.6f, "test_makam_tuning: Ussak's second %.1f cents over the root",
+              (double)(1200.0f * log2f(b / a)));
+        CHECK(fabsf(1200.0f * log2f(near / b)) < 1.5f, "test_makam_tuning: a step just under the second (%.1f cents)",
+              (double)(1200.0f * log2f(near / b)));
+        CHECK(mid > a && mid < b, "test_makam_tuning: between two notes, not between their pitches");
+    }
+    en_set(P_MODE, MODE_AEOLIAN);                /* and back: the tuning gone with the mode */
+    run(0.05f);
+    CHECK(fabsf(1200.0f * log2f(en_note_hz(64.0f) / en_note_hz(62.0f)) - 200.0f) < 0.05f, "test_makam_tuning: the tuning stayed after the mode");
+    CHECK(EN_MODE_POOL[MODE_HICAZ] == 0x5B3u && EN_MODE_POOL[MODE_HARM_MIN] == 0x9ADu, "test_makam_tuning: the pools %x %x",
+          (unsigned)EN_MODE_POOL[MODE_HICAZ], (unsigned)EN_MODE_POOL[MODE_HARM_MIN]);
+}
+
+/* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
+ * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke twice (0 4 6 8 12 14), whatever the dice add;
+ * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
+static void test_darbuka(void)
+{
+    static const char *const NM[3] = {"Darbuka", "D. Duyek", "D. Sofyan"};
+    static const uint16_t MUST[5] = {0, 0x1145u, 0x5151u, 0x1145u, 0x5151u};
+    float pk[3] = {0};
+    int k;
+    for (k = 0; k < 5; k++) {                    /* 0 the Darbuka alone; 1 2 its knob's grooves; 3 4 the page's, on a Bodhran */
+        uint16_t got[16] = {0};
+        uint32_t i, last = 0, b, miss = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_groove(0);                            /* (the page's, left on by the test before) */
+        en_set(P_S2VOICE, k < 3 ? EN_S2_DARB + k : 9);
+        if (k < 3) {
+            en_param_text(P_S2VOICE, EN_S2_DARB + k, nm);
+            CHECK(!strcmp(nm, NM[k]), "test_darbuka: the knob's name %s", nm);
+        }
+        en_play(1);
+        if (k >= 3)
+            en_groove(k);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > last)
+                    last = b;
+                if (b < 16u)
+                    got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            }
+        if (last > 15u)
+            last = 15u;
+        for (b = 1; b < last; b++)
+            miss += (got[b] & MUST[k]) != MUST[k];
+        CHECK(!bad && peak < 1.0f, "test_darbuka: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        if (k)
+            CHECK(last >= 6u && !miss, "test_darbuka: groove %d: %u of %u bars without its strokes", k, miss, last - 1u);
+        else
+            CHECK(s2e_n > 4u, "test_darbuka: alone, the pattern did not play (%u events)", s2e_n);
+        if (k < 3)
+            pk[k] = peak;
+    }
+    printf("  darbuka: peaks alone %.2f, Duyek %.2f, Sofyan %.2f\n", (double)pk[0], (double)pk[1], (double)pk[2]);
 }
 
 static void test_midi_lead(void)
@@ -2434,9 +2539,9 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 12,   /* (SESH: the two grooves
-                                                  * after Sequence 2's Patch) */
-                  "test_voices_listed: hi %d, %d (8, 12)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 15,   /* (SESH: the two grooves
+                                                  * after Sequence 2's Patch; then the Darbuka and its two) */
+                  "test_voices_listed: hi %d, %d (8, 15)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
             en_param_text(P_SVOICE, 3, t);
             CHECK(!strcmp(t, "Pulse"), "test_voices_listed: seq voice 3 %s (Pulse, kept)", t);
         }
@@ -4083,6 +4188,8 @@ int main(void)
     test_bodhran_groove();
     test_bar_nine();
     test_bar_param();
+    test_makam_tuning();
+    test_darbuka();
     test_density_drift();
     {
         uint32_t ons;

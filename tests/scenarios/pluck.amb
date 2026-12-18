@@ -50,8 +50,21 @@ expect par33 5
 tap SEQ
 wait 300
 expect view 4
-# (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's: two turns back from Moog is the jig
+# (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's; then the Darbuka, and with its grooves, Duyek's
+# and Sofyan's: two turns back from Moog is the last, Sofyan
 spin ALGO -2
+wait 300
+said VOICE D. Sofyan
+expect par35 15
+spin ALGO -1
+wait 300
+said VOICE D. Duyek
+expect par35 14
+spin ALGO -1
+wait 300
+said VOICE Darbuka
+expect par35 13
+spin ALGO -1
 wait 300
 said VOICE Bodh Jig
 expect par35 12
@@ -67,11 +80,11 @@ spin ALGO -1
 wait 300
 said VOICE Bodhran
 expect par35 9
-spin ALGO 4
+spin ALGO 7
 wait 300
 said VOICE 2600
 expect par35 0
-spin ALGO -4
+spin ALGO -7
 wait 300
 said VOICE Bodhran
 expect par35 9
