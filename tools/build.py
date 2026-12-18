@@ -439,7 +439,8 @@ def main():
     if a.board == "smk37":
         # a package's identity is at most 20 characters: 20 marker blocks, as M-VAVE's own SMK-37 Elite_016 has,
         # and what The Firmware Hub's check, Sven's packager and genkigenki's installers read. "SMK-37 Elite_" takes
-        # 13, so the number is 353 and one digit each for major, minor and patch (1.3.2 -> SMK-37 Elite_353132).
+        # 13, so the number is 353 and one digit each for major, minor and patch (1.3.2 -> SMK-37 Elite_353132);
+        # from 1.10 the minor may have two (1.10 -> SMK-37 Elite_3531100, the full 20), major and patch still one.
         # 1.3.1 had 353XXYYZZ in 36 blocks: 22 characters, and the hub read SMK-37 Elite_3530103.
         PRODUCT = f"{model}_353000"
     name = "amb.fwsc"
@@ -454,8 +455,8 @@ def main():
             raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
         x, y, z = int(m[1]), int(m[2]), int(m[3] or 0)
         if a.board == "smk37":
-            if max(x, y, z) > 9:
-                raise SystemExit(f"--release {a.release}: the SMK-37 Elite's identity has one digit each (20 characters)")
+            if max(x, z) > 9 or len(f"{model}_353{x}{y}{z}") > 20:
+                raise SystemExit(f"--release {a.release}: the SMK-37 Elite's identity holds 20 characters (major and patch one digit)")
             PRODUCT = f"{model}_353{x}{y}{z}"
         else:
             PRODUCT = f"{model}_353%02d%02d%02d" % (x, y, z)

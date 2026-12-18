@@ -363,16 +363,15 @@ static void fm1_main(void)
         }
 #if AISLING_BOARD_SMK37
         {   /* MASTER is K1, an encoder: from MASTER_START (master.h), a step a detent */
-            static uint32_t k10 = 0xFFFFu;
-            int32_t d = fm1_enc_take(SMK_ENC_MASTER);
-            if (k10 > 1023u) {
-                k10 = master_enc_start();
-                master_raw = (uint16_t)k10;              /* master_q12 stays MASTER_START until the first turn */
+            int32_t d = fm1_enc_take(SMK_ENC_MASTER);  /* (its position: plat_fm1.c's master_k10, which SESH's CC sets too) */
+            if (master_k10 > 1023u) {
+                master_k10 = master_enc_start();
+                master_raw = (uint16_t)master_k10;       /* master_q12 stays MASTER_START until the first turn */
             }
             if (d) {
-                k10 = master_enc_turn(k10, d);
-                master_raw = (uint16_t)k10;
-                master_q12 = master_curve(k10);
+                master_k10 = master_enc_turn(master_k10, d);
+                master_raw = (uint16_t)master_k10;
+                master_q12 = master_curve(master_k10);
             }
         }
         {   /* the battery: mux C, address 7, from the timer's scan (smk_adc.h), twice a second, smoothed */

@@ -325,11 +325,14 @@ static struct {
     uint32_t held, latch;              /* the effects the pads hold, and those latched (a bit a key, PKEY's) */
     uint16_t pads;                     /* the pads down, as last seen */
     uint8_t extra;                     /* KNOB BANK, FADER BANK, <, > as last seen (X_*) */
-    uint8_t bank;                      /* the faders: 0 the mix, 1 the master actions */
+    uint8_t bank;                      /* the faders: 0 the mix, 1 the master actions, 2 the table (SESH) */
+    uint16_t mast;                     /* (SESH) MASTER's position as last said to the SESH page (0xFFFF: not yet) */
+    uint8_t table;                     /* (SESH) the musicians at its table when it leads a session (0: none): the
+                                        * SESH page says (CC 94); the faders are then their volumes, left to right */
     uint8_t thrown;                    /* a knob turned with a pad down: the master actions go back when the pads are up */
     int8_t mac0[EN_NMAC];              /* where they were */
     int16_t fad[CAP_FADERS];           /* each fader where it last did something (-1: not seen yet) */
-} pd = {.fad = {-1, -1, -1, -1}};
+} pd = {.fad = {-1, -1, -1, -1}, .mast = 0xFFFFu};
 #define UI_PPAD (pd.held | pd.latch)
 #else
 #define UI_PPAD 0u
@@ -1635,6 +1638,16 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
 #define CC_KEYS 91
 #define CC_CVOICE 92
 #define CC_GROOVE 93                             /* (SESH) the Bodhran's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64 up a reel's */
+#define CC_TABLE 94                              /* (SESH) in, to a lead with faders: the musicians at its table (0: none).
+                                                  * Out, on channel 16 with MIDI out on: 95-98 a fader moved, the first to
+                                                  * the fourth musician's volume (0..127), for the SESH page to pass on */
+#define CC_TABLE_FADER 95
+#define CC_TABLE_MASTER 99                       /* (SESH) a lead with a table: MASTER (K1), 0..127 across its travel. Out
+                                                  * on channel 16 when it is turned (and when the table is first said); in,
+                                                  * it puts MASTER there, so the lead's volume on the page and K1 are one */
+#if CAP_FADERS
+static void table_set(int n);
+#endif
 #define CC_FIXED 74
 static const uint16_t CC_FIXED_K[7] = {K_FILTER, P_EVOLVE, P_MOTION, P_DRIFT, K_DUB, K_ENERGY, K_CHORUS};
 static void cc_in(int n, int v)
@@ -1668,6 +1681,19 @@ static void cc_in(int n, int v)
     }
     if (n == CC_GROOVE) {
         en_groove(v >= 64 ? 1 : v >= 32 ? 2 : 0);
+        return;
+    }
+    if (n == CC_TABLE) {
+#if CAP_FADERS
+        table_set(v);
+#endif
+        return;
+    }
+    if (n == CC_TABLE_MASTER) {
+#if CAP_FADERS
+        plat_master_set(((uint32_t)v * 1023u + 63u) / 127u);
+        pd.mast = (uint16_t)plat_master_raw();   /* (its own: not said back) */
+#endif
         return;
     }
     if (n == CC_KEYS) {                          /* (SESH) the layer the keys and MIDI notes play */
@@ -2141,6 +2167,30 @@ static void nudge_tick(void)                     /* Evolve's nudges: on a phrase
  *   FADER BANK           the faders: the mix (Drone, Sequence, Sequence 2, Lead; dark) or the master actions (Filter,
  *                        Wet, Energy, Duck; lit). A fader does nothing until it is moved, so a piece's own mix holds */
 static const uint8_t PAD_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
+/* (SESH; the user, 2026-12-10 and 2026-12-18: an SMK-37 that leads uses its faders as the table's mixer) the SESH page
+ * says how many musicians sit with this lead (CC 94). The first time, the faders become their volumes (FADER BANK's
+ * third stop, its light lit); FADER BANK still goes round to the mix and the master actions. None left: the mix
+ * again. A fader moved is sent, not kept: the page sets that musician's volume, whatever they play through */
+static const char *const FADER_BANK_SAID[3] = {"Drone, Sequence, Sequence 2, Lead", "Filter, Wet, Energy, Duck",
+                                               "the table's musicians"};
+static void fader_bank(int bank)
+{
+    int i;
+    pd.bank = (uint8_t)bank;
+    for (i = 0; i < CAP_FADERS; i++)             /* (where each is: it takes its new job when it is next moved) */
+        pd.fad[i] = (int16_t)plat_fader(i);
+    say("FADERS", FADER_BANK_SAID[bank]);
+}
+static void table_set(int n)
+{
+    const int was = pd.table;
+    pd.table = (uint8_t)(n < 0 ? 0 : n > CAP_FADERS ? CAP_FADERS : n);
+    pd.mast = 0xFFFFu;                           /* (MASTER said again: the page may have just opened) */
+    if (pd.table && !was)
+        fader_bank(2);
+    else if (!pd.table && pd.bank == 2u)
+        fader_bank(0);
+}
 #define FADER_STEP 8                             /* of 1023: under it a fader has not moved */
 #define FADER_END 16                             /* the travel's ends: all the way */
 static int pad_throw(int i, int32_t e)           /* KNOB 1-4 (i 0..3) turned by e: 1 if a pad took it */
@@ -2190,10 +2240,7 @@ static void pads_input(void)
     const uint32_t pads = plat_pads(), extra = plat_extra();
     uint32_t hit = pads & ~(uint32_t)pd.pads, xhit = extra & ~(uint32_t)pd.extra, held = 0, latch = pd.latch, i;
     if (xhit & X_FADER_BANK) {
-        pd.bank ^= 1u;
-        for (i = 0; i < CAP_FADERS; i++)         /* (where each is: it takes its new job when it is next moved) */
-            pd.fad[i] = (int16_t)plat_fader((int)i);
-        say("FADERS", pd.bank ? "Filter, Wet, Energy, Duck" : "Drone, Sequence, Sequence 2, Lead");
+        fader_bank((pd.bank + 1) % (pd.table ? 3 : 2));
     }
     if (xhit & X_LEFT) {
         latch = 0;
@@ -2231,7 +2278,7 @@ static void pads_input(void)
         const int32_t f = plat_fader((int)i);
         /* (the user, 2026-11-13: the Lead on the fourth) Drone, Sequence, Sequence 2, Lead */
         static const uint8_t FAD_LAYER[CAP_FADERS] = {0, 1, 3, 2};
-        const int k = pd.bank ? K_FILTER + (int)i : LAYER_LEVEL[FAD_LAYER[i]];
+        const int k = pd.bank == 1u ? K_FILTER + (int)i : LAYER_LEVEL[FAD_LAYER[i]];
         int lo, hi, v, d;
         char t[12];
         if (f < 0)
@@ -2244,6 +2291,20 @@ static void pads_input(void)
         if (d > -FADER_STEP && d < FADER_STEP)
             continue;
         pd.fad[i] = (int16_t)f;
+        if (pd.bank == 2u) {                     /* (SESH) the table: this musician's volume, sent for the page */
+            static const char *const WHO[CAP_FADERS] = {"MUSICIAN 1", "MUSICIAN 2", "MUSICIAN 3", "MUSICIAN 4"};
+            if (i >= pd.table)
+                continue;                        /* (no one in that chair) */
+            v = (int)f - FADER_END;
+            v = v < 0 ? 0 : v > 1023 - 2 * FADER_END ? 1023 - 2 * FADER_END : v;
+            v = (v * 127 + (1023 - 2 * FADER_END) / 2) / (1023 - 2 * FADER_END);
+            if (proj.par[P_MIDI])
+                plat_midi_out(0x0Bu | 0xBFu << 8 | (CC_TABLE_FADER + i) << 16 | (uint32_t)v << 24);
+            itoa_u((uint32_t)(v * 100 + 63) / 127u, t);
+            say(WHO[i], t);
+            ui.act_t = ui.turn_t = plat_ms();
+            continue;
+        }
         knob_range(k, &lo, &hi);
         v = (int)f - FADER_END;
         v = v < 0 ? 0 : v > 1023 - 2 * FADER_END ? 1023 - 2 * FADER_END : v;
@@ -2253,7 +2314,7 @@ static void pads_input(void)
         if (v == knob_get(k))
             continue;
         knob_set(k, v);
-        if (pd.bank) {
+        if (pd.bank == 1u) {
             knob_text(k, t);
             say(knob_name(k), t);
         } else {
@@ -2262,6 +2323,13 @@ static void pads_input(void)
         }
         ui.act_t = ui.turn_t = plat_ms();
     }
+    if (pd.table && pd.mast != (uint16_t)plat_master_raw()) {    /* (SESH) K1 turned: said to the page, for the lead's volume there */
+        pd.mast = (uint16_t)plat_master_raw();
+        if (proj.par[P_MIDI])
+            plat_midi_out(0x0Bu | 0xBFu << 8 | (uint32_t)CC_TABLE_MASTER << 16 | (((uint32_t)pd.mast * 127u + 511u) / 1023u) << 24);
+    }
+    /* (FADER BANK's light: dark the mix, lit the master actions and the table: the screen says which as it is pressed.
+     * The user, 2026-12-18: the table's light beating "is a bit annoying", so it is steady) */
     plat_extra_leds((pd.bank ? X_FADER_BANK : 0u) | (pd.latch ? X_RIGHT : 0u));
 #if CAP_RGB
     pad_lights(0);
@@ -5148,7 +5216,7 @@ static void pal_sync(void)
  * pieced again on each new chord and the whole quilt stitched again at a new section. The fabrics lean green while the
  * Drone leads, orange while the Sequence does. Any knob, key or button brings the page straight back (and still does
  * its job). A picture, so the same fabrics on the light screen. quilt_ok: the host's tests keep it off unless asked. */
-#define QUILT_IDLE 10000u
+#define QUILT_IDLE 20000u /* (1.10: twenty seconds untouched, where 1.8's was ten) */
 static uint8_t quilt_ok = 1, quilt_on;
 static uint16_t quilt_b[64];                     /* a block: piece 3 bits, turn 2, fabrics a, b, c 3 bits each */
 static uint32_t quilt_rng, quilt_sig, quilt_chord, quilt_t;

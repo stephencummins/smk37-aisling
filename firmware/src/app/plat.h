@@ -30,6 +30,8 @@ uint32_t plat_keys(void);              /* held: bit k = key k (0 = F3) */
 int32_t plat_enc(int role);            /* detents since the last call, + = clockwise; EN_* */
 uint32_t plat_master(void);            /* MASTER pot, 0..4096 gain Q12 */
 uint32_t plat_master_raw(void);        /* the knob itself, 0..1023, before the curve (the USB link reports both) */
+void plat_master_set(uint32_t k10);    /* (SESH) a MASTER that is an encoder (the SMK-37's K1) put at a position, 0..1023, as
+                                        * if turned there; only called where CAP_FADERS is not 0 */
 void plat_leds(uint32_t buttons, uint32_t keys);   /* lit: bit B_*, bit key */
 void plat_glow(int on);                /* the unlit buttons glow dimly, readable in the dark (call before plat_leds) */
 void plat_play_red(int red);           /* PLAY lights green; red (its other LED) while recording (before plat_leds) */

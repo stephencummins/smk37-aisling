@@ -1,9 +1,9 @@
-# (1.8) the idle quilt: the Aisling page, 10 s untouched, the whole screen; a turn brings the page back (and does its job);
+# (1.8) the idle quilt: the Aisling page, 20 s untouched, the whole screen; a turn brings the page back (and does its job);
 # never on another page; off in every other script unless asked (`quilt 1`)
 quilt 1
 wait 300
 turn PRESET 3
-wait 9000
+wait 19000
 expect quilt 0
 wait 2000
 expect quilt 1
@@ -12,7 +12,7 @@ turn K2 1
 wait 200
 expect quilt 0
 tap ARP
-wait 12000
+wait 22000
 expect quilt 0
 tap HOME
 wait 200
