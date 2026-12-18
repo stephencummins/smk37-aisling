@@ -133,6 +133,11 @@ static void master_turn(int32_t d)
         master = master_curve(master_k10);
     }
 }
+void plat_master_set(uint32_t k10)               /* (SESH) K1 put at a position, as plat_fm1.c has it */
+{
+    master_k10 = k10 > 1023u ? 1023u : k10;
+    master = master_curve(master_k10);
+}
 #else
 uint32_t plat_master_raw(void) { return master >= 4092u ? 1023u : master / 4u; }
 #endif

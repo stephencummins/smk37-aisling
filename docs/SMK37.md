@@ -176,6 +176,15 @@ mix holds, and the screen names what it sets. The Atmosphere is on no fader: it 
 with the piece. Filter, Wet, Energy and Duck are not, on either bank or knob: they start in the middle each time the
 instrument is switched on.
 
+**Leading a session (SESH).** With the Elite seated as the lead on the SESH page, the page tells it how many
+musicians sit with it, and the faders become their volumes: the first fader the first who sat down, up to four. The
+screen says so, and FADER BANK's light is lit. FADER BANK then goes round three stops: the table, the mix, the master
+actions. Each fader moved is sent to the page (channel 16, CC 95 to 98, with MIDI out on), which sets that
+musician's volume, whatever they play through; a fader for an empty chair does nothing. K1 is still the Elite's own
+MASTER, and it is the lead's own volume on the page too (K1 turned is said on channel 16 as CC 99, and the page can
+put it somewhere the same way), so K1 and the four faders are the whole table's mixer. When the lead leaves the stage the faders are the mix
+again. Not yet in a release.
+
 **Not used yet:** the pitch and mod wheels and the pedal (read, with no job), KNOB
 BANK, the outer keys (C3 to E3 and G♯5 to C6), TRS MIDI out and Bluetooth.
 

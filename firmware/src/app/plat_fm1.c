@@ -27,6 +27,15 @@ static volatile uint32_t master_q12 = MASTER_START;
 static volatile uint16_t master_raw;                 /* the knob, 0..1023, before the curve */
 uint32_t plat_master(void) { return master_q12; }
 uint32_t plat_master_raw(void) { return master_raw; }
+#if AISLING_BOARD_SMK37
+static volatile uint32_t master_k10 = 0xFFFFu;       /* K1's position (main_fm1.c turns it; 0xFFFF: not started yet) */
+void plat_master_set(uint32_t k10)
+{
+    master_k10 = k10 > 1023u ? 1023u : k10;
+    master_raw = (uint16_t)master_k10;
+    master_q12 = master_curve(master_k10);
+}
+#endif
 
 #if AISLING_BOARD_SMK37
 /* LEDs on the SMK: one per button (the keys have none), by the HAL's button id through the panel map; the extras

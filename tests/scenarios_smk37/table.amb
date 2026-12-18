@@ -1,0 +1,82 @@
+# (SESH) the SMK-37 Elite leading a session: the SESH page says how many musicians sit with it (CC 94), and the faders
+# become their volumes, sent out on channel 16 as CC 95-98 (MIDI out on). FADER BANK goes round three stops while
+# there is a table; with no one left the faders are the mix again
+wait 300
+listen
+fader 0 500
+fader 1 500
+fader 2 500
+fader 3 500
+wait 100
+# no table: FADER BANK has two stops, and a fader is the mix
+tap FADER_BANK
+wait 50
+expect xlit 2
+tap FADER_BANK
+wait 50
+expect xlit 0
+# two musicians sit down: the faders are theirs
+midi BF 5E 02
+wait 100
+said the table's musicians
+# its light is lit, and steady
+expect xlit 2
+wait 300
+expect xlit 2
+fader 0 1023
+wait 100
+said MUSICIAN 1
+expect fxcclast 24447
+fader 1 0
+wait 100
+said MUSICIAN 2
+expect fxcclast 24576
+# the third chair is empty: its fader sends nothing
+fader 2 900
+wait 100
+expect fxcclast 24576
+# half way
+fader 0 512
+wait 100
+expect fxcclast 24384
+# FADER BANK: on to the mix, the master actions, and round to the table
+tap FADER_BANK
+wait 50
+said Drone, Sequence
+expect xlit 0
+tap FADER_BANK
+wait 50
+expect xlit 2
+tap FADER_BANK
+wait 50
+said the table's musicians
+# a third sits down: the faders stay where they were put, and the third chair's now speaks
+midi BF 5E 03
+wait 100
+fader 2 1023
+wait 100
+expect fxcclast 24959
+# K1 is MASTER: turned, its position is said (CC 99, 0..127 across its travel); a CC 99 in puts it there, not said back
+turn K1 1
+wait 100
+expect masterraw 836
+expect fxcclast 25448
+midi BF 63 40
+wait 100
+expect masterraw 516
+expect fxcclast 25448
+turn K1 -1
+wait 100
+expect masterraw 492
+expect fxcclast 25405
+expect fxcc 8
+# the table said again (the page reopened): MASTER is said again too
+midi BF 5E 03
+wait 100
+expect fxcclast 25405
+expect fxcc 9
+# everyone gets up: the mix again
+midi BF 5E 00
+wait 100
+said Drone, Sequence
+expect xlit 0
