@@ -177,7 +177,8 @@ with the piece. Filter, Wet, Energy and Duck are not, on either bank or knob: th
 instrument is switched on.
 
 **Leading a session (SESH).** With the Elite seated as the lead on the SESH page, the page tells it how many
-musicians sit with it, and the faders become their volumes: the first fader the first who sat down, up to four. The
+musicians sit with it, and the faders become their volumes: the first fader the leftmost of them in the page's pub, and so on to the right, up to four
+(the page decides whose each is; before 18 December 2026 it went by who sat down first). The
 screen says so, and FADER BANK's light is lit. FADER BANK then goes round three stops: the table, the mix, the master
 actions. Each fader moved is sent to the page (channel 16, CC 95 to 98, with MIDI out on), which sets that
 musician's volume, whatever they play through; a fader for an empty chair does nothing. K1 is still the Elite's own
