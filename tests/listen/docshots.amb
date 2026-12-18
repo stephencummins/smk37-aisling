@@ -65,9 +65,9 @@ shot screen-grid.png
 key w12 up
 release REC
 wait 300
-# (1.8) the idle quilt: the Aisling page, 10 s untouched
+# (1.8) the idle quilt: the Aisling page, 20 s untouched (10 before 1.10)
 quilt 1
-wait 11000
+wait 21000
 expect quilt 1
 shot screen-quilt.png
 quilt 0
