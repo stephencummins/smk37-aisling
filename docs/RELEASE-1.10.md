@@ -22,5 +22,4 @@ digits. Nothing saved changes, and every piece sounds as it did in 1.9.1.
 
 Installed on two FM-1s and an SMK-37 Elite on 18 December 2026, their saved bytes the same before and after, each
 playing again with no dropouts. On the Elite, the faders as the table's volumes and the steady FADER BANK light were
-tried by hand with the SESH page. K1 was set from a computer over MIDI and the Elite's level followed; turning K1 to
-move the lead's pint on the page was not confirmed by hand. The quilt's twenty seconds were not timed by eye.
+tried by hand with the SESH page, and so was K1 moving the lead's pint. The quilt's twenty seconds were not timed by eye.
