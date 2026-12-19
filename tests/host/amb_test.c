@@ -2244,6 +2244,44 @@ static void test_darbuka(void)
     printf("  darbuka: peaks alone %.2f, Duyek %.2f, Sofyan %.2f\n", (double)pk[0], (double)pk[1], (double)pk[2]);
 }
 
+/* The Darbuka in an aksak nine (en_bar 2): its own strokes, dum . tek . dum . tek tek ., in every bar, none off the
+ * eighths */
+static void test_darbuka_aksak(void)
+{
+    uint32_t got[64] = {0}, i, last = 0, b, miss = 0, odd = 0;
+    fresh();
+    shipped(6);
+    en_groove(0);
+    en_set(P_S2VOICE, EN_S2_DARB + 1);
+    en_bar(2);
+    en_play(1);
+    s2e_n = 0;
+    peak = 0.0f, bad = 0;
+    run(30.0f);
+    for (i = 0; i < s2e_n; i++)
+        if (s2e[i] >> 8 & 1u) {
+            const uint32_t at = s2e[i] >> 16;
+            b = at / 18u;
+            odd += at % 18u & 1u;
+            if (b > last)
+                last = b;
+            if (b < 64u)
+                got[b] |= 1u << at % 18u;
+        }
+    for (b = 1; b < last && b < 64u; b++)
+        miss += (got[b] & 0x5111u) != 0x5111u;
+    CHECK(last >= 6u && !miss && !odd, "test_darbuka_aksak: %u of %u bars without its strokes, %u off the eighths", miss,
+          last - 1u, odd);
+    CHECK(!bad && peak < 1.0f, "test_darbuka_aksak: out of bounds (peak %.2f, %d bad)", (double)peak, bad);
+    fresh();                                     /* (the bar is not fresh()'s to clear: sixteen again for the tests after) */
+    shipped(6);
+    en_bar(0);
+    en_play(1);
+    run(6.0f);
+    CHECK(en_bar_no == (en_bars - 1u) / 16u, "test_darbuka_aksak: sixteen again: bar %u after %u sixteenths", (unsigned)en_bar_no,
+          (unsigned)en_bars);
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -4190,6 +4228,7 @@ int main(void)
     test_bar_param();
     test_makam_tuning();
     test_darbuka();
+    test_darbuka_aksak();
     test_density_drift();
     {
         uint32_t ons;

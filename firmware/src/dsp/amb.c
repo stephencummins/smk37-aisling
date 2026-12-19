@@ -2371,6 +2371,15 @@ static const char DB_SOFYAN[][17] = {
     "D...T.k.D.d.T.k.",
 };
 #define DB_NSOFYAN (sizeof DB_SOFYAN / sizeof DB_SOFYAN[0])
+/* a bar of nine as an aksak (en_bar 2) on the Darbuka: dum . tek . dum . tek tek . (two, two, two and three), a
+ * stroke an eighth as the Bodhran's rows above, ka between as a player fills it */
+static const char DB_AKSAK[][10] = {
+    "D.T.D.TT.",
+    "DkTkD.TT.",
+    "D.TkDkTTk",
+    "D.T.d.TTk",
+};
+typedef char db_nine_rows[sizeof DB_AKSAK == sizeof BR_AKSAK ? 1 : -1];
 #define DB_GROOVE_VEL 0.5f
 #define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
 static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's) */
@@ -2409,7 +2418,7 @@ static void br_groove_step(int feel)
         if (!st)
             br_bar = (uint8_t)gr_rand((int)BR_NNINE);
         if (!(st & 1))
-            br_hit((bar_kind == 2 ? BR_AKSAK : BR_SLIP)[br_bar % BR_NNINE][st >> 1]);
+            br_hit((bar_kind == 2 ? par[P_S2VOICE] >= EN_S2_DARB ? DB_AKSAK : BR_AKSAK : BR_SLIP)[br_bar % BR_NNINE][st >> 1]);
         return;
     }
     if (!st) {
