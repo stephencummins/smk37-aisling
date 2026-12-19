@@ -5,6 +5,7 @@
  * The pieces (their recipes are the engine's, en_piece): each keeps its own settings as you leave it;
  * Tune and MIDI out are global. */
 #include "pack.h"
+#include <stddef.h>                            /* (size_t, offsetof: the device build has them from nowhere else) */
 project_t proj;
 uint8_t bank;
 static project_t proj_off;                       /* (packs) the other bank's project, as it was left */
