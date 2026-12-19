@@ -332,7 +332,8 @@ void en_param_text(int i, int v, char *b)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_S2VOICE)
         s = v == EN_NS2V ? "Bodh Reel" : v == EN_NS2V + 1 ? "Bodh Jig" : v == EN_S2_DARB ? "Darbuka" :
-            v == EN_S2_DARB + 1 ? "D. D\374yek" /* Düyek */ : v == EN_S2_DARB + 2 ? "D. Sofyan" : EN_SV_NAME[sv_of(1, v)];
+            v == EN_S2_DARB + 1 ? "D. D\374yek" /* Düyek */ : v == EN_S2_DARB + 2 ? "D. Sofyan" : v == EN_S2_DHOL ? "Dhol" :
+            v == EN_S2_DHOL + 1 ? "Dh. Chaal" : EN_SV_NAME[sv_of(1, v)];
     else if (i >= P_CR0 && i <= P_CR7)
         s = EN_NOTE_NAME[(unsigned)v < 12u ? v : 0];
     else if (i >= P_CQ0 && i <= P_CQ7)
@@ -559,7 +560,7 @@ void en_follow(int root, int kind) { post(C_FOLLOW, kind, root); }
 void en_hands(int on) { post(C_HANDS, on != 0, 0); }
 void en_voice(int layer, int v) { post(C_VOICE, layer & 3, v < 0 ? -1 : v); }
 void en_keys(int layer) { post(C_KEYS, (unsigned)layer < 3u ? layer : 0, 0); }
-void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 4 ? 1 : on, 0); }
+void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 5 ? 1 : on, 0); }
 void en_bar(int kind) { post(C_BAR, kind < 0 || kind > 2 ? 0 : kind, 0); }
 void en_perf(uint32_t f) { post(C_PERF, (int)(f & 0xFFu), 0); }
 void en_day(int p, int o) { post(C_DAY, p, o); }
@@ -1986,9 +1987,10 @@ static void ks2_strike(pluck_t *v, int16_t *line)
 #define BR_GAIN 1.8f
 #define BR_SLAP 15.0f                             /* (the slap, over the skin's) */
 static uint32_t br_rng = 0x41C64E6Du;            /* (its own dice: the voice changes the sound, never the piece) */
-static void br_strike(pluck_t *v, int darb)      /* (darb: the Darbuka, its skin an octave less a fourth higher) */
+static void br_strike(pluck_t *v, int darb)      /* (darb: 1 the Darbuka, its skin an octave less a fourth higher; 2 the
+                                                  * Dhol, its bass skin a little under the Bodhran's) */
 {
-    const float lo = darb ? 98.0f : 65.0f;
+    const float lo = darb == 2 ? 55.0f : darb ? 98.0f : 65.0f;
     float f = v->dt * EN_SR;
     while (f >= 2.0f * lo)
         f *= 0.5f;
@@ -2034,11 +2036,44 @@ static void db_metal(pluck_t *v, float shell, float ring, float modes, float hol
  * BR_SWISH the hand swept across the skin, a soft "shh" that comes in and goes, no tone at all */
 #define BR_EDGE 2.0f
 #define BR_SWISH 3.0f
+#define DH_BOTH 4.0f                              /* the Dhol's two sticks at once */
 /* The Darbuka's three, on the same model (the goblet drum of Turkish pop: louder, shorter, brighter): the tones its
  * dum, the palm on the middle of the skin, short and round; BR_EDGE's place its tek, the fingers at the rim: a high
  * ring and a bright crack; BR_SWISH's its ka, the other hand's lighter, drier tek */
 static void br_stroke(pluck_t *v, float tight, int darb)
 {
+    if (darb == 2) {                             /* the Dhol, a barrel drum with two skins and two sticks: the tones
+                                                  * its bass skin under the bent stick (dagga), deep, round and long;
+                                                  * BR_EDGE's place the treble skin under the cane (tilli), a high bright
+                                                  * crack; BR_SWISH's the same, lighter; DH_BOTH both at once ("dha"): the
+                                                  * bass's boom with the cane's crack over it */
+        const float a = v->amp;
+        if (tight >= DH_BOTH - 0.5f) {
+            v->amp = a * 1.15f;
+            v->ks_g = a * 1.5f;
+            v->adec = 1.0f - (1.0f - v->adec) * 0.7f;
+            v->edec = 0.9979f;                   /* (~11 ms) */
+            svf_coefs(v->c1, 3800.0f, 1.6f);
+        } else if (tight >= BR_EDGE - 0.5f) {
+            const float soft = tight >= BR_SWISH - 0.5f ? 0.6f : 1.0f;
+            v->dt *= 6.3f;                       /* (the treble skin, ~350 .. 700 Hz) */
+            v->amp = a * 0.38f * soft;
+            v->ks_g = a * 1.45f * soft;
+            v->adec = 1.0f - (1.0f - v->adec) * 7.0f;
+            v->edec = soft < 1.0f ? 0.9968f : 0.9976f;   /* (~7 ms, ~9 ms) */
+            svf_coefs(v->c1, soft < 1.0f ? 5200.0f : 4300.0f, 2.2f);
+        } else {
+            const float t = fm_clampf(tight, 0.0f, 1.0f);
+            v->dt *= 1.0f + 0.25f * t;
+            v->amp = a * 1.1f;
+            v->adec = 1.0f - (1.0f - v->adec) * (0.7f + 1.5f * t);
+            v->ks_g = a * (0.35f + 0.5f * t);
+            svf_coefs(v->c1, fm_clampf((1.2f + 3.0f * t) * v->cut * fx_swm, 250.0f, 3000.0f), 1.0f);
+        }
+        if (v->adec < 0.99f)
+            v->adec = 0.99f;
+        return;
+    }
     if (darb) {
         const float a = v->amp;
         if (tight >= BR_SWISH - 0.5f) {
@@ -2193,7 +2228,7 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
     if (v->voice == SV_PLUCK)
         ks_strike(v, ks_line[best]);
     else if (v->voice == SV_BODH) {
-        const int darb = l && par[P_S2VOICE] >= EN_S2_DARB;
+        const int darb = !l ? 0 : par[P_S2VOICE] >= EN_S2_DHOL ? 2 : par[P_S2VOICE] >= EN_S2_DARB;
         br_strike(v, darb);
         if (tight >= 1.5f)                       /* (SESH) the groove's edge or swish */
             br_stroke(v, tight, darb);
@@ -2425,6 +2460,26 @@ static const char DB_AKSAK[][10] = {
 };
 typedef char db_nine_rows[sizeof DB_AKSAK == sizeof BR_AKSAK ? 1 : -1];
 #define DB_GROOVE_VEL 0.5f
+/* The Dhol's: chaal, bhangra's beat, eight swung strokes a bar (the long and the short of each beat: sixteenths
+ * 0 3 4 7 8 11 12 15), the cane on all eight and the bass with it on the first, sixth and seventh: dha na na na na dha
+ * dha na. B both sticks, G the bass alone, N the cane, n a lighter one. A break at a phrase's end, a whole bar */
+static const char DH_CHAAL[][17] = {
+    "B..NN..nn..BB..N",
+    "B..NN..nn..BB..N",
+    "B..NN..nN..BB..N",
+    "B..NN.nnn..BB..N",
+    "B..NN..nn..BB.nN",
+    "B..NNG.nn..BB..N",
+};
+#define DH_NCHAAL (sizeof DH_CHAAL / sizeof DH_CHAAL[0])
+static const char DH_BREAK[][17] = {
+    "B..NN..nB..NB.NN",
+    "B..NB..NB..NBNnN",
+    "B.nNB.nNB..BB.BN",
+    "B..NN..nnNnNB.BB",
+};
+#define DH_NBREAK (sizeof DH_BREAK / sizeof DH_BREAK[0])
+#define DH_GROOVE_VEL 1.0f                       /* (the dhol leads the band) */
 #define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
 static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's) */
 static char br_q[3];                             /* the strokes waiting after this sixteenth's, br_gap apart */
@@ -2440,18 +2495,23 @@ static void br_hit(char c)
 {
     /* (either drum plays either's bars: a Bodhran given Duyek its low and high strokes, a Darbuka a reel's as dum,
      * tek and ka) */
-    static const char K[] = "LlHhesDdTk";
-    static const float T[2][10] = {{0.1f, 0.15f, 0.7f, 0.75f, BR_EDGE, BR_SWISH, 0.1f, 0.15f, 0.7f, 0.75f},
-                                   {0.1f, 0.2f, BR_EDGE, BR_SWISH, BR_EDGE, BR_SWISH, 0.1f, 0.2f, BR_EDGE, BR_SWISH}};
-    static const uint8_t V[2][10] = {{100, 70, 88, 56, 64, 72, 100, 70, 88, 56}, {100, 72, 88, 52, 70, 60, 100, 72, 90, 56}};
-    const int darb = par[P_S2VOICE] >= EN_S2_DARB;
+    static const char K[] = "LlHhesDdTkBGNn";
+    static const float T[3][14] = {
+        {0.1f, 0.15f, 0.7f, 0.75f, BR_EDGE, BR_SWISH, 0.1f, 0.15f, 0.7f, 0.75f, 0.1f, 0.15f, 0.7f, 0.75f},
+        {0.1f, 0.2f, BR_EDGE, BR_SWISH, BR_EDGE, BR_SWISH, 0.1f, 0.2f, BR_EDGE, BR_SWISH, 0.1f, 0.2f, BR_EDGE, BR_SWISH},
+        {0.1f, 0.3f, BR_EDGE, BR_SWISH, BR_EDGE, BR_SWISH, DH_BOTH, 0.2f, BR_EDGE, BR_SWISH, DH_BOTH, 0.15f, BR_EDGE, BR_SWISH}};
+    static const uint8_t V[3][14] = {{100, 70, 88, 56, 64, 72, 100, 70, 88, 56, 100, 70, 88, 56},
+                                     {100, 72, 88, 52, 70, 60, 100, 72, 90, 56, 100, 72, 90, 56},
+                                     {96, 70, 84, 56, 70, 56, 100, 72, 84, 56, 100, 84, 80, 54}};
+    static const float G[3] = {BR_GROOVE_VEL, DB_GROOVE_VEL, DH_GROOVE_VEL};
+    const int darb = par[P_S2VOICE] >= EN_S2_DHOL ? 2 : par[P_S2VOICE] >= EN_S2_DARB;
     int i;
     for (i = 0; K[i] && K[i] != c; i++)
         ;
     if (!c || !K[i])
         return;
     br_now = 1;
-    pluck_start(1, 36 + par[P_ROOT] % 12, (int)((float)V[darb][i] * (darb ? DB_GROOVE_VEL : BR_GROOVE_VEL) + 0.5f), 0, 0,
+    pluck_start(1, 36 + par[P_ROOT] % 12, (int)((float)V[darb][i] * G[darb] + 0.5f), 0, 0,
                 T[darb][i]);
     br_now = 0;
 }
@@ -2462,12 +2522,18 @@ static void br_groove_step(int feel)
         if (!st)
             br_bar = (uint8_t)gr_rand((int)BR_NNINE);
         if (!(st & 1))
-            br_hit((bar_kind == 2 ? par[P_S2VOICE] >= EN_S2_DARB ? DB_AKSAK : BR_AKSAK : BR_SLIP)[br_bar % BR_NNINE][st >> 1]);
+            br_hit((bar_kind == 2 ? par[P_S2VOICE] >= EN_S2_DARB && par[P_S2VOICE] < EN_S2_DHOL ? DB_AKSAK : BR_AKSAK : BR_SLIP)[br_bar % BR_NNINE][st >> 1]);
         return;
     }
     if (!st) {
-        br_bar = (uint8_t)gr_rand(feel == 3 ? (int)DB_NDUYEK : feel == 4 ? (int)DB_NSOFYAN : jig ? (int)BR_NJIG : (int)BR_NBARS);
+        br_bar = (uint8_t)gr_rand(feel == 5 ? 12 : feel == 3 ? (int)DB_NDUYEK : feel == 4 ? (int)DB_NSOFYAN : jig ? (int)BR_NJIG : (int)BR_NBARS);
         br_trip = (uint8_t)((bar & 3u) == 3u ? gr_rand(10) < 4 : gr_rand(10) < 1);   /* (a phrase's end: 4 in 10) */
+        if (feel == 5)                           /* (chaal: a break at most phrases' ends, never mid-phrase) */
+            br_trip = (uint8_t)((bar & 3u) == 3u && gr_rand(10) < 7);
+    }
+    if (feel == 5) {                             /* chaal: its bar, or at a phrase's end a break */
+        br_hit((br_trip ? DH_BREAK[br_bar % DH_NBREAK] : DH_CHAAL[br_bar % DH_NCHAAL])[st]);
+        return;
     }
     if (feel >= 3) {
         br_hit(br_trip && st >= 12 ? "kkkT"[st - 12] : (feel == 3 ? DB_DUYEK : DB_SOFYAN)[br_bar][st]);
@@ -2510,9 +2576,9 @@ static void br_trip_hit(void)                  /* the next waiting stroke (a tri
 
 static int s2_feel(void)                         /* the groove Sequence 2's knob asks for (0: none, its pattern) */
 {
-    static const uint8_t F[5] = {1, 2, 0, 3, 4}; /* (Bodh Reel, Bodh Jig, Darbuka, its Duyek, its Sofyan) */
+    static const uint8_t F[7] = {1, 2, 0, 3, 4, 0, 5}; /* (Bodh Reel, Bodh Jig, Darbuka, its Duyek, its Sofyan, Dhol, its chaal) */
     const int k = par[P_S2VOICE] - EN_NS2V;
-    return k >= 0 && k < 5 ? F[k] : 0;
+    return k >= 0 && k < 7 ? F[k] : 0;
 }
 static void seq_tick(void)                       /* a sixteenth: the sequences' steps, the repeats */
 {

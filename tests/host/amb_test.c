@@ -2276,6 +2276,56 @@ static void test_just(void)
     en_set(P_JUST, 0);
 }
 
+/* The Dhol (Sequence 2's knob, after the Darbuka's): alone it plays the pattern; with its chaal, the eight swung
+ * strokes every bar (sixteenths 0 3 4 7 8 11 12 15), whatever a variation or a phrase's break adds; the same from the
+ * page's groove (en_groove 5) on a Bodhran. Bounded throughout */
+static void test_dhol(void)
+{
+    static const char *const NM[2] = {"Dhol", "Dh. Chaal"};
+    float pk[2] = {0};
+    int k;
+    for (k = 0; k < 3; k++) {                    /* 0 the Dhol alone; 1 its knob's groove; 2 the page's, on a Bodhran */
+        uint16_t got[16] = {0};
+        uint32_t i, last = 0, b, miss = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_groove(0);
+        en_set(P_S2VOICE, k < 2 ? EN_S2_DHOL + k : 9);
+        if (k < 2) {
+            en_param_text(P_S2VOICE, EN_S2_DHOL + k, nm);
+            CHECK(!strcmp(nm, NM[k]), "test_dhol: the knob's name %s", nm);
+        }
+        en_play(1);
+        if (k == 2)
+            en_groove(5);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > last)
+                    last = b;
+                if (b < 16u)
+                    got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            }
+        if (last > 15u)
+            last = 15u;
+        for (b = 1; b < last; b++)
+            miss += (got[b] & 0x9999u) != 0x9999u;
+        CHECK(!bad && peak < 1.0f, "test_dhol: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        if (k)
+            CHECK(last >= 6u && !miss, "test_dhol: groove %d: %u of %u bars without the chaal's strokes", k, miss, last - 1u);
+        else
+            CHECK(s2e_n > 4u, "test_dhol: alone, the pattern did not play (%u events)", s2e_n);
+        if (k < 2)
+            pk[k] = peak;
+    }
+    printf("  dhol: peaks alone %.2f, chaal %.2f\n", (double)pk[0], (double)pk[1]);
+}
+
 /* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
  * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke once (0 8 12), whatever the dice add;
  * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
@@ -2660,9 +2710,14 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 15,   /* (SESH: the two grooves
-                                                  * after Sequence 2's Patch; then the Darbuka and its two) */
-                  "test_voices_listed: hi %d, %d (8, 15)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 17,   /* (SESH: the two grooves
+                                                  * after Sequence 2's Patch; then the Darbuka and its two; the
+                                                  * Dhol and its chaal) */
+                  "test_voices_listed: hi %d, %d (8, 17)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            en_param_text(P_S2VOICE, EN_S2_DHOL, t);
+            CHECK(!strcmp(t, "Dhol"), "test_voices_listed: seq2 voice %d %s (Dhol)", EN_S2_DHOL, t);
+            en_param_text(P_S2VOICE, EN_S2_DHOL + 1, t);
+            CHECK(!strcmp(t, "Dh. Chaal"), "test_voices_listed: seq2 voice %d %s (Dh. Chaal)", EN_S2_DHOL + 1, t);
             en_param_text(P_SVOICE, 3, t);
             CHECK(!strcmp(t, "Pulse"), "test_voices_listed: seq voice 3 %s (Pulse, kept)", t);
         }
@@ -4314,6 +4369,7 @@ int main(void)
     test_just();
     test_darbuka();
     test_darbuka_aksak();
+    test_dhol();
     test_density_drift();
     {
         uint32_t ons;

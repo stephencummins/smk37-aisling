@@ -51,8 +51,16 @@ tap SEQ
 wait 300
 expect view 4
 # (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's; then the Darbuka, and with its grooves, Duyek's
-# and Sofyan's: two turns back from Moog is the last, Sofyan
+# and Sofyan's; then the Dhol, and with its groove, the chaal: two turns back from Moog is the last, the chaal
 spin ALGO -2
+wait 300
+said VOICE Dh. Chaal
+expect par35 17
+spin ALGO -1
+wait 300
+said VOICE Dhol
+expect par35 16
+spin ALGO -1
 wait 300
 said VOICE D. Sofyan
 expect par35 15
@@ -80,11 +88,11 @@ spin ALGO -1
 wait 300
 said VOICE Bodhran
 expect par35 9
-spin ALGO 7
+spin ALGO 9
 wait 300
 said VOICE 2600
 expect par35 0
-spin ALGO -7
+spin ALGO -9
 wait 300
 said VOICE Bodhran
 expect par35 9

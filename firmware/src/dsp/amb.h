@@ -248,11 +248,13 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * voices batch: Pluck appended to both, so every saved value keeps its voice;
                                          * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,
                                          * Dulcimer, Sequence 2's 5 Sub and 6..9 the Harp .. Bodhran) */
-#define EN_NS2K (EN_NS2V + 5)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
+#define EN_NS2K (EN_NS2V + 7)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
                                          * reel's and a jig's (after the Patch, so every saved value keeps its voice);
                                          * then the Darbuka (the Bodhran's model as a goblet drum: dum, tek, ka), and
-                                         * the Darbuka with its groove, Duyek's and Sofyan's */
+                                         * the Darbuka with its groove, Duyek's and Sofyan's; then the Dhol (the same model as bhangra's barrel drum:
+                                         * a bass skin and a treble one), and the Dhol with its groove, the chaal */
 #define EN_S2_DARB (EN_NS2V + 2)        /* (the knob's first Darbuka) */
+#define EN_S2_DHOL (EN_NS2V + 5)        /* the Dhol alone (its pattern), then with its groove, the chaal */
 extern const char *const EN_SV_NAME[EN_NS2V];   /* all ten: 2600 .. Glass, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                                  * engine's own numbers) */
 /* (1.6) Patch, each family's last voice: a sound the player makes, 16 bytes a layer (0 the Drone, 1 the Sequence,
@@ -460,13 +462,13 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
 #define EN_NPIECES 8
 #define EN_NAIRS 8                             /* (AISLING) the airs (P_AIR), one a piece; EN_NAIRS + 1 the pack's,
                                                 * en_air_set */
-#define EN_LEVEL 6                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
+#define EN_LEVEL 7                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
                                                 * voice, a scale or a parameter is appended (never moved: a pack's
                                                 * numbers stay true). 1: AISLING 1.0's; 2: the Blues scale, the Slide,
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
                                                 * family's last voice; 4: the Chimes Atmosphere; 5: the Bar
                                                 * (P_BAR, a bar of nine); 6: the Turkish modes (Hicaz, Harm min, Rast,
-                                                * Ussak), the Darbuka and Just (P_JUST) */
+                                                * Ussak), the Darbuka and Just (P_JUST); 7: the Dhol and its chaal */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_recipe_apply(const uint8_t *pairs, int n, int16_t *par, uint16_t *pool);   /* (packs: a recipe as data) */

@@ -30,7 +30,7 @@ int main(int argc, char **argv)
     for (i = 0; i < P_NPARAMS; i++) {
         const en_param_t *p = en_param_info(i);
         char b[32];
-        int names = p->hi - p->lo <= 16 && p->hi > p->lo;
+        int names = p->hi - p->lo <= 24 && p->hi > p->lo;   /* (Sequence 2 has eighteen voices) */
         printf("%d %d %d %d \"%s\"", i, p->lo, p->hi, p->def, p->name);
         if (names) {                             /* (names: not every text a number; "2600" is a voice) */
             int nums = 0;

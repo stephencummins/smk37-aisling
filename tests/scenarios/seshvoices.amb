@@ -31,11 +31,12 @@ expect voice1 0
 midi B0 59 7F
 wait 50
 expect voice1 5
-# Sequence 2: the Bodhran (9); 16 is past its sixteen (11 and 12 the Bodhran's grooves, 13 to 15 the Darbuka and its two)
+# Sequence 2: the Bodhran (9); 18 is past its eighteen (11 and 12 the Bodhran's grooves, 13 to 15 the Darbuka and its
+# two, 16 and 17 the Dhol and its chaal)
 midi B0 5A 09
 wait 50
 expect voice3 9
-midi B0 5A 10
+midi B0 5A 12
 wait 50
 expect voice3 9
 # the Drone: the Choir (5); 7 is past its seven
