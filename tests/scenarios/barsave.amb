@@ -1,0 +1,26 @@
+# a save from 1.10 (format 3: no Bar) is brought forward, not thrown away: Skellig's Cutoff as it was left (43, the
+# recipe's 40), the format now 4, the Bar 0 (a bar of sixteen)
+storefile tests/host/proj-aisling-format3.bin
+reboot
+wait 500
+expect format 4
+expect piece 0
+expect par5 43
+expect par133 0
+expect playing 1
+# the Bar is a setting of the piece: set, saved, and there again after a restart
+link hello
+wait 50
+link set 133 2
+wait 50
+expect par133 2
+press SAVE
+wait 600
+release SAVE
+wait 40
+expect dirty 0
+reboot
+wait 500
+expect format 4
+expect par5 43
+expect par133 2

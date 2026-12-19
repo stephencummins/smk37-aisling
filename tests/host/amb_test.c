@@ -2103,6 +2103,42 @@ static void test_bar_nine(void)
           (unsigned)en_bar_no, (unsigned)en_bars);
 }
 
+/* (P_BAR) the bar as a setting of the piece: set, the bar is eighteen from the next bar line; a pack's recipe names it
+ * as any parameter (a value past its range clamped); back to 0, sixteen again */
+static void test_bar_param(void)
+{
+    static const uint8_t PAIRS[] = {P_BAR, 2, 0, P_TEMPO, 120, 0}, OVER[] = {P_BAR, 9, 0};
+    int16_t pp[P_NPARAMS];
+    uint16_t pool;
+    int kind;
+    CHECK(en_param_info(P_BAR)->lo == 0 && en_param_info(P_BAR)->hi == 2 && en_param_info(P_BAR)->def == 0,
+          "test_bar_param: the Bar's range and default");
+    for (kind = 1; kind <= 2; kind++) {
+        fresh();
+        shipped(6);
+        en_set(P_BAR, kind);
+        en_play(1);
+        run(40.0f);
+        CHECK(en_bars > 180u && en_bar_no == (en_bars - 1u) / 18u, "test_bar_param %d: bar %u after %u sixteenths", kind,
+              (unsigned)en_bar_no, (unsigned)en_bars);
+    }
+    fresh();
+    shipped(6);
+    en_set(P_BAR, 0);
+    en_play(1);
+    run(20.0f);
+    CHECK(en_bars > 90u && en_bar_no == (en_bars - 1u) / 16u, "test_bar_param: sixteen: bar %u after %u sixteenths",
+          (unsigned)en_bar_no, (unsigned)en_bars);
+    en_recipe_apply(PAIRS, 2, pp, &pool);
+    CHECK(pp[P_BAR] == 2 && pp[P_TEMPO] == 120, "test_bar_param: a recipe's Bar %d, Tempo %d", pp[P_BAR], pp[P_TEMPO]);
+    en_recipe_apply(OVER, 1, pp, &pool);
+    CHECK(pp[P_BAR] == 2, "test_bar_param: a recipe's Bar past its range: %d", pp[P_BAR]);
+    for (kind = 0; kind < EN_NPIECES; kind++) {
+        en_piece(kind, pp, &pool);
+        CHECK(!pp[P_BAR], "test_bar_param: %s's own Bar %d (0)", en_piece_name(kind), pp[P_BAR]);
+    }
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -4046,6 +4082,7 @@ int main(void)
     test_bouz_beat();
     test_bodhran_groove();
     test_bar_nine();
+    test_bar_param();
     test_density_drift();
     {
         uint32_t ons;

@@ -72,7 +72,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Noise width", 0, 100, 50}, {"Noise plate", 0, 100, 50}, {"Noise echo", 0, 100, 50}, {"Atmos width", 0, 100, 20},
     {"Noise LFO", 0, 100, 0}, {"Arc", 0, 100, 0},
     {"Atmos rate", 0, 100, 30}, {"Atmos intro", 0, 64, 0}, {"Bridge", 0, 100, 40}, {"Memory", 0, 100, 50},
-    {"Ornament", 0, 100, 30}, {"Lead air", 0, EN_NAIRS + 1, 0},
+    {"Ornament", 0, 100, 30}, {"Lead air", 0, EN_NAIRS + 1, 0}, {"Bar", 0, 2, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -4732,6 +4732,9 @@ static void apply(int p, int v)
         ofs_sum(p);
     v = pe(p);                                   /* (as the master actions move it) */
     switch (p) {
+    case P_BAR:                                  /* the piece's bar, from the next bar line (tick), as en_bar's */
+        bar_want = (uint8_t)par[p];
+        break;
     case P_CHORD:
         en14_chord_set = (float)(v * v) * 0.0001f;
         chord_vol = en14_chord_set * en14_th_dr;

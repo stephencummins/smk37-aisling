@@ -370,4 +370,4 @@ expect undo 1
 
 # and none of it was saved
 expect store_writes 0
-expect format 3
+expect format 4

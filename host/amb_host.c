@@ -1699,6 +1699,13 @@ int main(int argc, char **argv)
                 return 2;
             }
             plat_store_save(OBJ_PROJ, fb, (uint32_t)got);
+        } else if (!strcmp(cmd, "storedump")) {  /* the saved project out to a file (a fixture for a later format) */
+            FILE *f = store_len[OBJ_PROJ] > 0 ? fopen(a, "wb") : NULL;
+            if (!f || fwrite(store[OBJ_PROJ], 1, (size_t)store_len[OBJ_PROJ], f) != (size_t)store_len[OBJ_PROJ]) {
+                printf("line %d: nothing saved, or no file %s\n", lineno, a);
+                return 2;
+            }
+            fclose(f);
         } else if (!strcmp(cmd, "orphans")) {   /* (BERLIN) every knob on every page the buttons reach changes the
                                                   * sound or the MIDI, its lowest against its highest (alone in a
                                                   * scenario: it leaves the engine reset) */

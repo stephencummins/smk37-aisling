@@ -146,12 +146,51 @@ static int project_check(const project_t *x)    /* (not: the recipes again) */
             return 0;
     return 1;
 }
+/* a save in format 3 (1.6 to 1.10: one parameter fewer, the Bar) brought forward where it lies: each part moved up
+ * to its new place, the last first (nothing read after it is written over), every Bar 0, a bar of sixteen */
+typedef struct {
+    int16_t par[P_BAR];
+    uint16_t pool;
+    uint8_t pings[EN_SEQ_N], pings_ok, screen;
+} slot3_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[P_BAR];
+    uint16_t pool;
+    uint8_t leds, piece, screen, evbars;
+    slot3_t slot[NPIECES];
+    uint8_t light, bank, rsv[14];
+} project3_t;
+_Static_assert(P_BAR + 1 == P_NPARAMS, "format 3 is the parameters but the last, the Bar");
+_Static_assert(sizeof(project3_t) == 3112u && sizeof(slot3_t) == 352u, "format 3's own sizes, as 1.10 saved them");
+_Static_assert(sizeof(project3_t) <= sizeof(project_t), "a format 3 save is brought forward where it lies");
+static void from_format3(project_t *x)
+{
+    uint8_t *b = (uint8_t *)x;
+    const size_t stail = sizeof(slot3_t) - offsetof(slot3_t, pool);
+    int i;
+    memmove(b + offsetof(project_t, light), b + offsetof(project3_t, light), sizeof(project3_t) - offsetof(project3_t, light));
+    for (i = NPIECES - 1; i >= 0; i--) {
+        uint8_t *to = b + offsetof(project_t, slot) + (size_t)i * sizeof(slot_t);
+        const uint8_t *from = b + offsetof(project3_t, slot) + (size_t)i * sizeof(slot3_t);
+        memmove(to + offsetof(slot_t, pool), from + offsetof(slot3_t, pool), stail);
+        memmove(to, from, sizeof(int16_t) * P_BAR);
+        x->slot[i].par[P_BAR] = 0;
+    }
+    memmove(b + offsetof(project_t, pool), b + offsetof(project3_t, pool),
+            offsetof(project3_t, slot) - offsetof(project3_t, pool));
+    x->par[P_BAR] = 0;
+    x->format = PROJ_FORMAT;
+}
+
 static int load_of(uint32_t obj, int b, project_t *x)   /* bank b's project from flash: 0, or its recipes: -1 */
 {
     static project_t buf;
     int n, i;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(obj, &buf, sizeof buf);
+    if (n == (int)sizeof(project3_t) && buf.magic == PROJ_MAGIC && buf.format == 3u)
+        from_format3(&buf), n = (int)sizeof buf;
     if (n == (int)sizeof buf && buf.magic == PROJ_MAGIC && buf.format == PROJ_FORMAT) {
         *x = buf;
         pars_clamp(x->par);                      /* (the ranges as they are now) */

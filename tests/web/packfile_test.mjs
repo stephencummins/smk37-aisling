@@ -35,7 +35,7 @@ const CASES = {
   "an air's note of no length": vary((b) => { b[air + airN] = 0; }),
   "an air's note too high": vary((b) => { b[air] = 60; }),
   "an air's note too low": vary((b) => { b[air] = 256 - 30; }),
-  "a parameter the engine has not": vary((b) => { b[pairs] = 133; }),
+  "a parameter the engine has not": vary((b) => { b[pairs] = 134; }),
   "the air as a parameter": vary((b) => { b[pairs] = 132; }),
   "more pairs than there are": vary((b) => { b[first + 18] = 250; }),
   "too big": (() => { const b = new Uint8Array(4000); b.set(good); b[8] = 4000 & 255; b[9] = 4000 >> 8; return b; })(),

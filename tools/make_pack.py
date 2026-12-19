@@ -103,11 +103,14 @@ def build(src):
     idx = {n: i for i, n in enumerate(names)}
     patched = any(pc.get("patch") for pc in src["pieces"])
     chimes = any(str(pc["recipe"].get("NCHAR", "")).lower() in ("chimes", "9") for pc in src["pieces"])
-    need = int(src.get("level", 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
+    barred = any(str(pc["recipe"].get("BAR", "0")) not in ("0", "") for pc in src["pieces"])
+    need = int(src.get("level", 5 if barred else 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
     if patched and need < 3:
         sys.exit("a pack with patches is level 3 (AISLING 1.6)")
     if chimes and need < 4:
         sys.exit("a pack with the Chimes Atmosphere is level 4")   # (an older engine would play None in its place)
+    if barred and need < 5:
+        sys.exit("a pack with a bar of nine is level 5")   # (an older engine has no such parameter)
     if need > level:
         sys.exit("the pack asks for engine level %d; this engine is level %d" % (need, level))
     pieces = src["pieces"]

@@ -115,6 +115,9 @@ enum {
     P_AIR,                                         /* (AISLING, format 3) the piece's air: the Lead's theme, the opening
                                                     * of an air from O'Neill's (1..EN_NAIRS, the pieces' order); 0 none,
                                                     * the Lead's own */
+    P_BAR,                                         /* (AISLING 1.11, format 4) the piece's bar (en_bar): 0 sixteen
+                                                    * sixteenths, 1 nine eighths in threes (a slip jig), 2 nine eighths
+                                                    * as two, two, two and three (an aksak); taken at the next bar line */
     P_NPARAMS
 };
 #define P_MW1 P_SWEEP                              /* (the Sequence's Width is its Sweep: one parameter) */
@@ -442,7 +445,7 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
 #define EN_NPIECES 8
 #define EN_NAIRS 8                             /* (AISLING) the airs (P_AIR), one a piece; EN_NAIRS + 1 the pack's,
                                                 * en_air_set */
-#define EN_LEVEL 4                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
+#define EN_LEVEL 5                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
                                                 * voice, a scale or a parameter is appended (never moved: a pack's
                                                 * numbers stay true). 1: AISLING 1.0's; 2: the Blues scale, the Slide,
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
