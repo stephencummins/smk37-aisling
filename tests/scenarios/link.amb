@@ -28,15 +28,15 @@ link hello
 expect linkon 1
 expect linkhellos 1
 expect lhello0 1
-expect lhello1 4
-expect lproj 3132
-expect lslot 354
-expect lpars 134
+expect lhello1 5
+expect lproj 3148
+expect lslot 356
+expect lpars 135
 expect lhello8 8
 said EDITOR
 wait 700
 expect linkstates >3
-expect linkvals 148
+expect linkvals 149
 expect lstatelen 35
 expect lfx 0
 expect lview 0
@@ -172,12 +172,12 @@ expect linkack 0
 
 # --- reading: all there, and the sum right
 linkread 2
-expect lread 354
+expect lread 356
 linkkeep
 linkread 2
 expect lsame 1
 linkread 0
-expect lread 3132
+expect lread 3148
 linkread 77
 expect linkack 5
 expect lread 0
@@ -200,8 +200,8 @@ expect linkack 1
 linkread 0
 linkkeep
 mark
-linkpoke 276 0
-linkpoke 277 0
+linkpoke 278 0
+linkpoke 279 0
 linkwrite 0
 expect linkack 2
 expect marked 0
@@ -278,7 +278,7 @@ expect lflags 0
 
 # --- a backup back, exactly: what's in flash, read and written back byte for byte, only at rest
 linkread 9
-expect lread 3132
+expect lread 3148
 linkkeep
 link set 5 66
 linkwrite 9
@@ -295,10 +295,10 @@ linkwrite 9
 expect linkack 2
 expect store_writes 3
 linkread 9
-expect lread 3132
+expect lread 3148
 linkkeep
-linkpoke 276 0
-linkpoke 277 0
+linkpoke 278 0
+linkpoke 279 0
 linkwrite 9
 expect linkack 2
 expect store_writes 3

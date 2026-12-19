@@ -41,6 +41,7 @@ enum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MO
                        * whose notes are a major's and a minor's, tuned as a makam's are, EN_MODE_CENTS) */
 extern const char *const EN_MODE_NAME[EN_NMODES];
 extern const uint16_t EN_MODE_POOL[EN_NMODES];
+extern const int8_t EN_JUST_CENTS[12];           /* (P_JUST) each semitone over the root, in cents off equal temperament */
 extern const int8_t EN_MODE_CENTS[EN_NMODES][12];   /* a mode's tuning: each semitone over the root, in cents off equal
                                                     * temperament (all 0 but a makam's: no other mode's pitch moves) */
 extern const char *const EN_NOTE_NAME[12];
@@ -126,6 +127,9 @@ enum {
     P_BAR,                                         /* (AISLING 1.11, format 4) the piece's bar (en_bar): 0 sixteen
                                                     * sixteenths, 1 nine eighths in threes (a slip jig), 2 nine eighths
                                                     * as two, two, two and three (an aksak); taken at the next bar line */
+    P_JUST,                                        /* (AISLING 1.11, format 5) Just: 0 equal temperament, 1 every note of
+                                                    * the mode tuned to the root (the drone) in just intonation, 5-limit
+                                                    * ratios (EN_JUST_CENTS); the makams keep their own tuning */
     P_NPARAMS
 };
 #define P_MW1 P_SWEEP                              /* (the Sequence's Width is its Sweep: one parameter) */
@@ -462,7 +466,7 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
                                                 * family's last voice; 4: the Chimes Atmosphere; 5: the Bar
                                                 * (P_BAR, a bar of nine); 6: the Turkish modes (Hicaz, Harm min, Rast,
-                                                * Ussak) and the Darbuka */
+                                                * Ussak), the Darbuka and Just (P_JUST) */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_recipe_apply(const uint8_t *pairs, int n, int16_t *par, uint16_t *pool);   /* (packs: a recipe as data) */

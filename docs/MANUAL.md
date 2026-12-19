@@ -122,7 +122,7 @@ second.
 | REC | A tap: hold (the echo and the cloud repeat what they hold). Held: the effects grid |
 | EDIT | A tap: the Chords page. Held: the next chord, on the next bar. Held on (1.5 s): new chords |
 | SEL | A tap: PERFORM; another tap: back to the page you came from. Held: **Lock** (the sequences stop varying, each pass as the last, until SEL is held again; not saved) |
-| HOME | The Aisling page; again, the Key page. Held on (1.5 s): a shake of every layer. Held, with OCT− or OCT+: undo or redo |
+| HOME | The Aisling page; again, the Key page; again, Bar & Just. Held on (1.5 s): a shake of every layer. Held, with OCT− or OCT+: undo or redo |
 | ENV | The Drone; again, its sound page; again, its Move page |
 | ARP | The Sequence; again, its sound page; again, its Repeats; again, its Move page |
 | LFO | The Lead; again, its sound page; again, its style page; again, its Move page |
@@ -561,6 +561,15 @@ the scale), **Diatonic** moves it by scale steps (it stays in the scale) and **B
 chord changes under it). The screen shows the key large, its notes, and the scale on a keyboard of two octaves from C3: the notes
 in the scale lit green, the root's in the Drone's green, a bar on each note the Drone is playing (since 1.8). Turn
 Root or Mode and the keyboard shows the new scale at once.
+
+**HOME a third time: Bar & Just** (since 1.11). **Bar**: **4/4** (sixteen sixteenths, as every piece before), **Slip
+jig** (nine eighths in threes) or **Aksak** (nine eighths as two, two, two and three, the Turkish limping bar); it
+changes at the next bar line. **Just** (just intonation, tuning by simple ratios): **Off**, the usual equal
+temperament (twelve equal semitones), or **On**, every note of the mode tuned to the key's root, where the drone
+sits, by 5-limit ratios (fifth 3/2, major third 5/4, minor third 6/5 and so on), so the notes ring still against
+the drone instead of beating (a slow wobble). The home chord is sweeter; a chord a step above it (E minor in
+D) has a fifth a little flat, as a fixed-tuned instrument would. The makams (Hicaz, Rast, Uşşak) keep their own
+tuning either way. Both are saved with each piece, and a pack can set them (`"BAR"`, `"JUST"`).
 
 **ENV: Drone:** Pedal (the root an octave under), Reso (on Choir: how sharp its formants are, too), Phaser,
 Attack. **Its sound:** Colour (darker or brighter, and the voices' detune; on Choir its vowel), Release, Reverb,

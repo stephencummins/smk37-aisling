@@ -112,11 +112,13 @@ def build(src):
     barred = any(str(pc["recipe"].get("BAR", "0")) not in ("0", "") for pc in src["pieces"])
     turk_m = ("hicaz", "harm min", "rast", "ussak", "11", "12", "13", "14")   # (level 6: the Turkish modes, the Darbuka)
     turk_v = ("darbuka", "d. duyek", "d. sofyan", "13", "14", "15")
-    turkish = any(str(pc["recipe"].get("MODE", "")).lower() in turk_m or str(pc["recipe"].get("S2VOICE", "")).lower() in turk_v
+    turkish = any(plain(str(pc["recipe"].get("MODE", ""))).lower() in turk_m
+                  or plain(str(pc["recipe"].get("S2VOICE", ""))).lower() in turk_v
+                  or str(pc["recipe"].get("JUST", "0")).lower() not in ("0", "", "off")   # (level 6 too: Just)
                   for pc in src["pieces"])
     need = int(src.get("level", 6 if turkish else 5 if barred else 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
     if turkish and need < 6:
-        sys.exit("a pack with a Turkish mode or the Darbuka is level 6")   # (an older engine would clamp them to the Blues, a jig)
+        sys.exit("a pack with a Turkish mode, the Darbuka or Just is level 6")   # (an older engine would clamp them to the Blues, a jig)
     if patched and need < 3:
         sys.exit("a pack with patches is level 3 (AISLING 1.6)")
     if chimes and need < 4:

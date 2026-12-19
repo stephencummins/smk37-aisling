@@ -2193,6 +2193,53 @@ static void test_makam_tuning(void)
           (unsigned)EN_MODE_POOL[MODE_HICAZ], (unsigned)EN_MODE_POOL[MODE_HARM_MIN]);
 }
 
+/* (P_JUST) Just: off, every pitch equal temperament; on, each semitone over the root by the just table's cents, in any
+ * mode but a makam, which keeps its own; following the root; off again, as it was. Saved as a piece's setting. */
+static void test_just(void)
+{
+    static const int MODES[] = {MODE_DORIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_HICAZ};
+    int i, r, pc;
+    char b[16];
+    CHECK(en_param_info(P_JUST)->lo == 0 && en_param_info(P_JUST)->hi == 1 && en_param_info(P_JUST)->def == 0,
+          "test_just: Just 0..1, default off");
+    en_param_text(P_JUST, 1, b);
+    CHECK(!strcmp(b, "On"), "test_just: on reads %s", b);
+    en_param_text(P_BAR, 2, b);
+    CHECK(!strcmp(b, "Aksak"), "test_just: the Bar's aksak reads %s", b);
+    CHECK(!EN_JUST_CENTS[0] && EN_JUST_CENTS[7] == 2 && EN_JUST_CENTS[4] == -14 && EN_JUST_CENTS[10] == -4,
+          "test_just: the fifth +2, the third -14, the minor seventh -4");
+    for (i = 0; i < (int)(sizeof MODES / sizeof MODES[0]); i++)
+        for (r = 0; r < 12; r += 7) {
+            const int m = MODES[i];
+            fresh();
+            en_set(P_ROOT, r);
+            en_set(P_MODE, m);
+            en_set(P_JUST, 1);
+            run(0.05f);
+            for (pc = 0; pc < 12; pc++) {
+                const float n = (float)(48 + r + pc), hz = en_note_hz(n);
+                const float et = 440.0f * powf(2.0f, (n - 69.0f) / 12.0f);
+                const float cents = 1200.0f * log2f(hz / et);
+                const float want = (float)(m == MODE_HICAZ ? EN_MODE_CENTS[m][pc] : EN_JUST_CENTS[pc]);
+                CHECK(fabsf(cents - want) < 0.6f, "test_just: %s on %d, %d over: %.1f cents, not %.0f", EN_MODE_NAME[m], r, pc,
+                      (double)cents, (double)want);
+            }
+            en_set(P_JUST, 0);
+            run(0.05f);
+            if (m != MODE_HICAZ)
+                CHECK(fabsf(1200.0f * log2f(en_note_hz(52.0f + (float)r) / en_note_hz(48.0f + (float)r)) - 400.0f) < 0.05f,
+                      "test_just: off again, the third still moved");
+        }
+    fresh();                                     /* the third over D, just: 5/4 */
+    en_set(P_ROOT, 2);
+    en_set(P_MODE, MODE_MIXOLYDIAN);
+    en_set(P_JUST, 1);
+    run(0.05f);
+    CHECK(fabsf(en_note_hz(66.0f) / en_note_hz(62.0f) - 1.25f) < 0.0005f, "test_just: D to F# %.4f, not 5/4",
+          (double)(en_note_hz(66.0f) / en_note_hz(62.0f)));
+    en_set(P_JUST, 0);
+}
+
 /* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
  * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke once (0 8 12), whatever the dice add;
  * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
@@ -4227,6 +4274,7 @@ int main(void)
     test_bar_nine();
     test_bar_param();
     test_makam_tuning();
+    test_just();
     test_darbuka();
     test_darbuka_aksak();
     test_density_drift();

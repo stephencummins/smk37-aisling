@@ -33,6 +33,11 @@ const uint16_t EN_MODE_POOL[EN_NMODES] = {
  * From the 53-comma theory's steps (Rast 0 204 385 498 702 906 1087, Ussak 0 181 294 498 702 792 996, Hicaz 0 113 385
  * 498 702 792 996), but Ussak's second lower than the theory's, as it is played (about a third of a tone under the
  * major second), and Hicaz's second and third only part of the way, since its pieces have chords. By ear from here. */
+/* (P_JUST) just intonation against the root, where the drone sits: each semitone over it as a 5-limit ratio, in cents
+ * off equal temperament (rounded): 16/15 9/8 6/5 5/4 4/3 45/32 3/2 8/5 5/3 16/9 15/8. So every note of the mode is
+ * still against the drone (the minor seventh 16/9, a fourth over the fourth, so the chord on it has a true fifth).
+ * Asked for on Reddit by a drone player, December 2026. */
+const int8_t EN_JUST_CENTS[12] = {0, 12, 4, 16, -14, -2, -10, 2, 14, -16, -4, -12};
 const int8_t EN_MODE_CENTS[EN_NMODES][12] = {
     [MODE_HICAZ] = {0, 8, 0, 0, -12, -2, 0, 2, -4, 0, -4, 0},
     [MODE_RAST] = {0, 0, 4, 0, -15, -2, 0, 2, 0, 6, 0, -13},
@@ -83,7 +88,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Noise width", 0, 100, 50}, {"Noise plate", 0, 100, 50}, {"Noise echo", 0, 100, 50}, {"Atmos width", 0, 100, 20},
     {"Noise LFO", 0, 100, 0}, {"Arc", 0, 100, 0},
     {"Atmos rate", 0, 100, 30}, {"Atmos intro", 0, 64, 0}, {"Bridge", 0, 100, 40}, {"Memory", 0, 100, 50},
-    {"Ornament", 0, 100, 30}, {"Lead air", 0, EN_NAIRS + 1, 0}, {"Bar", 0, 2, 0},
+    {"Ornament", 0, 100, 30}, {"Lead air", 0, EN_NAIRS + 1, 0}, {"Bar", 0, 2, 0}, {"Just", 0, 1, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -342,6 +347,10 @@ void en_param_text(int i, int v, char *b)
         s = v ? "Pattern" : "Auto";
     else if (i == P_SEQGRID)
         s = v ? "16ths" : "8ths";
+    else if (i == P_JUST)
+        s = ONOFF[v ? 1 : 0];
+    else if (i == P_BAR)                         /* (sixteen sixteenths; nine eighths in threes; 2+2+2+3) */
+        s = v == 2 ? "Aksak" : v ? "Slip jig" : "4/4";
     else if (i == P_TAPAT || i == P_TAPBT)
         s = ETIME_NAME[(unsigned)v < 6u ? v : 0];          /* the echo's times: 1/8 .. 1 bar */
     else if (i == P_TRANS)
@@ -722,15 +731,19 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
 static float rel(int p) { return (float)par[p] * 0.02f; }   /* a sound page's value, -1 .. +1 */
 
 /* A makam's tuning (EN_MODE_CENTS): each semitone over the root moved by its cents; a pitch between two (a slide, a
- * vibrato) by its share of each, so nothing steps. Any other mode: not looked at, every pitch as it ever was. */
+ * vibrato) by its share of each, so nothing steps. Any other mode: with Just on (P_JUST) the just table's cents, else
+ * not looked at, every pitch as it ever was. (A makam keeps its own tuning, Just or not.) */
 static float tun[13];                           /* (semitones; [12] the root's again) */
 static uint8_t tun_on;
 static void tun_set(int m)
 {
     int i;
+    int own = 0;
     tun_on = 0;
+    for (i = 0; i < 12; i++)
+        own |= (unsigned)m < EN_NMODES && EN_MODE_CENTS[m][i];
     for (i = 0; i < 12; i++) {
-        const int c = (unsigned)m < EN_NMODES ? EN_MODE_CENTS[m][i] : 0;
+        const int c = own ? EN_MODE_CENTS[m][i] : par[P_JUST] ? EN_JUST_CENTS[i] : 0;
         tun[i] = (float)c * 0.01f;
         tun_on |= (uint8_t)(c != 0);
     }
@@ -4949,6 +4962,7 @@ static void apply(int p, int v)
     case P_EWIDTH: ec_wide = (float)v * 0.02f; break;   /* the heads' spread: 0 mono, 1 (50), 2 wide */
     case P_TUNE: tunefac = fm_exp2f((float)v * (1.0f / 1200.0f)); break;
     case P_MODE: tun_set(v); break;
+    case P_JUST: tun_set(par[P_MODE]); break;
     case P_TEMPO:
         tempo_set();
         echo_time();

@@ -2,7 +2,7 @@
 # (1.8: only the pages that don't say it already: Key, Pattern, Chords, PERFORM, the Set list)
 wait 300
 expect view 0
-expect pagedots 2
+expect pagedots 3
 expect pagedot 0
 expect flash 0
 tap HOME
@@ -11,6 +11,12 @@ expect view 18
 expect pagedot 1
 expect flash 1
 wait 1000
+expect flash 0
+tap HOME
+wait 40
+# (1.11) HOME a third time: the Bar and Just; it says its name, top right, so no flash
+expect view 28
+expect pagedot 2
 expect flash 0
 tap HOME
 wait 40
