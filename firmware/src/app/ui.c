@@ -3203,7 +3203,7 @@ static void harp_wood(int32_t dx, int32_t dy, int a)
                    edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a);
     const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
     int32_t x, y;
-    if (!hp_ok)
+    if (hp_ok != 1)
         harp_init();
     cv_round(ox + 4, oy + 104, 68, 6, 2, wood);                      /* the foot, its step */
     cv_rect(ox + 6, oy + 104, 64, 1, hi);
@@ -3244,6 +3244,58 @@ static void harp_wood(int32_t dx, int32_t dy, int a)
     for (y = 0; y < 3; y++)                                          /* (and three across the foot) */
         cv_rect(ox + 23 + y * 14, oy + 106, 2, 2, gilt);
 }
+/* (1.11) a piece whose drum is the Darbuka: the five layers on a kanun stood on end in the harp's place, its slanted
+ * peg board at the top (the Sequence's sixteen beads along it), the strings down to the bridge on its skin, Sequence 2's
+ * sixteen studs along its foot. The harp's tables, filled for it (hp_ok 3) */
+static int32_t kn_top(int32_t x) { return 6 + ((x < 10 ? 10 : x > 78 ? 78 : x) - 10) * 30 / 68; }   /* the box's top edge at x */
+static void kanun_init(void)
+{
+    int i;
+    for (i = 0; i < HARP_W; i++)
+        neck_y[i] = (uint8_t)kn_top(i);          /* (the strings from under the peg board) */
+    for (i = 0; i < BEAD_N; i++) {
+        bead_x[i] = stud_x[i] = (uint8_t)(14 + i * 4);
+        bead_y[i] = (uint8_t)(kn_top(bead_x[i]) - 3);
+        stud_y[i] = 101;
+    }
+    for (i = 0; i < 5; i++)
+        str_b[i] = 86;                           /* (to the bridge) */
+    hp_ok = 3;
+}
+static void kanun_wood(int32_t dx, int32_t dy, int a)
+{
+    const uint16_t w0 = mix(K_BG, K_ACC, 10), wood = mix(K_BG, w0, a), hi = mix(K_BG, mix(w0, K_TEXT, 5), a),
+                   edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a),
+                   face = mix(K_BG, mix(K_BG, K_ACC, 2), a), skin = mix(K_BG, mix(K_BG, K_TEXT, 3), a);
+    const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
+    int32_t x, k;
+    if (hp_ok != 3)
+        kanun_init();
+    for (x = 10; x < 78; x++) {                                      /* the box: its face, under a peg board along the top */
+        const int32_t t = kn_top(x);
+        cv_rect(ox + x, oy + t + 6, 1, 78 - t - 6, face);
+        cv_rect(ox + x, oy + t, 1, 6, wood);
+        cv_rect(ox + x, oy + t, 1, 1, hi);
+        cv_rect(ox + x, oy + t + 5, 1, 1, edge);
+        if (!(x & 3) && x > 11 && x < 77)                            /* the mandals, little levers under it */
+            cv_rect(ox + x, oy + t + 7, 1, 2, gilt);
+    }
+    cv_rect(ox + 10, oy + 6, 3, 92, wood), cv_rect(ox + 10, oy + 6, 1, 92, hi);      /* its two sides */
+    cv_rect(ox + 75, oy + 36, 3, 62, wood), cv_rect(ox + 77, oy + 36, 1, 62, edge);
+    cv_rect(ox + 13, oy + 78, 62, 20, skin);                         /* the skin, the bridge standing on it */
+    cv_rect(ox + 13, oy + 78, 62, 1, edge);
+    cv_rect(ox + 16, oy + 86, 56, 2, wood), cv_rect(ox + 16, oy + 86, 56, 1, hi);
+    for (k = 0; k < 5; k++)
+        cv_rect(ox + 19 + k * 12, oy + 88, 2, 3, wood);
+    for (k = 0; k < 2; k++) {                                        /* two rosettes, clear of the strings */
+        const int32_t cx = ox + (k ? 70 : 17), cy = oy + (k ? 56 : 34);
+        cv_round(cx - 3, cy - 3, 7, 7, 3, gilt);
+        cv_round(cx - 1, cy - 1, 3, 3, 1, face);
+    }
+    cv_round(ox + 8, oy + 98, 72, 7, 2, wood);                       /* the foot */
+    cv_rect(ox + 10, oy + 98, 68, 1, hi);
+    cv_rect(ox + 10, oy + 104, 68, 1, edge);
+}
 /* a string of it, still: dark its length, lit from the soundboard up as far as f (0..1), a pin at each end */
 static void harp_string(int32_t dx, int32_t dy, int i, float f, uint16_t dark, uint16_t lit, uint16_t pin)
 {
@@ -3268,7 +3320,10 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
     const uint16_t pin = mix(mix(K_BG, K_ACC, 10), K_TEXT, 10);
     const int lay = oct_layer(ui.view);
     int i, l, shaking = 0;
-    harp_wood(0, 0, 16);
+    if (en_voice_now(3) >= EN_S2_DARB)           /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
+        kanun_wood(0, 0, 16);
+    else
+        harp_wood(0, 0, 16);
     ph++;
     for (i = 0; i < 5; i++) {
         const int32_t x = HARP_X + str_x(i), y0 = HARP_Y + neck_y[str_x(i)] + 6, y1 = HARP_Y + str_y1(i), len = y1 - y0;
@@ -3283,7 +3338,7 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
             nw = (uint8_t)((nw + 1u) % 6u);
         }
         prev[i] = act;
-        cv_text(HARP_X + sb_x(32 + (4 - STR_SLOT[i]) * 16) + sb_w(32 + (4 - STR_SLOT[i]) * 16) + 11, HARP_Y + 20 + (4 - STR_SLOT[i]) * 16, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));   /* (its name: down the box's back, a step each) */
+        cv_text(hp_ok != 1 ? HARP_X + 88 : HARP_X + sb_x(32 + (4 - STR_SLOT[i]) * 16) + sb_w(32 + (4 - STR_SLOT[i]) * 16) + 11, HARP_Y + 20 + (4 - STR_SLOT[i]) * 16, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));   /* (its name: down the box's back, a step each) */
         harp_string(0, 0, i, amp[i] > 0.0f ? 0.0f : act, amp[i] > 0.0f ? K_BG : mix(T[i], C[i], 4), C[i], pin);
         if (amp[i] > 0.0f) {                     /* trembling: a bow one way, then the other, dying away */
             int32_t y;
@@ -4259,7 +4314,7 @@ static void draw_main(void)
         h = hash(h, (uint32_t)q16(en_loop_glow[i]) | (uint32_t)en_loop_pos[i] << 8);
     for (i = 0; i < EN_NDRUM; i++)
         h = hash(h, (uint32_t)q16(en_drum_glow[i]));
-    h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8);
+    h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_now(3) >= EN_S2_DARB) << 9);   /* (1.11: the kanun or the harp) */
     if (parent_of(ui.view) >= 0) {               /* a sound or FM page: redrawn as its values move */
         for (i = 0; i < 4; i++)
             h = hash(h, (uint32_t)(proj.par[VIEW_KNOB[ui.view][i]] + 64));
