@@ -510,7 +510,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 
 /* ------------------------------------------------------------ commands --- */
 static float cho_t;                              /* (1.3) the Chorus knob, 0..1 */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_SEQ, C_MACRO, C_PROT, C_REWALK, C_LOCK, C_SEQSET, C_LKEY, C_LMIDI, C_MOVE, C_LFORGET, C_FX2, C_CHORUS, C_AMT, C_THIN, C_DAY, C_NOTE, C_FOLLOW, C_HANDS, C_VOICE, C_KEYS, C_GROOVE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_SEQ, C_MACRO, C_PROT, C_REWALK, C_LOCK, C_SEQSET, C_LKEY, C_LMIDI, C_MOVE, C_LFORGET, C_FX2, C_CHORUS, C_AMT, C_THIN, C_DAY, C_NOTE, C_FOLLOW, C_HANDS, C_VOICE, C_KEYS, C_GROOVE, C_BAR };
 #define QN 512u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
 static uint32_t q[QN];
@@ -539,6 +539,7 @@ void en_hands(int on) { post(C_HANDS, on != 0, 0); }
 void en_voice(int layer, int v) { post(C_VOICE, layer & 3, v < 0 ? -1 : v); }
 void en_keys(int layer) { post(C_KEYS, (unsigned)layer < 3u ? layer : 0, 0); }
 void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 2 ? 1 : on, 0); }
+void en_bar(int kind) { post(C_BAR, kind < 0 || kind > 2 ? 0 : kind, 0); }
 void en_perf(uint32_t f) { post(C_PERF, (int)(f & 0xFFu), 0); }
 void en_day(int p, int o) { post(C_DAY, p, o); }
 void en_thin(uint32_t m) { post(C_THIN, (int)(m & 0xFFu), 0); }
@@ -880,6 +881,13 @@ static float crackle_vol, cloud_amt;
 
 /* ------------------------------------------------------- the arrangement --- */
 static uint32_t sixteenth, bar, chord_bars;    /* bars since the start, since the chord moved */
+/* the bar (en_bar): its kind as it plays (0 sixteen sixteenths; 1 eighteen, in threes; 2 eighteen, in two, two, two
+ * and three) and as asked for (taken at the next bar line), its sixteenths, and where the grid is in it */
+static uint8_t bar_kind, bar_want, bar_len = 16, bar_at;
+static int bar_beat(void)                        /* this sixteenth begins a beat (in nine: a group of eighths) */
+{
+    return bar_kind == 1 ? !(bar_at % 6u) : bar_at < 16u && !(bar_at & 3u);
+}
 static int pulse;                                /* (the MIDI clock's pulse in the sixteenth, 0..5: 0 the tick's) */
 static uint8_t lock;                             /* (PERFORM's Lock: the sequences' and the noise's groove kept) */
 static void noise_pattern(void);
@@ -2257,6 +2265,22 @@ static const char BR_JIG[][13] = {
     "lhhLhhlhhehh",
 };
 #define BR_NJIG (sizeof BR_JIG / sizeof BR_JIG[0])
+/* a bar of nine (en_bar): a stroke an eighth, a slip jig's three threes (DUM-da-da), or an aksak's two, two, two and
+ * three (dum, tek, dum, tek-tek) */
+static const char BR_SLIP[][10] = {
+    "Lhhlhhlhh",
+    "LhhehhLhh",
+    "L.hl.hl.h",
+    "LhhlhhHhh",
+};
+static const char BR_AKSAK[][10] = {
+    "L.h.L.hh.",
+    "L.hhL.h.h",
+    "L.h.l.Hhh",
+    "Lhh.L.hh.",
+};
+#define BR_NNINE (sizeof BR_SLIP / sizeof BR_SLIP[0])
+typedef char br_nine_rows[sizeof BR_AKSAK == sizeof BR_SLIP ? 1 : -1];
 #define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
 static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's) */
 static char br_q[3];                             /* the strokes waiting after this sixteenth's, br_gap apart */
@@ -2284,7 +2308,14 @@ static void br_hit(char c)
 }
 static void br_groove_step(int feel)
 {
-    const int st = (int)(sixteenth & 15u), jig = feel == 2;
+    const int st = (int)bar_at, jig = feel == 2;
+    if (bar_kind) {                              /* a bar of nine: its own strokes, on the eighths */
+        if (!st)
+            br_bar = (uint8_t)gr_rand((int)BR_NNINE);
+        if (!(st & 1))
+            br_hit((bar_kind == 2 ? BR_AKSAK : BR_SLIP)[br_bar % BR_NNINE][st >> 1]);
+        return;
+    }
     if (!st) {
         br_bar = (uint8_t)gr_rand(jig ? (int)BR_NJIG : (int)BR_NBARS);
         br_trip = (uint8_t)((bar & 3u) == 3u ? gr_rand(10) < 4 : gr_rand(10) < 1);   /* (a phrase's end: 4 in 10) */
@@ -2332,11 +2363,11 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
                         !(fxm >> EN_FX_HALF & 1u && sixteenth & (par[P_SEQGRID] ? 1u : 3u));
     const int roll = (int)(fxm >> EN_FX_ROLL & 1u);
     int l;
-    if (!(sixteenth & 15u)) {
+    if (!bar_at) {
         ar_tick_bar();
         seq_publish();
     }
-    if (!(sixteenth & 15u))                      /* a bar line: the performer, when a pass ended on it (at most every
+    if (!bar_at)                                 /* a bar line: the performer, when a pass ended on it (at most every
                                                   * 4 bars), or every 16 */
         for (l = 0; l < 2; l++)
             if (++sq_bars[l] >= 16u || (sq_wrap[l] && sq_bars[l] >= 4u)) {
@@ -2869,12 +2900,30 @@ static const uint8_t LD_RHY3[][7] = {
     {4, 2, 4, 2, 6}, {2, 4, 2, 4, 6}, {2, 2, 2, 6, 6}, {4, 2, 4, 2, 6},
     {2, 4, 2, 4, 2, 4}, {4, 2, 4, 2, 2, 4}, {2, 2, 2, 2, 2, 8},
 };
+/* (en_bar 2) an aksak nine's: the bar eighteen as four, four, four and six (two, two, two and three eighths), the
+ * notes on its groups' starts, the three now and then a two and a one */
+static const uint8_t LD_RHY2[][7] = {
+    {18, 18}, {12, 6}, {8, 10},
+    {4, 4, 10}, {8, 4, 6}, {4, 8, 6}, {8, LD_RST | 4, 2, 4},
+    {4, 4, 4, 6}, {8, 4, 2, 4}, {4, 8, 4, 2},
+    {4, 4, 4, 2, 4}, {4, 4, 4, 4, 2}, {2, 2, 4, 4, 6}, {4, LD_RST | 4, 4, 2, 4},
+    {4, 4, 4, 2, 2, 2}, {2, 2, 4, 4, 2, 4}, {4, 2, 2, 4, 2, 4},
+};
 #define LD_NRHY ((int)(sizeof LD_RHY / sizeof LD_RHY[0]))
 typedef char ld_rhy3_rows[sizeof LD_RHY3 == sizeof LD_RHY ? 1 : -1];   /* (a template for a template) */
+typedef char ld_rhy2_rows[sizeof LD_RHY2 == sizeof LD_RHY ? 1 : -1];
 static const uint8_t *ld_rhy(int j)
 {
     const int nine = par[P_SEQLEN] == 9 && par[P_SEQ2LEN] == 9, twelve = par[P_SEQLEN] == 12 && par[P_SEQ2LEN] == 6;
-    return (nine || twelve) && !par[P_SEQGRID] ? LD_RHY3[j] : LD_RHY[j];   /* (twelve over six: a jig, a shuffle) */
+    if (bar_kind == 2)
+        return LD_RHY2[j];
+    return bar_kind == 1 || ((nine || twelve) && !par[P_SEQGRID]) ? LD_RHY3[j] : LD_RHY[j];   /* (twelve over six: a
+                                                  * jig, a shuffle; en_bar 1: the bar itself a slip jig's) */
+}
+static int ld_strong(int at)                     /* a strong place, at sixteenths into a phrase: a half bar's start;
+                                                  * in a bar of nine, a beat's */
+{
+    return bar_kind == 1 ? !(at % 6) : bar_kind == 2 ? at % 18 < 16 && !(at % 18 & 3) : !(at & 7);
 }
 static const uint8_t LD_R[7] = {16, 15, 12, 8, 5, 2, 1};   /* range: by degrees from the centre */
 static const uint8_t LD_P[8] = {4, 16, 6, 2, 1, 1, 1, 1};   /* proximity: by degrees from the note before (the
@@ -2977,7 +3026,7 @@ static void ld_gen(ld_motif_t *m, float intensity, int role, const int8_t *g)
             tp = -1;
     }
     for (i = 0; i < n; i++) {                    /* the pitches */
-        const int dur = m->dur[i], strong = !(at & 7) || dur >= 8, held = dur >= LD_HELD,
+        const int dur = m->dur[i], strong = ld_strong(at) || dur >= 8, held = dur >= LD_HELD,
                   turn = p >= 2 && (pd >= 3 || pd <= -3 || ps >= 5 || ps <= -5) ? (pd > 0 ? -1 : 1) : 0;
         int cen, d = 0;
         float u, c;
@@ -3647,7 +3696,7 @@ static void lead_plan(void)                      /* the next phrase: the group's
                         a[na++] = fl - r + d;
                 if (!na)
                     a[na++] = fl - r + 1, a[na++] = fl - r - 1;
-            } else if (!(at & 7) || t.dur[i] >= 8) {   /* (the nearest chord tone not the figure's) */
+            } else if (ld_strong(at) || t.dur[i] >= 8) {   /* (the nearest chord tone not the figure's) */
                 for (d = 1; d <= 2 && !na; d++) {
                     if (ld_on(x - d, cm))
                         a[na++] = x - d;
@@ -4017,7 +4066,7 @@ static void lead_tick(void)                      /* a sixteenth: the phrase goes
             !(ld_slot == 0 && ld_blen && (ld_pair < ld_blen || ld_due == 1 || ld_n)))
             ld_cb = 1;
     }
-    if (!(sixteenth & 15u) && ld_kin != 255 && (ld_kin++, !ld_kinship()))
+    if (!bar_at && ld_kin != 255 && (ld_kin++, !ld_kinship()))
         ld_kin = 255;                            /* (the offspring's clock: a bar on; their time over, for good, till
                                                   * the keys play again) */
     if (cp_n) {                                  /* the figure on the keys: the key held a sixteenth longer, or a
@@ -4033,9 +4082,9 @@ static void lead_tick(void)                      /* a sixteenth: the phrase goes
                                                   * after its breath */
         if (ld_gap)
             ld_gap--;
-        else if (!(sixteenth & 3u))
+        else if (bar_beat())
             lead_plan(), planned = 1;
-    } else if (!(sixteenth & 15u) && !ld_n) {    /* a bar line, between pairs */
+    } else if (!bar_at && !ld_n) {               /* a bar line, between pairs */
         if (ld_rest)
             ld_rest--;
         else if (ar_sec != EN_SEC_EMERGE && ar_bar >= par[P_LDIN] && (ld_blen || ld_prep >= 4 || ld_next >= 0) &&
@@ -4046,7 +4095,7 @@ static void lead_tick(void)                      /* a sixteenth: the phrase goes
                                                   * before the theme's been thought of: its 4 draws, a bar each; Solo and
                                                   * Bridge its own, Flow now and then) */
     }
-    if (!(sixteenth & 15u) && !planned)          /* (a bar line with nothing planned: the next motif thought of) */
+    if (!bar_at && !planned)                     /* (a bar line with nothing planned: the next motif thought of) */
         ld_think();
     if (!ld_n)
         return;
@@ -4133,7 +4182,14 @@ static void bar_start(void)
 static void kt_tick(void);
 static void tick(void)
 {
-    int st = (int)(sixteenth & 15u), d;
+    int st, d;
+    if (bar_at >= bar_len)
+        bar_at = 0;
+    if (!bar_at) {                               /* (the bar asked for, from this bar line) */
+        bar_kind = bar_want;
+        bar_len = (uint8_t)(bar_kind ? 18 : 16);
+    }
+    st = (int)bar_at;
     kt_tick();                                   /* (1.9.1: the Bouzouki's triplet, on the sixteenth) */
     if (st == 0)
         bar_start();
@@ -4149,6 +4205,7 @@ static void tick(void)
     ld_draws = 0;
 #endif
     sixteenth++;
+    bar_at++;
     en_bars = sixteenth;
 }
 
@@ -5002,6 +5059,7 @@ static void play_start(int from_top)
     if (from_top) {
         pulse = 0;
         sixteenth = 0;
+        bar_at = 0;
         en_bars = 0;
         bar = 0;
         fo_pulses = fo_pp = 0;                   /* (the filter motion's clock from the top) */
@@ -5217,6 +5275,9 @@ static void drain(void)
         case C_GROOVE:                           /* (SESH) the Bodhran's groove on Sequence 2, or its pattern */
             br_groove = (uint8_t)a;
             br_left = 0, br_wait = 0;
+            break;
+        case C_BAR:                              /* the bar's kind, from the next bar line (tick) */
+            bar_want = (uint8_t)a;
             break;
         case C_KEYS:                             /* (SESH) the layer the keys play */
             if (a && ld_key >= 0)                /* (the Lead's key let go: it is no longer theirs) */

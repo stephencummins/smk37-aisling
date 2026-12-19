@@ -162,6 +162,11 @@ int en_voice_now(int layer);                    /* the voice a layer sounds (its
 void en_keys(int layer);
 void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern:
                                                   * 0 off, 1 a reel's, 2 a jig's */
+void en_bar(int kind);                          /* (a first step: never saved, no screen of its own) the bar: 0 sixteen
+                                                  * sixteenths, as ever; 1 eighteen, nine eighths in threes (a slip
+                                                  * jig's); 2 eighteen, in two, two, two and three (an aksak nine).
+                                                  * Taken up at the next bar line: the chords move on it, the Lead
+                                                  * phrases to it, the Bodhran's groove fills it */
 extern volatile uint8_t en_keys_layer;
 #define EN_CC_CHORD 85
 void en_day(int p, int o);                      /* (1.4) the day's offset on parameter p (0: none; never saved) */

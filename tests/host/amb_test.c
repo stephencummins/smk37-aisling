@@ -2065,6 +2065,44 @@ static void test_bodhran_groove(void)
     }
 }
 
+/* (en_bar) a bar of nine eighths: the bar line every eighteen sixteenths, in threes and as an aksak's two, two, two
+ * and three; the Bodhran's groove a stroke on its first eighth, none off the eighths; then sixteen again */
+static void test_bar_nine(void)
+{
+    int kind;
+    for (kind = 1; kind <= 2; kind++) {
+        uint32_t i, first = 0, odd = 0, strokes = 0, bars;
+        fresh();
+        shipped(6);                              /* Connemara: Sequence 2 a bodhran */
+        en_bar(kind);
+        en_groove(1);
+        en_play(1);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(40.0f);
+        bars = en_bars / 18u;
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                const uint32_t at = (s2e[i] >> 16) % 18u;
+                strokes++, odd += at & 1u, first += at == 0u;
+            }
+        CHECK(en_bars > 180u && en_bar_no == (en_bars - 1u) / 18u, "test_bar_nine %d: bar %u after %u sixteenths", kind,
+              (unsigned)en_bar_no, (unsigned)en_bars);
+        CHECK(!odd && first + 1u >= bars && first <= bars + 1u && strokes > 4u * bars,
+              "test_bar_nine %d: %u strokes in %u bars, %u on a bar's first eighth, %u off the eighths", kind, strokes, bars,
+              first, odd);
+        CHECK(!bad && peak < 1.0f, "test_bar_nine %d: out of bounds (peak %.2f, %d bad)", kind, (double)peak, bad);
+    }
+    fresh();
+    shipped(6);
+    en_bar(0);
+    en_groove(0);
+    en_play(1);
+    run(20.0f);
+    CHECK(en_bars > 90u && en_bar_no == (en_bars - 1u) / 16u, "test_bar_nine: sixteen again: bar %u after %u sixteenths",
+          (unsigned)en_bar_no, (unsigned)en_bars);
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -4007,6 +4045,7 @@ int main(void)
     test_bouz_triplet();
     test_bouz_beat();
     test_bodhran_groove();
+    test_bar_nine();
     test_density_drift();
     {
         uint32_t ons;

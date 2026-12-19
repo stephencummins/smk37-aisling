@@ -102,6 +102,8 @@ int main(int argc, char **argv)
             am[nam].t = 0;
             sscanf(a + 4, "%d:%d@%lf", &am[nam].p, &am[nam].v, &am[nam].t);
             nam++;
+        } else if (!strncmp(a, "bar=", 4)) {       /* bar=K: en_bar (0 sixteen, 1 nine in threes, 2 an aksak nine) */
+            en_bar(atoi(a + 4));
         } else if (!strncmp(a, "mute=", 5)) {      /* (1.6) mute=M: EN_M_*'s sum (1 Drone, 2 Seq, 4 Lead, 24 Seq2, 32 Noise) */
             en_mute((uint32_t)atoi(a + 5));
         } else if (!strncmp(a, "patch=", 6)) {     /* (1.6) patch=L:v,v,.. a layer's Patch (0 Drone, 1 Seq, 2 Lead,
