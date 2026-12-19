@@ -2194,12 +2194,12 @@ static void test_makam_tuning(void)
 }
 
 /* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
- * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke twice (0 4 6 8 12 14), whatever the dice add;
+ * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke once (0 8 12), whatever the dice add;
  * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
 static void test_darbuka(void)
 {
-    static const char *const NM[3] = {"Darbuka", "D. Duyek", "D. Sofyan"};
-    static const uint16_t MUST[5] = {0, 0x1145u, 0x5151u, 0x1145u, 0x5151u};
+    static const char *const NM[3] = {"Darbuka", "D. D\374yek", "D. Sofyan"};
+    static const uint16_t MUST[5] = {0, 0x1145u, 0x1101u, 0x1145u, 0x1101u};
     float pk[3] = {0};
     int k;
     for (k = 0; k < 5; k++) {                    /* 0 the Darbuka alone; 1 2 its knob's grooves; 3 4 the page's, on a Bodhran */

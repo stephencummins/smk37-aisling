@@ -344,6 +344,19 @@ static uint8_t sp_said;
 static char sp_buf[ANN_MAX + 1];                 /* (the screen reader's text, built below) */
 static uint32_t sp_n;
 static void sp_cat(const char *s);
+/* the reader's SysEx is 7-bit: a Turkish letter on the screen (ISO 8859-9: Uşşak, Düyek) goes to it as its plain
+ * one, and nothing past 126 at all */
+static char sp_plain(char ch)
+{
+    static const char FROM[] = "\xc7\xd0\xd6\xdc\xdd\xde\xe7\xf0\xf6\xfc\xfd\xfe", TO[] = "CGOUIScgouis";
+    uint32_t k;
+    if ((uint8_t)ch < 127u)
+        return ch;
+    for (k = 0; k < 12u; k++)
+        if (ch == FROM[k])
+            return TO[k];
+    return '?';
+}
 static struct {
     uint8_t playing;
     uint32_t play_t;                   /* when PLAY (or the start) set it: the engine catches up within ms */
@@ -376,6 +389,8 @@ static void say_as(const char *a, const char *b, uint32_t flags)
     ui.msg_until = plat_ms() + 1300u;
     if (flags && ann_on()) {
         msg_text(a, b, t);
+        for (i = 0; t[i]; i++)
+            t[i] = sp_plain(t[i]);
         ann_say(t, 0, flags);
         sp_said = 1;
     }
@@ -2777,7 +2792,9 @@ static void caps(char *d, const char *s, int n)  /* s in capitals, at most n - 1
 {
     int i;
     for (i = 0; i < n - 1 && s[i]; i++)
-        d[i] = (char)(s[i] >= 'a' && s[i] <= 'z' ? s[i] - 32 : s[i]);
+        d[i] = (char)(s[i] >= 'a' && s[i] <= 'z' ? s[i] - 32
+                      : s[i] == '\xe7' || s[i] == '\xf6' || s[i] == '\xfc' || s[i] == '\xfe' ? s[i] - 32   /* ç ö ü ş: Ç Ö Ü Ş */
+                      : s[i] == '\xf0' ? '\xd0' : s[i] == '\xfd' ? 'I' : s[i]);                     /* ğ: Ğ; ı: I */
     d[i] = 0;
 }
 
@@ -4696,7 +4713,7 @@ static const char *const CHORD_Q[][2] = {
 static void sp_cat(const char *s)
 {
     while (*s && sp_n < ANN_MAX)
-        sp_buf[sp_n++] = *s++;
+        sp_buf[sp_n++] = sp_plain(*s++);
     sp_buf[sp_n] = 0;
 }
 static void sp_int(uint32_t v)

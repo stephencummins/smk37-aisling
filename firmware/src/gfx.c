@@ -138,6 +138,14 @@ static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
  * has none, anything missing (and C1 controls) draws as '?' */
 static uint32_t glyph(const felucca_font_t *f, uint32_t ch)
 {
+    if (ch > f->last && ch >= 0xC7u) {           /* a Turkish letter (ISO 8859-9) the font lacks: its plain letter */
+        static const uint8_t PLAIN[][2] = {{0xC7, 'C'}, {0xD0, 'G'}, {0xD6, 'O'}, {0xDC, 'U'}, {0xDD, 'I'}, {0xDE, 'S'},
+                                           {0xE7, 'c'}, {0xF0, 'g'}, {0xF6, 'o'}, {0xFC, 'u'}, {0xFD, 'i'}, {0xFE, 's'}};
+        uint32_t k;
+        for (k = 0; k < sizeof PLAIN / sizeof PLAIN[0]; k++)
+            if (ch == PLAIN[k][0])
+                ch = PLAIN[k][1];
+    }
     if (ch >= 'a' && ch <= 'z' && f->last < 'a')
         ch -= 32u;
     if (ch < f->first || ch > f->last || (ch >= 127u && ch < 160u))

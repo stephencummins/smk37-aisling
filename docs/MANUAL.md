@@ -552,8 +552,8 @@ still does its job.
 
 **HOME again: Key:** Tempo (60–160), Root, Mode (Minor, Major, Dorian, Mixolydian, Pentatonic minor and
 major, Phrygian, Lydian: the most common first; then the two six-note scales, the Blues, and four for Turkish
-music: **Hicaz**, **Harm min** (the harmonic minor), and **Rast** and **Ussak**, which have a major's and a minor's
-notes tuned as those makams are: Rast's third and seventh a little low, Ussak's second well under the piano's, a
+music: **Hicaz**, **Harm min** (the harmonic minor), and **Rast** and **Uşşak**, which have a major's and a minor's
+notes tuned as those makams are: Rast's third and seventh a little low, Uşşak's second well under the piano's, a
 third of a tone below a whole step. Hicaz is tuned only slightly, so its chords stay sweet; every other mode is
 exactly as before), Transpose: how the sequences follow the chord. **Parallel**
 moves the whole shape by the chord's interval, as an analog sequencer transposed by a keyboard (it may leave

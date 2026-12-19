@@ -39,12 +39,13 @@ globalThis.AislingEngine = {
     }
     return out;
   },
-  // a C string out of wasm memory (ASCII: the firmware's font is)
+  // a C string out of wasm memory (ISO 8859-9, the firmware's font: ASCII, and Turkish letters for Uşşak and Düyek)
   str(mem, at) {
     if (!at) return "";
     const u8 = new Uint8Array(mem.buffer);
-    let s = "";
-    for (let i = at; u8[i] && s.length < 200; i++) s += String.fromCharCode(u8[i]);
+    const TR = { 0xD0: "Ğ", 0xDD: "İ", 0xDE: "Ş", 0xF0: "ğ", 0xFD: "ı", 0xFE: "ş" };   // (where 8859-9 differs from
+    let s = "";                                                                         // Latin-1; no TextDecoder in a worklet)
+    for (let i = at; u8[i] && s.length < 200; i++) s += TR[u8[i]] || String.fromCharCode(u8[i]);
     return s;
   },
 };

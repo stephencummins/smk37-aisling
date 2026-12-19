@@ -21,7 +21,7 @@ def engine_table():
     os.makedirs(os.path.dirname(exe), exist_ok=True)
     subprocess.check_call(["cc", "-O1", "-DEN_HOST", "-I" + os.path.join(ROOT, "firmware/src/dsp"), "-o", exe,
                            os.path.join(ROOT, "host/en_params.c"), os.path.join(ROOT, "firmware/src/dsp/amb.c"), "-lm"])
-    lines = subprocess.check_output([exe], text=True).splitlines()
+    lines = subprocess.check_output([exe]).decode("iso-8859-9").splitlines()   # (the firmware's names: Uşşak, Düyek)
     global PT_DEF
     PT_DEF = [[int(x) for x in ln.split()] for ln in subprocess.check_output([exe, "patch"], text=True).splitlines()]
     m = re.match(r"level (\d+) airs (\d+)", lines[0])
@@ -40,12 +40,18 @@ def engine_table():
     return table, [n[2:] for n in names], level, airs
 
 
+def plain(t):
+    """a name without its Turkish letters, lower case: Uşşak and Ussak are one"""
+    return t.translate(str.maketrans("ÇĞİÖŞÜçğıöşü", "CGIOSUcgiosu")).lower()
+
+
 def value(key, v, lo, hi, texts, where):
     if isinstance(v, str):
         if re.fullmatch(r"0[xX][0-9a-fA-F]+", v):
             v = int(v, 16)
         else:
-            hit = [i for i, t in enumerate(texts) if t.lower() == v.lower()]
+            hit = [i for i, t in enumerate(texts) if t.lower() == v.lower()] or \
+                  [i for i, t in enumerate(texts) if plain(t) == plain(v)]    # ("Ussak", "D. Duyek": an older pack's)
             if not hit:
                 sys.exit("%s: %s has no value \"%s\"%s" % (where, key, v, " (it has: %s)" % ", ".join(texts) if texts else ""))
             v = lo + hit[0]

@@ -21,7 +21,7 @@ const char *const EN_NOTE_NAME[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G",
 const char *const EN_MODE_NAME[EN_NMODES] = {"Major", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Minor",
                                              "Pent maj", "Pent min", "Hex maj", "Hex min", "Blues",   /* (Saints & Sinners: the
                                                   * minor pentatonic and its flat fifth, the blue note) */
-                                             "Hicaz", "Harm min", "Rast", "Ussak"};
+                                             "Hicaz", "Harm min", "Rast", "U\376\376ak"};   /* (Uşşak: ISO 8859-9, the font's) */
 #define B(a, b, c, d, e, f, g) (1u << (a) | 1u << (b) | 1u << (c) | 1u << (d) | 1u << (e) | 1u << (f) | 1u << (g))
 const uint16_t EN_MODE_POOL[EN_NMODES] = {
     B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 9, 10), B(0, 1, 3, 5, 7, 8, 10), B(0, 2, 4, 6, 7, 9, 11),
@@ -327,7 +327,7 @@ void en_param_text(int i, int v, char *b)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_S2VOICE)
         s = v == EN_NS2V ? "Bodh Reel" : v == EN_NS2V + 1 ? "Bodh Jig" : v == EN_S2_DARB ? "Darbuka" :
-            v == EN_S2_DARB + 1 ? "D. Duyek" : v == EN_S2_DARB + 2 ? "D. Sofyan" : EN_SV_NAME[sv_of(1, v)];
+            v == EN_S2_DARB + 1 ? "D. D\374yek" /* Düyek */ : v == EN_S2_DARB + 2 ? "D. Sofyan" : EN_SV_NAME[sv_of(1, v)];
     else if (i >= P_CR0 && i <= P_CR7)
         s = EN_NOTE_NAME[(unsigned)v < 12u ? v : 0];
     else if (i >= P_CQ0 && i <= P_CQ7)
@@ -2352,7 +2352,8 @@ static const char BR_AKSAK[][10] = {
 #define BR_NNINE (sizeof BR_SLIP / sizeof BR_SLIP[0])
 typedef char br_nine_rows[sizeof BR_AKSAK == sizeof BR_SLIP ? 1 : -1];
 /* The Darbuka's (Turkish pop's dance beat, up with the tune: DB_GROOVE_VEL): Duyek, eight eighths a bar, dum tek .
- * tek dum . tek . with ka between as a player fills it; Sofyan, dum . te ke, twice a bar. D d a dum and a softer one,
+ * tek dum . tek . with ka between as a player fills it; Sofyan, dum (two beats) te ke, once a bar (twice was too quick
+ * to know it, a Turkish reviewer, 19 Dec 2026). D d a dum and a softer one,
  * T tek, k ka. The flourish at a phrase's end: ka ka ka tek in the last beat */
 static const char DB_DUYEK[][17] = {
     "D.T...T.D...T...",
@@ -2364,11 +2365,11 @@ static const char DB_DUYEK[][17] = {
 };
 #define DB_NDUYEK (sizeof DB_DUYEK / sizeof DB_DUYEK[0])
 static const char DB_SOFYAN[][17] = {
-    "D...T.k.D...T.k.",
-    "D.k.T.k.D.k.T.k.",
-    "D...T.kkD...T.k.",
-    "D..kT.k.D...T.kk",
-    "D...T.k.D.d.T.k.",
+    "D.......T...T...",
+    "D...k...T...T.k.",
+    "D.k.k.k.T.k.T.k.",
+    "D.......T.k.T...",
+    "D...d...T...T.kk",
 };
 #define DB_NSOFYAN (sizeof DB_SOFYAN / sizeof DB_SOFYAN[0])
 /* a bar of nine as an aksak (en_bar 2) on the Darbuka: dum . tek . dum . tek tek . (two, two, two and three), a
