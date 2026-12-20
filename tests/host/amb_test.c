@@ -1893,6 +1893,42 @@ static void test_harp_keys_kept(void)
     printf("  harp keys: %u held notes over both patterns, %u taken\n", ons, en_pl_took_key);
 }
 
+/* (1.11) a drum key held rolls till let go, a thirty-second apart, after KR_HOLD's sixteenth and a half; a tap is one
+ * stroke; the Bouzouki's triplet untouched (test_bouz_triplet). At 120: a thirty-second 62.5 ms, so held 2 s about 30 */
+static void test_drum_roll(void)
+{
+    int darb;
+    for (darb = 0; darb < 2; darb++) {
+        uint32_t held, tap;
+        fresh();
+        shipped(6);                              /* Connemara: Sequence 2 a bodhran */
+        en_set(P_TEMPO, 120);
+        if (darb)
+            en_voice(3, EN_S2_DARB);
+        en_keys(2);
+        en_play(1);
+        run(0.3f);
+        hand_ons[1] = 0;
+        en_lead_key(3, 1);
+        run(2.0f);
+        en_lead_key(3, 0);
+        run(0.5f);
+        held = hand_ons[1];
+        hand_ons[1] = 0;
+        en_lead_key(5, 1);
+        run(0.04f);
+        en_lead_key(5, 0);
+        run(0.5f);
+        tap = hand_ons[1];
+        printf("  roll: %s, held 2 s %u strokes, a tap %u\n", darb ? "Darbuka" : "Bodhran", held, tap);
+        CHECK(held >= 26u && held <= 32u && tap == 1u, "test_drum_roll: %s held 2 s %u strokes, a tap %u",
+              darb ? "Darbuka" : "Bodhran", held, tap);
+    }
+    en_play(0);
+    en_keys(0);
+    en_voice(3, -1);
+}
+
 static void test_keys_over_pattern(void)
 {
     static uint32_t ref[S2EN];
@@ -4267,6 +4303,7 @@ int main(void)
      * muted sends no MIDI (its notes let go at the mute); Energy's Repeat B works; Wet moves every layer's echo alike */
     test_midi_lead();
     test_keys_over_pattern();
+    test_drum_roll();
     test_harp_keys_kept();
     test_bouz_triplet();
     test_bouz_beat();

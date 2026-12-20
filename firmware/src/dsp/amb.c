@@ -2000,6 +2000,33 @@ static void br_strike(pluck_t *v, int darb)      /* (darb: the Darbuka, its skin
     v->ks_g = v->amp;                            /* (the strike's level: the slap's) */
     v->dt2 = 0.03f;                              /* (SESH) how fast it comes in: a strike at once, a swish slowly */
     svf_coefs(v->c1, fm_clampf(3.0f * v->cut * fx_swm, 300.0f, 5000.0f), 1.2f);
+    v->ks_s = 0.7f;                              /* (how far the skin's pitch falls: the Bodhran's loose goatskin) */
+    v->ks_a1 = v->ks_a2 = 0.0f;                  /* (the Darbuka's metal: br_stroke; none on the Bodhran) */
+}
+
+/* (1.11) the Darbuka's metal: a Turkish darbuka is a thin aluminium goblet under a tight plastic head, and sounds it,
+ * hollow and ringing, an "empty tin can" (a Turkish musician's word, December 2026) where a frame drum is dull. Measured
+ * from a recorded darbuka groove: the shell rings at its own pitches whatever the stroke (about 694 and 1307 Hz, and
+ * a brighter 2042), most on the tek; the dum's tone has the head's next mode over it (1.59 times: a head's overtones
+ * are not harmonics) and the goblet's hollow under it (two thirds); each dies within about a tenth of a second.
+ * So: the shell, two sines at its pitches and the strike's noise through a narrow band-pass at the third; the modes,
+ * two sines on the skin's tone; all on one envelope (ks_fb, falling by ks_fb2 a sample). A tight head's pitch hardly
+ * falls (ks_s). */
+#define DB_SHELL_A (694.0f / EN_SR)
+#define DB_SHELL_B (1307.0f / EN_SR)
+#define DB_RING_K 0.003f
+#define DB_RING_G 0.5f
+#define DB_SHELL_G 0.8f
+static void db_metal(pluck_t *v, float shell, float ring, float modes, float hollow, float ms)
+{
+    v->ks_s = 0.18f;
+    v->ks_a2 = shell * DB_SHELL_G;                         /* (the shell's sines, at the strike's level) */
+    v->ks_a1 = ring;                             /* (its band-pass ring) */
+    v->ks_x1 = modes, v->ks_fr = hollow;
+    v->ks_x2 = v->ks_fr2 = 0.0f;                 /* (the shell's phases) */
+    v->ks_fb = 1.0f;
+    v->ks_fb2 = fm_expf(-1000.0f / (ms * EN_SR));
+    svf_coefs(v->c2, 2042.0f, DB_RING_K);
 }
 
 /* (SESH) the Bodhran's three kinds of stroke, a key's or the groove's (br_groove_step). tight: a tone's, 0 open and
@@ -2018,22 +2045,25 @@ static void br_stroke(pluck_t *v, float tight, int darb)
             v->dt *= 5.4f;
             v->amp = a * 0.4f;
             v->ks_g = a * 0.9f;
-            v->adec = 1.0f - (1.0f - v->adec) * 8.0f;
+            v->adec = 1.0f - (1.0f - v->adec) * 4.0f;
             v->edec = 0.9965f;                   /* (~6 ms) */
-            svf_coefs(v->c1, 6500.0f, 2.0f);
+            svf_coefs(v->c1, 3600.0f, 2.0f);
+            db_metal(v, 0.9f, 0.4f, 0.6f, 0.0f, 60.0f);    /* (ka: the shell's low ring, light and short) */
         } else if (tight >= BR_EDGE - 0.5f) {
             v->dt *= 4.6f;
             v->amp = a * 0.55f;
             v->ks_g = a * 1.3f;
-            v->adec = 1.0f - (1.0f - v->adec) * 6.0f;
+            v->adec = 1.0f - (1.0f - v->adec) * 3.0f;
             v->edec = 0.9975f;                   /* (~9 ms) */
-            svf_coefs(v->c1, 5200.0f, 2.5f);
+            svf_coefs(v->c1, 3000.0f, 2.5f);
+            db_metal(v, 1.6f, 1.0f, 0.9f, 0.0f, 90.0f);    /* (tek: the shell rings out, the head's overtones over its tone) */
         } else {
             const float t = fm_clampf(tight, 0.0f, 1.0f);
             v->dt *= 1.0f + 0.3f * t;
-            v->adec = 1.0f - (1.0f - v->adec) * (1.6f + 2.4f * t);
+            v->adec = 1.0f - (1.0f - v->adec) * (0.6f + 1.6f * t);   /* (dum: the goblet's boom goes on) */
             v->ks_g = a * (0.5f + 0.8f * t);
             svf_coefs(v->c1, fm_clampf((2.0f + 4.0f * t) * v->cut * fx_swm, 400.0f, 6000.0f), 1.2f);
+            db_metal(v, 0.35f + 0.5f * t, 0.2f + 0.3f * t, 0.5f, 0.45f * (1.0f - t), 120.0f);   /* (dum: the hollow under it) */
         }
         if (v->adec < 0.99f)                     /* (a Decay so short the stroke would be a tick: no shorter than ~2 ms) */
             v->adec = 0.99f;
@@ -2875,15 +2905,16 @@ static int ld_deg_note(int d)                    /* (kept within 36 .. 100) */
 /* (SESH) a note played on a Sequence (en_keys): scale degree d from base's root, one pluck on its voice. The white keys
  * from the Sequence's register (its Octave), MIDI from middle C's octave, so a note sounds as played (to the scale) */
 static int ld_midi_deg(int note);
-static void keys_pluck(int d, int midi_in, int vel)
+static void keys_hit(int d, int midi_in, int vel, float tight)   /* (tight < 0: the key's own stroke) */
 {
     const int l = keys_l - 1, ns = nsteps ? nsteps : 7, o = (d + 64 * ns) / ns - 64, k = (d + 64 * ns) % ns;
     const int base = midi_in ? 60 : 48 + 12 * (l ? par[P_SEQ2OCT] + en_s2oct_shift : par[P_SEQOCT]);
     int n = base + par[P_ROOT] % 12 + 12 * o + (nsteps ? steps[k] : 2 * k);
     n = n < 24 ? 24 : n > 108 ? 108 : n;
     /* (the stroke's height: the white keys' place on the keys (0 the lowest .. 15); MIDI's, C2 .. C6) */
-    pluck_start(l, n, vel, 0, 1, midi_in ? (float)(n - 36) * (1.0f / 48.0f) : (float)d * (1.0f / 15.0f));
+    pluck_start(l, n, vel, 0, 1, tight >= 0.0f ? tight : midi_in ? (float)(n - 36) * (1.0f / 48.0f) : (float)d * (1.0f / 15.0f));
 }
+static void keys_pluck(int d, int midi_in, int vel) { keys_hit(d, midi_in, vel, -1.0f); }
 
 /* (1.9.1, SESH) the Bouzouki's triplet: a key held on it plays TU-tu-tu on every beat, as a player's plectrum does: a
  * full pick on the beat and two light ones after it, a triplet's sixteenth apart (two thirds of one), the last ringing
@@ -2910,18 +2941,45 @@ static void kt_tutu(float r)                     /* the two light picks, the las
     kt_left = 2;
     kt_wait = kt_gap = (int32_t)(0.5f * r) + 1;
 }
+/* (1.11) the drum's roll: a key held on the Darbuka or the Bodhran, past KR_HOLD sixteenths, rolls until it is let
+ * go, as a darbuka player's fingers do (a Turkish musician asked for the fast flourishes, December 2026): strokes a
+ * thirty-second apart (the band's, as the triplet's sixteenth), the hands in turn: the key's own stroke, then the
+ * other hand's lighter one (on the Darbuka its ka; on the Bodhran the key's again, softer), quiet, under the band (a
+ * flourish in the background, as it's played: his word), swelling from KR_FROM of the key's loudness to KR_TOP over
+ * KR_SWELL strokes; the key's own first stroke at its full loudness. A tap is still one stroke. kr_n: the strokes rolled so far;
+ * kr_wait: the samples to the next (0: none due) */
+#define KR_HOLD 1.5f
+#define KR_FROM 0.12f
+#define KR_TOP 0.22f
+#define KR_SWELL 10
+static uint8_t kr_n;
+static int32_t kr_wait;
+static int kr_drum(void)
+{
+    return keys_l && sv_of(keys_l - 1, par[keys_l == 1 ? P_SVOICE : P_S2VOICE]) == SV_BODH;
+}
+static void kr_hit(void)
+{
+    const int darb = keys_l == 2 && par[P_S2VOICE] >= EN_S2_DARB, odd = kr_n & 1u;
+    const float sw = kr_n >= KR_SWELL ? KR_TOP : KR_FROM + (KR_TOP - KR_FROM) * (float)kr_n * (1.0f / KR_SWELL);
+    const int vel = (int)((float)kt_vel * sw * (odd ? 0.75f : 1.0f) + 0.5f);
+    keys_hit(kt_deg, kt_midi, vel < 1 ? 1 : vel, odd && darb ? BR_SWISH : -1.0f);
+    if (kr_n < 255)
+        kr_n++;
+}
 static void kt_start(int d, int midi_in, int note, int vel)
 {
     const float st = kt_step(), at = en_playing ? (float)kt_since : 0.0f;   /* (stopped: the key is a beat) */
     kt_deg = (int8_t)d, kt_midi = (uint8_t)midi_in, kt_note = (uint8_t)note, kt_vel = (uint8_t)vel;
     kt_skip = kt_left = 0, kt_wait = 0;
     kt_st = 1, kt_sw = en_playing ? 0 : (int32_t)step_len;
+    kr_n = 1, kr_wait = (int32_t)(KR_HOLD * st) + 1;   /* (the drum's roll, if held: kr_drum) */
     if (at >= 3.0f * st)                         /* just before the beat */
         kt_skip = 1, kt_tutu(st * (4.0f / 3.0f) + fm_maxf(4.0f * st - at, 0.0f));
     else if (at <= 0.5f * st)                    /* on it, or just after */
         kt_tutu(st * (4.0f / 3.0f) - at);
 }
-static void kt_stop(void) { kt_deg = -1, kt_left = 0, kt_wait = kt_sw = 0; }
+static void kt_stop(void) { kt_deg = -1, kt_left = 0, kt_wait = kt_sw = 0, kr_wait = 0; }
 static void kt_pick(int full) { keys_pluck(kt_deg, kt_midi, full ? kt_vel : (kt_vel * 3 + 2) / 4); }
 static void kt_on_beat(void)
 {
@@ -2947,6 +3005,11 @@ static void kt_tick(void)                        /* (each sixteenth, playing) */
 }
 static void kt_time(int32_t k)                   /* (the samples just rendered: a tu due, or, stopped, a sixteenth) */
 {
+    if (kr_wait > 0 && (kr_wait -= k) <= 0) {   /* (the drum's roll) */
+        kr_wait = 0;
+        if (kt_deg >= 0 && kr_drum())
+            kr_hit(), kr_wait = (int32_t)(0.5f * kt_step()) + 1;
+    }
     if (en_playing && kt_since < 1 << 20)
         kt_since += k;
     if (kt_wait > 0 && (kt_wait -= k) <= 0) {
@@ -7062,21 +7125,41 @@ static void render_ks2(pluck_t *v, int16_t *line, uint32_t n, float g, float es,
 static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
 {
     const float adec = v->adec, edec = v->edec, dt = v->dt, sg = v->ks_g * BR_SLAP, bg = g * BR_GAIN, gl = v->gl,
-                gr = v->gr, ar = v->dt2;
-    float amp = v->amp, env = v->env, att = v->att, ph = v->ph, dk = v->ks_dk, y = 0.0f;
+                gr = v->gr, ar = v->dt2, bend = v->ks_s, rg = v->ks_a1 * v->ks_g, shg = v->ks_a2 * v->ks_g, mg = v->ks_x1,
+                hg = v->ks_fr, mdec = v->ks_fb2;
+    float amp = v->amp, env = v->env, att = v->att, ph = v->ph, ph2 = v->ph2, ph3 = v->ph3, pa = v->ks_x2, pb = v->ks_fr2,
+          me = v->ks_fb, dk = v->ks_dk, y = 0.0f;
     uint32_t rng = br_rng, j;
     for (j = 0; j < n; j++) {
         const float e2 = env * env;
         float bp;
         rng = rng * 1664525u + 1013904223u;
-        (void)svf_lp(v->c1, v->s1, (float)(int32_t)rng * (1.0f / 2147483648.0f), &bp);
-        y = (amp * sine(ph) + sg * e2 * env * bp) * bg * att + dk;
+        const float nz = (float)(int32_t)rng * (1.0f / 2147483648.0f);
+        (void)svf_lp(v->c1, v->s1, nz, &bp);
+        y = amp * sine(ph) + sg * e2 * env * bp;
+        if (shg > 0.0f) {                        /* (1.11) the Darbuka's metal (db_metal) */
+            float rb;
+            (void)svf_lp(v->c2, v->s2, nz * e2 * env, &rb);
+            y += amp * me * (mg * sine(ph2) + hg * sine(ph3)) + shg * me * (0.6f * sine(pa) + 0.4f * sine(pb)) +
+                 DB_RING_G * rg * rb;
+            ph2 += dt * 1.59f, ph3 += dt * 0.667f, pa += DB_SHELL_A, pb += DB_SHELL_B;
+            if (ph2 >= 1.0f)
+                ph2 -= 1.0f;
+            if (ph3 >= 1.0f)
+                ph3 -= 1.0f;
+            if (pa >= 1.0f)
+                pa -= 1.0f;
+            if (pb >= 1.0f)
+                pb -= 1.0f;
+            me *= mdec;
+        }
+        y = y * bg * att + dk;
         dk *= 0.98f;
 #ifdef EN_HOST
         if (!j && v->tk && fm_fabsf(y - v->ks_dk) > en_pl_steal)
             en_pl_steal = fm_fabsf(y - v->ks_dk);
 #endif
-        ph += dt * (1.0f + 0.7f * e2);
+        ph += dt * (1.0f + bend * e2);
         if (ph >= 1.0f)
             ph -= 1.0f;
         mixl[j] += y * gl;
@@ -7088,7 +7171,7 @@ static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
         att += (1.0f - att) * ar;
     }
     br_rng = rng;
-    v->amp = amp, v->att = att, v->ph = ph, v->last = y;
+    v->amp = amp, v->att = att, v->ph = ph, v->ph2 = ph2, v->ph3 = ph3, v->ks_x2 = pa, v->ks_fr2 = pb, v->ks_fb = me, v->last = y;
     v->env = env < 1e-6f ? 0.0f : env;
     v->ks_dk = fm_fabsf(dk) < 1e-6f ? 0.0f : dk, v->tk = 0;
     if (amp < 0.0008f) {
@@ -7249,7 +7332,8 @@ static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_
             else if (v->voice == SV_PLUCK)
                 render_ks(v, ks_line[i], n, g, es, 0.35f * sq_rev[v->layer]);
             else if (v->voice == SV_BODH)        /* (a drum's repeats muddy the line: a little) */
-                render_bodhran(v, n, g, 0.3f * es, 0.35f * sq_rev[v->layer]);
+                render_bodhran(v, n, g, (v->ks_a2 > 0.0f ? 0.6f : 0.3f) * es,   /* (1.11: the Darbuka, a room's ring and */
+                               (v->ks_a2 > 0.0f ? 0.8f : 0.35f) * sq_rev[v->layer]);   /* its echo: a reviewer's ask) */
             else
                 render_ks2(v, ks_line[i], n, g, es, 0.35f * sq_rev[v->layer]);
             continue;

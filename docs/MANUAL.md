@@ -805,7 +805,10 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   that beat's full pick, its two light ones following, so a new note each beat plays the whole figure. A hand's plucks sound from the first bar, before the layer comes in, and at no less
   than 40 of its level, so a piece whose Sequence 2 is silent still has a drum for the keys; a mute silences them.
   On the Bodhran the key chooses the stroke: the low keys open and deep, the high ones tight, near the rim, a little
-  higher, shorter and brighter, so a run up the keys is a flourish. The keys' hits have two voices of their own and
+  higher, shorter and brighter, so a run up the keys is a flourish. From 1.11 a key held on the Bodhran or the Darbuka
+  rolls, as a player's fingers do, until it is let go: two strokes a sixteenth (on the Darbuka the key's stroke and the
+  other hand's lighter ka in turn), quietly under the music, swelling a little as it goes, starting after a sixteenth and
+  a half held, so a tap is still one stroke. The keys' hits have two voices of their own and
   never take one of the pattern's; a string (Harp, Bouzouki, Dulcimer) has no spare, so with six notes ringing a
   key's pluck cuts the quietest short, as the pattern's own next note would. From 1.9.1 the patterns take
   their own notes first, so a string played on the keys rings on under them. Not saved.
