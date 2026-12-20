@@ -5472,6 +5472,7 @@ static void macro(int i, int v)
 }
 
 int en_voice_now(int l) { return par[VO_P[l & 3]]; }
+int en_voice_piece(int l) { return vo_ovr[l & 3] >= 0 ? vo_own[l & 3] : par[VO_P[l & 3]]; }
 static void drain(void)
 {
     while (q_r != q_w) {
@@ -8057,13 +8058,16 @@ static float ld_bend_at(float t)
     return u <= 0.0f || u >= 1.0f ? 0.0f : BD_DEPTH * 0.5f * (1.0f - fm_cosf(FM_TWO_PI * u));
 }
 /* (1.11) the algoza: the Flute on a piece with the Dhol plays as a pair of whistles, as the Punjabi algoza is played:
- * the tune on one, the other holding the piece's root in the Lead's register under it, softer (AZ_LEVEL), a little
+ * the tune on one, the other holding the piece's root in the Lead's register under it (a key held: the key's note,
+ * doubled, his word 20 Dec 2026), nearly as loud (AZ_LEVEL), a little
  * sharp of it (AZ_CENTS) so the two beat, and breathing with the tune (its notes' envelope). Every other piece's
  * Flute as it was (the user, listening to algoza players, 20 Dec 2026) */
-#define AZ_LEVEL 0.42f
+#define AZ_LEVEL 0.8f
 #define AZ_CENTS 7.0f
 #ifdef EN_HOST
 uint32_t en_algoza_n;                            /* (the tests: the samples the second whistle sounded) */
+float en_algoza_note;                            /* (the tests: the note it plays) */
+int en_lead_note(void) { return lead.note; }
 #endif
 static void render_lead(uint32_t n)
 {
@@ -8131,8 +8135,14 @@ static void render_lead(uint32_t n)
                                                  /* (the Slide: the bottleneck up into each note, from a tone and a
                                                   * half under it, ~0.2 s) */
             dt = f * (1.0f / EN_SR);
-            if (az)
-                lead.adt = mtof((float)ld_deg_raw(0) + AZ_CENTS * 0.01f) * (1.0f / EN_SR);
+            if (az) {                            /* (the second whistle: a key held, the player's note doubled; the
+                                                  * Lead's own phrases, the root under them) */
+                const float an = ld_key >= 0 ? lead.cur : (float)ld_deg_raw(0);
+                lead.adt = mtof(an + AZ_CENTS * 0.01f) * (1.0f / EN_SR);
+#ifdef EN_HOST
+                en_algoza_note = an;
+#endif
+            }
             if (lv < 5) {
                 svf_coefs(lead.c1, f * (3.0f + 6.0f * lead.fenv) * tone, 0.9f);
                 svf_coefs(lead.c2, f * (3.0f + 6.0f * lead.fenv) * tone, 0.7f);

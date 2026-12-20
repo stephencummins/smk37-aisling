@@ -15,7 +15,7 @@
 - **Lead in 0**: no breath before the tune, the theme from the first bar.
 - **The kanun's tremolo**: in a Turkish piece the Dulcimer picks a note left ringing again, fast and soft, as a kanun player does on a long note.
 - **The kanun's bend**: in a Turkish piece a key held on the Lead sinks a quarter of a semitone and comes back, once.
-- **The algoza**: the Flute on a piece with the Dhol plays as a pair of whistles, the tune on one and the root held under it on the other, a little apart so they beat.
+- **The algoza**: the Flute on a piece with the Dhol plays as a pair of whistles, a little apart so they beat: on the keys both play your note; in the Lead's own phrases one holds the root under the tune.
 - **The tumbi's loop**: a key held on the Tumbi (the keys on the Sequence, as at SESH) plays a bouncing tumbi figure round its note, in time, until it is let go.
 - **The Mela pack**: eight pieces inspired by Punjabi folk and bhangra, Mela, Akhara, Pind, Saun, Lohri, Mahiya, Chann and Supna, on the Dhol, the Tumbi, the Harmonium and the Chanter. It needs 1.11; an older AISLING refuses it.
 - **Pictures for pack pieces**: each piece of Bosphorus and Mela has its own picture on the Packs page.

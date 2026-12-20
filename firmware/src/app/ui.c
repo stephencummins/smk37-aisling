@@ -3405,9 +3405,10 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
     const uint16_t pin = mix(mix(K_BG, K_ACC, 10), K_TEXT, 10);
     const int lay = oct_layer(ui.view);
     int i, l, shaking = 0;
-    if (en_voice_now(3) >= EN_S2_DHOL)           /* (1.11) the Dhol's pieces: a dhol, its ropes the strings */
+    if (en_voice_piece(3) >= EN_S2_DHOL)           /* (1.11) the Dhol's pieces: a dhol, its ropes the strings (the piece's
+                                                  * own drum: at SESH a seat's sounds don't change the picture) */
         dhol_wood(0, 0, 16);
-    else if (en_voice_now(3) >= EN_S2_DARB)      /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
+    else if (en_voice_piece(3) >= EN_S2_DARB)      /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
         kanun_wood(0, 0, 16);
     else
         harp_wood(0, 0, 16);
@@ -4435,8 +4436,8 @@ static void draw_main(void)
         h = hash(h, (uint32_t)q16(en_loop_glow[i]) | (uint32_t)en_loop_pos[i] << 8);
     for (i = 0; i < EN_NDRUM; i++)
         h = hash(h, (uint32_t)q16(en_drum_glow[i]));
-    h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_now(3) >= EN_S2_DARB) << 9 |
-                 (uint32_t)(en_voice_now(3) >= EN_S2_DHOL) << 10);   /* (1.11: the kanun, the dhol or the harp) */
+    h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_piece(3) >= EN_S2_DARB) << 9 |
+                 (uint32_t)(en_voice_piece(3) >= EN_S2_DHOL) << 10);   /* (1.11: the kanun, the dhol or the harp) */
     if (parent_of(ui.view) >= 0) {               /* a sound or FM page: redrawn as its values move */
         for (i = 0; i < 4; i++)
             h = hash(h, (uint32_t)(proj.par[VIEW_KNOB[ui.view][i]] + 64));

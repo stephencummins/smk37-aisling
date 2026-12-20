@@ -2441,6 +2441,8 @@ static void test_tumbi_loop(void)
 /* (1.11) the algoza: the Flute with the Dhol on Sequence 2 sounds its second whistle; with the Darbuka, or on the
  * Chanter with the Dhol, never. In bounds. */
 extern uint32_t en_algoza_n;
+extern float en_algoza_note;
+extern int en_lead_note(void);
 static void test_algoza(void)
 {
     uint32_t n[3];
@@ -2457,6 +2459,9 @@ static void test_algoza(void)
         en_algoza_n = 0;
         peak = 0.0f, bad = 0;
         run(3.0f);
+        if (!k)                                  /* (a key held: the second whistle on the key's note, doubled) */
+            CHECK(fabsf(en_algoza_note - en_lead_note()) < 0.05f, "test_algoza: the second whistle on %.2f, the key's %d",
+                  (double)en_algoza_note, en_lead_note());
         en_lead_key(2, 0);
         n[k] = en_algoza_n;
         CHECK(!bad && peak < 1.0f, "test_algoza: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);

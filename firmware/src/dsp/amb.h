@@ -171,6 +171,7 @@ void en_hands(int on);                          /* the Lead rests but for the ke
  * changing (a piece, a turn) changes nothing heard while one is set */
 void en_voice(int layer, int v);
 int en_voice_now(int layer);                    /* the voice a layer sounds (its parameter's value, the engine's) */
+int en_voice_piece(int layer);                  /* (1.11) the piece's own voice for it, even while SESH sets another */
 /* SESH: which layer the white keys and MIDI notes in play: 0 the Lead, 1 the Sequence, 2 Sequence 2. On a Sequence each
  * note is one pluck (one hit, the Bodhran) on its voice, at the scale's nearest note: the keys in the Sequence's own
  * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
