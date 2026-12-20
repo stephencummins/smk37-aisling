@@ -21,11 +21,11 @@ expect voice2 6
 midi B0 58 7F
 wait 50
 expect voice2 2
-# the Sequence: 2600 (0); 9 is past its nine (0 .. 8); then its own
+# the Sequence: 2600 (0); 10 is past its ten (0 .. 8, and 9 the Tumbi); then its own
 midi B0 59 00
 wait 50
 expect voice1 0
-midi B0 59 09
+midi B0 59 0A
 wait 50
 expect voice1 0
 midi B0 59 7F

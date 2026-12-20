@@ -11,7 +11,7 @@
   "pieces": [
     {
       "name": "Mela",
-      "icon": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4",
+      "icon": "M12 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M5 10h14M8.5 3.9l7 12.2M15.5 3.9l-7 12.2M12 10 7.5 21M12 10l4.5 11M5 21h14",
       "side": "light",
       "about": "A fair: the drum's swung beat out in front, a high one-string riff locked to it, a harmonium going between two chords, a flute now and then.",
       "air": {
@@ -55,11 +55,11 @@
         "MODE": "Minor",
         "SMODE": "Pattern",
         "SACCENT": 35,
-        "SVOICE": "Bouzouki",
+        "SVOICE": "Tumbi",
         "SEQOCT": 1,
         "SEQLEN": 16,
         "SGATE0": -28391,
-        "SACC0": "0x0001",
+        "SACC0": "0x0101",
         "SEQ": 84,
         "CUTOFF": 72,
         "DECAY": 30,
@@ -76,7 +76,7 @@
         "S2CUT": 55,
         "S2REV": 20,
         "S2ECHO": 0,
-        "MI3": 2,
+        "MI3": 0,
         "CHORD": 85,
         "CVOICE": "Harmonium",
         "CCOL": -10,
@@ -86,10 +86,10 @@
         "CR0": "A",
         "CQ0": "Minor",
         "LEAD": 55,
-        "LVOICE": "Flute",
+        "LVOICE": "Chanter",
         "LOCT": 0,
         "LDENS": 45,
-        "LDIN": 8,
+        "LDIN": 0,
         "LMEM": 90,
         "ORN": 25,
         "GLIDE": 20,
@@ -112,7 +112,7 @@
     },
     {
       "name": "Akhara",
-      "icon": "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+      "icon": "M6 7q6-2.5 12 0M6 17q6 2.5 12 0M6 7a1.8 5 0 0 0 0 10M18 7a1.8 5 0 0 1 0 10a1.8 5 0 0 1 0-10M8.5 6.4l3 11M11.5 5.9l3 12M14.5 6l3 11M19.5 10l3.5-6M5 9c-2.5-1.5-3.5-3.5-2.5-6",
       "side": "light",
       "about": "The ring where the players gather: the drum's beat, a low synth pulsing under it on every sixteenth, and a bright plucked riff that comes and goes.",
       "air": {
@@ -316,7 +316,7 @@
       }
     },
     {
-      "name": "Sawan",
+      "name": "Saun",
       "icon": "M6 12a4 4 0 1 1 3-6.5A5 5 0 0 1 19 8a3 3 0 0 1-1 6H6M8 17v3M12 17v3M16 17v3",
       "side": "light",
       "about": "The month of the rains: rain on the roof, a slow flute, two chords in turn, a drum heard from indoors.",
@@ -429,11 +429,11 @@
         "MODE": "Minor",
         "SMODE": "Pattern",
         "SACCENT": 35,
-        "SVOICE": "Bouzouki",
+        "SVOICE": "Tumbi",
         "SEQOCT": 2,
         "SEQLEN": 16,
         "SGATE0": -28399,
-        "SACC0": "0x0001",
+        "SACC0": "0x0101",
         "SEQ": 89,
         "CUTOFF": 68,
         "DECAY": 30,
@@ -563,12 +563,13 @@
         "ETIME": "1/4.",
         "FEEDBACK": 35,
         "ARC": 10,
-        "MOTION": 30
+        "MOTION": 30,
+        "S2VOICE": "Dhol"
       }
     },
     {
       "name": "Chann",
-      "icon": "M17 14A7 7 0 0 1 9 5a8 8 0 1 0 8 9",
+      "icon": "M11 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M8.5 9.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4M12.5 13a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2M13 8.5a.7.7 0 1 0 0 1.4a.7.7 0 1 0 0-1.4M19 4v.01M21 10v.01M18 18v.01M4 4v.01",
       "side": "dark",
       "about": "The moon: a quiet one, the scale with the low second, a harmonium barely moving, a voice, a string picked now and then.",
       "air": {
@@ -638,7 +639,8 @@
         "NCHAR": "Air",
         "CRACKLE": 34,
         "ARC": 10,
-        "MOTION": 30
+        "MOTION": 30,
+        "S2VOICE": "Dhol"
       }
     },
     {

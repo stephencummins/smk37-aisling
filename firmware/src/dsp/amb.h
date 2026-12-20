@@ -244,6 +244,10 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * Chanter, Fiddle, Voice; Saints & Sinners the Slide) */
 #define EN_NSV 9                        /* (BERLIN) the Sequence's voices: 2600, Moog, Synthi, Pulse, Glass, Harp
                                          * (Pluck), Bouzouki, Dulcimer */
+#define EN_NSK (EN_NSV + 1)             /* (1.12) the Sequence's knob: its voices, then the Tumbi (after the Patch, so
+                                         * every saved value keeps its voice): the Bouzouki's string as bhangra's
+                                         * one-string lute, an accented note picked three times (TU-tu-tu) */
+#define EN_SV_TUMBI EN_NSV
 #define EN_NS2V 11                      /* Sequence 2's: the same five, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                          * voices batch: Pluck appended to both, so every saved value keeps its voice;
                                          * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,

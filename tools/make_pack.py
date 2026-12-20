@@ -116,12 +116,13 @@ def build(src):
                   or plain(str(pc["recipe"].get("S2VOICE", ""))).lower() in turk_v
                   or str(pc["recipe"].get("JUST", "0")).lower() not in ("0", "", "off")   # (level 6 too: Just)
                   for pc in src["pieces"])
-    dhol = any(str(pc["recipe"].get("S2VOICE", "")).lower() in ("dhol", "dh. chaal", "16", "17") for pc in src["pieces"])   # (level 7)
+    dhol = any(str(pc["recipe"].get("S2VOICE", "")).lower() in ("dhol", "dh. chaal", "16", "17") or
+               str(pc["recipe"].get("SVOICE", "")).lower() in ("tumbi", "9") for pc in src["pieces"])   # (level 7: the Dhol, the Tumbi)
     need = int(src.get("level", 7 if dhol else 6 if turkish else 5 if barred else 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
     if turkish and need < 6:
         sys.exit("a pack with a Turkish mode, the Darbuka or Just is level 6")   # (an older engine would clamp them to the Blues, a jig)
     if dhol and need < 7:
-        sys.exit("a pack with the Dhol is level 7")   # (an older engine would clamp it to a Darbuka's Sofyan)
+        sys.exit("a pack with the Dhol or the Tumbi is level 7")   # (an older engine would clamp them to a Darbuka's Sofyan, a 2600)
     if patched and need < 3:
         sys.exit("a pack with patches is level 3 (AISLING 1.6)")
     if chimes and need < 4:

@@ -1065,7 +1065,7 @@ static void off_setup(int mem)
     en_pool(lg_pool);
     en_set(P_TEMPO, 160);
     en_set(P_LEAD, 60);
-    en_set(P_LDIN, 0);
+    en_set(P_LDIN, 1);
     en_set(P_LDENS, 100);
     en_set(P_MOTION, 0);
     en_set(P_DRIFT, 6);
@@ -2326,6 +2326,34 @@ static void test_dhol(void)
     printf("  dhol: peaks alone %.2f, chaal %.2f\n", (double)pk[0], (double)pk[1]);
 }
 
+/* The Tumbi (the Sequence's knob, after its Patch): the Bouzouki's string, an accented note picked three times. So the
+ * same line strikes more often on it than on the Bouzouki, and stays in bounds */
+static void test_tumbi(void)
+{
+    uint32_t n[2];
+    char nm[16];
+    int k;
+    en_param_text(P_SVOICE, EN_SV_TUMBI, nm);
+    CHECK(!strcmp(nm, "Tumbi"), "test_tumbi: the knob's name %s", nm);
+    for (k = 0; k < 2; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SMODE, 1);                      /* (Pattern: the same steps both times) */
+        en_set(P_SGATE0, 0x1111);
+        en_set(P_SACC0, 0x0101);
+        en_set(P_SVOICE, k ? EN_SV_TUMBI : 6);
+        en_play(1);
+        run(0.3f);
+        en_ks_struck = 0;
+        peak = 0.0f, bad = 0;
+        run(16.0f);
+        n[k] = en_ks_struck;
+        CHECK(!bad && peak < 1.0f, "test_tumbi: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+    }
+    CHECK(n[0] > 8u && n[1] > n[0] + n[0] / 2u, "test_tumbi: %u strikes on the Bouzouki, %u on the Tumbi", n[0], n[1]);
+    printf("  tumbi: %u strikes on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
+}
+
 /* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
  * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke once (0 8 12), whatever the dice add;
  * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
@@ -2426,7 +2454,7 @@ static void test_midi_lead(void)
             const uint32_t pl = EN_MODE_POOL[m];
             fresh();
             en_set(P_MOTION, 0);
-            en_set(P_LDIN, 0);
+            en_set(P_LDIN, 1);
             en_set(P_LOCT, 0);
             en_set(P_ROOT, ROOT[r]);
             en_pool(pl);
@@ -2445,7 +2473,7 @@ static void test_midi_lead(void)
 
     fresh();
     en_set(P_MOTION, 0);
-    en_set(P_LDIN, 0);
+    en_set(P_LDIN, 1);
     en_set(P_LOCT, 0);
     en_play(1);
     run(1.0f);
@@ -2710,10 +2738,10 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 17,   /* (SESH: the two grooves
+            CHECK(en_param_info(P_SVOICE)->hi == 9 && en_param_info(P_S2VOICE)->hi == 17,   /* (SESH: the two grooves
                                                   * after Sequence 2's Patch; then the Darbuka and its two; the
                                                   * Dhol and its chaal) */
-                  "test_voices_listed: hi %d, %d (8, 17)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+                  "test_voices_listed: hi %d, %d (9, 17)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
             en_param_text(P_S2VOICE, EN_S2_DHOL, t);
             CHECK(!strcmp(t, "Dhol"), "test_voices_listed: seq2 voice %d %s (Dhol)", EN_S2_DHOL, t);
             en_param_text(P_S2VOICE, EN_S2_DHOL + 1, t);
@@ -3308,7 +3336,7 @@ int main(void)
                                                   * inside the bands. (AISLING) Not the Flute: its overtones, the
                                                   * second most, are the octave this measures) */
         en_set(P_VIB, 0);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         w0 = en_shm_work;
         run(2.0f);
@@ -4370,13 +4398,14 @@ int main(void)
     test_darbuka();
     test_darbuka_aksak();
     test_dhol();
+    test_tumbi();
     test_density_drift();
     {
         uint32_t ons;
         int k, held = 0;
         fresh();
         en_set(P_MOTION, 0);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         run(1.0f);
         en_lead_key(3, 1);
@@ -5010,7 +5039,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 2;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 100);
         en_set(P_TEMPO, 140);
@@ -5120,7 +5149,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 2;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);                      /* (Hold: only en_next moves the chord) */
@@ -5169,7 +5198,7 @@ int main(void)
         int ok = 0, got;
         fresh();
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_play(1);
@@ -5199,7 +5228,7 @@ int main(void)
         fresh();
         en_set(P_MI0, 24);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_play(1);
@@ -5225,7 +5254,7 @@ int main(void)
             en_set(P_ROOT, 2);
             en_pool(ld_pool);
             en_set(P_LEAD, 60);
-            en_set(P_LDIN, 0);
+            en_set(P_LDIN, 1);
             en_set(P_LDENS, 100);
             en_set(P_MOTION, 100);
             ld_ons = ld_outscale = ld_mono_bad = ld_on_now = 0;
@@ -5259,7 +5288,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 5;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_play(1);
@@ -5312,7 +5341,7 @@ int main(void)
         nf_piece(1, pp, &pl);
         lg_pool = pl, lg_root = pp[P_ROOT];
         en_set(P_MOTION, 70);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         lg_n = 0, lg_open = -1;
         run_spans(1200.0f);
@@ -5370,7 +5399,7 @@ int main(void)
         nf_piece(7, pp, &pl);
         lg_pool = pl, lg_root = pp[P_ROOT];
         en_set(P_MOTION, 100);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_ARC, 1);
         en_set(P_LMEM, 50);
         en_play(1);
@@ -5433,7 +5462,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 2;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_ARC, 0);
@@ -5517,7 +5546,7 @@ int main(void)
                 en_set(P_CX0 + k, k < 5 ? CX[k] : 0);
         en_set(P_PMODE, EN_PLOOP);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_LMEM, 70);
@@ -5574,7 +5603,7 @@ int main(void)
         lg_pool = pl, lg_root = 2;
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);                      /* (Hold: the chord stays) */
@@ -5701,7 +5730,7 @@ int main(void)
         lg_pool = pl, lg_root = 2;
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);
         en_play(1);
@@ -5752,7 +5781,7 @@ int main(void)
                   "theme %d entries, was %d", pass ? "a piece change" : "PANIC", got, left, cd, n1, n0);
             if (pass) {
                 en_set(P_TEMPO, 120);
-                en_set(P_LDIN, 0);
+                en_set(P_LDIN, 1);
                 en_set(P_MOTION, 0);
             }
         }
@@ -5783,7 +5812,7 @@ int main(void)
         lg_pool = pl, lg_root = 2;
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);
         en_play(1);
@@ -5844,7 +5873,7 @@ int main(void)
         en_pool(lg_pool);
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 100);
         en_set(P_LMEM, 10);
         en_play(1);
@@ -6004,7 +6033,7 @@ int main(void)
         en_pool(lg_pool);
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 100);
         en_set(P_LMEM, 10);
         en_play(1);
@@ -6055,7 +6084,7 @@ int main(void)
         en_lead_dmax = 0;
         piece(4);
         en_set(P_MOTION, 100);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         run(90.0f);
         lg_n = 0, lg_open = -1;
@@ -6063,7 +6092,7 @@ int main(void)
         run(0.2f);
         piece(5);
         en_set(P_MOTION, 100);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         run(90.0f);
         keys_play(FG, FD, 4);
         run(4.0f);
@@ -6085,7 +6114,7 @@ int main(void)
             CHECK(offs >= 1, "test_lead_one_draw: no offspring of the keys' theme in Sunrain (%d ideas)", c);
         }
         piece(7);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         run(30.0f);
         en_lead_forget();                        /* (the Lead's FORGET: new ideas, its theme's draws again) */
         run(30.0f);
@@ -6380,7 +6409,7 @@ int main(void)
         ld_pool = pl;
         en_set(P_ROOT, 2);
         en_pool(pl);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_play(1);
         run(0.5f);
@@ -6417,7 +6446,7 @@ int main(void)
         fresh();
         en_set(P_ROOT, 2);
         en_set(P_ARC, 0);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 70);
         en_pool(P0);
@@ -7179,7 +7208,7 @@ int main(void)
     {
         uint32_t before;
         fresh();
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 0);
         en_set(P_LDENS, 100);
         en_play(1);
@@ -7215,7 +7244,7 @@ int main(void)
             uint32_t i, emerge = 0, k, left = 0;
             int got;
             piece(4);
-            en_set(P_LDIN, 0);
+            en_set(P_LDIN, 1);
             memset(sounding[2], 0, sizeof sounding[2]);
             ld_on_now = 0;
             run(1.0f);

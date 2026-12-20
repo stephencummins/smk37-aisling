@@ -58,7 +58,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Repeat A time", 0, 5, 1},    {"Repeat B", 0, 100, 0},
     {"Length", 3, 16, 8},    {"Atmosphere", 0, 100, 25},  {"Repeat B time", 0, 5, 2},     {"Size", 0, 100, 55},
     {"Cloud", 0, 100, 30},
-    {"Seq voice", 0, EN_NSV - 1, 0}, {"Lead voice", 0, EN_NBV - 1, 0}, {"Seq2 voice", 0, EN_NS2K - 1, 1},
+    {"Seq voice", 0, EN_NSK - 1, 0}, {"Lead voice", 0, EN_NBV - 1, 0}, {"Seq2 voice", 0, EN_NS2K - 1, 1},
     {"Attack", 0, 100, 40},   {"Colour", -50, 50, 0},   {"Resonance", -50, 50, 0}, {"Release", 0, 100, 50},
     {"Pedal", 0, 100, 70},    {"Seq reverb", 0, 100, 50}, {"Seq echo", 0, 100, 50}, {"Lead reverb", 0, 100, 90},
     {"Lead oct", -2, 1, 0},   {"Vibrato", 0, 100, 40},  {"Lead echo", 0, 100, 90}, {"Glide", 0, 100, 25},
@@ -313,7 +313,7 @@ static int sv_of(int l, int v)
 {
     if (l)
         return (unsigned)v < EN_NS2V ? v : v < EN_NS2K ? SV_BODH : 0;   /* (SESH: the grooves the Bodhran) */
-    return (unsigned)v < EN_NSV ? (v == EN_NSV - 1 ? SV_PATCH : v >= 5 ? v + 1 : v) : 0;
+    return (unsigned)v < EN_NSV ? (v == EN_NSV - 1 ? SV_PATCH : v >= 5 ? v + 1 : v) : v == EN_SV_TUMBI ? SV_BOUZ : 0;
 }
 
 void en_param_text(int i, int v, char *b)
@@ -327,7 +327,7 @@ void en_param_text(int i, int v, char *b)
     else if (i == P_CVOICE)
         s = EN_CV_NAME[(unsigned)v < EN_NCV ? v : 0];
     else if (i == P_SVOICE)
-        s = EN_SV_NAME[sv_of(0, v)];
+        s = v == EN_SV_TUMBI ? "Tumbi" : EN_SV_NAME[sv_of(0, v)];
     else if (i == P_LVOICE)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_S2VOICE)
@@ -2580,6 +2580,33 @@ static int s2_feel(void)                         /* the groove Sequence 2's knob
     const int k = par[P_S2VOICE] - EN_NS2V;
     return k >= 0 && k < 7 ? F[k] : 0;
 }
+/* (1.12) the Tumbi's triple: the Sequence on the Tumbi picks an accented note three times, TU-tu-tu, the two light ones
+ * two thirds of a sixteenth apart (the Bouzouki's own figure under a held key: kt_tutu), as a tumbi player's finger
+ * does on the one string. The next note of the line ends it. The note, the light picks' level, how many are still to
+ * come, the samples to the next and between them */
+static int8_t tb_n;
+static uint8_t tb_v, tb_left;
+static int32_t tb_wait, tb_gap;
+static void tb_note(int n, int vel, int acc)
+{
+    tb_left = 0, tb_wait = 0;
+    if (par[P_SVOICE] != EN_SV_TUMBI || !acc)
+        return;
+    tb_n = (int8_t)n, tb_v = (uint8_t)(vel * 5 / 8), tb_left = 2;
+    tb_wait = tb_gap = (int32_t)(step_len * (2.0f / 3.0f)) + 1;
+}
+static void tb_time(int32_t k)
+{
+    if (tb_wait > 0 && (tb_wait -= k) <= 0) {
+        tb_wait = 0;
+        if (tb_left && en_playing) {
+            pluck_voice(0, tb_n, tb_v, 0);
+            if (--tb_left)
+                tb_wait = tb_gap;
+        }
+    }
+}
+
 static void seq_tick(void)                       /* a sixteenth: the sequences' steps, the repeats */
 {
     static const uint8_t DT[6] = {2, 3, 4, 6, 8, 16};   /* the repeats' times (the echo's), in sixteenths */
@@ -2639,6 +2666,8 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
                 {
                     pluck_voice(l, played, vel, 0);
                     roll_n[l] = (int8_t)played, roll_v[l] = (uint8_t)vel;
+                    if (!l)
+                        tb_note(played, vel, q.acc >> st & 1u);
                 }
             }
             sq_pos[l] = seq_next(&q, st);
@@ -5348,6 +5377,9 @@ static void play_start(int from_top)
     ld_n = ld_i = 0;                             /* (the Lead: a breath before its first phrase) */
     ld_rest = 2;
     ld_due = 0;
+    if (!par[P_LDIN])                            /* (1.12) Lead in 0: no breath, the theme from the first bar (not
+                                                  * before an Intro's opening is over) */
+        ld_rest = 0, ld_cb = 1;
     if (!en_ext)
         midi(from_top ? 0xFA : 0xFB, 0, 0);
 }
@@ -8422,12 +8454,15 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             k = (uint32_t)kt_wait;
         if (kt_sw > 0 && (uint32_t)kt_sw < k)
             k = (uint32_t)kt_sw;
+        if (tb_wait > 0 && (uint32_t)tb_wait < k)   /* (1.12: the Tumbi's triple) */
+            k = (uint32_t)tb_wait;
         if (timed)
             pulse_left -= (float)k;
         control(k);
         th_step(k);
         render_chunk(out, k, gain);
         kt_time((int32_t)k);
+        tb_time((int32_t)k);
         if (br_wait > 0 && (br_wait -= (int32_t)k) <= 0) {
             br_wait = 0;
             if (en_playing && br_left)

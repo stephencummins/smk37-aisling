@@ -35,11 +35,16 @@ turn ALGO 1
 wait 300
 said VOICE Patch
 expect par33 8
+# (1.12) after Patch, the Tumbi; then round to 2600
+turn ALGO 1
+wait 300
+said VOICE Tumbi
+expect par33 9
 turn ALGO 1
 wait 300
 said VOICE 2600
 expect par33 0
-turn ALGO -2
+turn ALGO -3
 wait 300
 said VOICE Dulcimer
 expect par33 7
