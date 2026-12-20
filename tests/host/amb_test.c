@@ -2354,6 +2354,118 @@ static void test_tumbi(void)
     printf("  tumbi: %u strikes on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
 }
 
+/* (1.11) the kanun's tremolo and bend, in a Turkish piece only. The Dulcimer on notes with rests after them: in Hicaz
+ * each is picked again, fast (more strikes by far); in Dorian with the Bodhran as it was. Every step a note: no
+ * tremolo, as many strikes either way. A key held on the Lead: in Hicaz its note sinks (to about a quarter of a
+ * semitone) and is back by 1.5 s; in Dorian it never moves. */
+extern float en_bend_now;
+static void test_kanun(void)
+{
+    uint32_t n[4];
+    float lo[2];
+    int k;
+    for (k = 0; k < 4; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SMODE, 1);
+        en_set(P_SEQGRID, 1);
+        en_set(P_SGATE0, k < 2 ? 0x1111 : 0xFFFF);
+        en_set(P_SVOICE, 7);                     /* (the Dulcimer) */
+        en_set(P_MODE, k & 1 ? MODE_HICAZ : MODE_DORIAN);
+        en_play(1);
+        run(0.3f);
+        en_ks_struck = 0;
+        peak = 0.0f, bad = 0;
+        run(12.0f);
+        n[k] = en_ks_struck;
+        CHECK(!bad && peak < 1.0f, "test_kanun: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+    }
+    CHECK(n[0] > 8u && n[1] > 3u * n[0], "test_kanun: with rests, %u strikes in Dorian, %u in Hicaz", n[0], n[1]);
+    CHECK(n[3] <= n[2] + n[2] / 20u, "test_kanun: every step a note, %u strikes in Dorian, %u in Hicaz", n[2], n[3]);
+    for (k = 0; k < 2; k++) {
+        int i;
+        fresh();
+        shipped(0);
+        en_set(P_LEAD, 80);
+        en_set(P_MODE, k ? MODE_HICAZ : MODE_DORIAN);
+        en_play(1);
+        run(0.5f);
+        en_lead_key(3, 1);
+        lo[k] = 0.0f;
+        for (i = 0; i < 30; i++) {               /* (1.5 s in 50 ms) */
+            run(0.05f);
+            lo[k] = fmaxf(lo[k], en_bend_now);
+        }
+        CHECK(en_bend_now == 0.0f, "test_kanun: %d still bent %.3f at 1.5 s", k, (double)en_bend_now);
+        en_lead_key(3, 0);
+    }
+    CHECK(lo[0] == 0.0f && lo[1] > 0.2f && lo[1] <= 0.25f, "test_kanun: the bend %.3f in Dorian, %.3f in Hicaz",
+          (double)lo[0], (double)lo[1]);
+    printf("  kanun: %u/%u strikes with rests (Dorian/Hicaz), %u/%u every step; bend %.3f semitone\n", n[0], n[1], n[2],
+           n[3], (double)lo[1]);
+}
+
+/* (1.11) the tumbi's loop: a key held on the Tumbi (the keys on the Sequence) for 4 s at Tempo 120 (32 sixteenths)
+ * plucks six of every eight sixteenths (about 24); on the Bouzouki its triplet as before (three a beat, about 24);
+ * let go, either stops. */
+static void test_tumbi_loop(void)
+{
+    uint32_t n[2], after;
+    int k;
+    for (k = 0; k < 2; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SEQ, 0);                        /* (the Sequence's own pattern silent: only the key) */
+        en_set(P_SVOICE, k ? EN_SV_TUMBI : 6);
+        en_set(P_TEMPO, 120);
+        en_keys(1);
+        en_play(1);
+        run(0.3f);
+        en_ks_struck = 0;
+        peak = 0.0f, bad = 0;
+        en_lead_key(3, 1);
+        run(4.0f);
+        en_lead_key(3, 0);
+        n[k] = en_ks_struck;
+        run(0.05f);
+        after = en_ks_struck;
+        run(2.0f);
+        CHECK(en_ks_struck == after, "test_tumbi_loop: %d still plucking after the key (%u more)", k, en_ks_struck - after);
+        CHECK(!bad && peak < 1.0f, "test_tumbi_loop: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        en_keys(0);
+    }
+    CHECK(n[0] >= 20u && n[0] <= 28u && n[1] >= 20u && n[1] <= 28u, "test_tumbi_loop: %u plucks held on the Bouzouki, %u on the Tumbi", n[0], n[1]);
+    printf("  tumbi loop: %u plucks in 4 s held on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
+}
+
+/* (1.11) the algoza: the Flute with the Dhol on Sequence 2 sounds its second whistle; with the Darbuka, or on the
+ * Chanter with the Dhol, never. In bounds. */
+extern uint32_t en_algoza_n;
+static void test_algoza(void)
+{
+    uint32_t n[3];
+    int k;
+    for (k = 0; k < 3; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_LEAD, 80);
+        en_set(P_LVOICE, k == 2 ? 5 : 2);
+        en_set(P_S2VOICE, k == 1 ? EN_S2_DARB : EN_S2_DHOL);
+        en_play(1);
+        run(0.3f);
+        en_lead_key(2, 1);
+        en_algoza_n = 0;
+        peak = 0.0f, bad = 0;
+        run(3.0f);
+        en_lead_key(2, 0);
+        n[k] = en_algoza_n;
+        CHECK(!bad && peak < 1.0f, "test_algoza: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+    }
+    CHECK(n[0] > 44100u && !n[1] && !n[2], "test_algoza: second whistle %u samples on the Dhol, %u Darbuka, %u Chanter",
+          n[0], n[1], n[2]);
+    printf("  algoza: second whistle %u samples in 3 s, with the Dhol\n", n[0]);
+}
+
 /* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
  * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke once (0 8 12), whatever the dice add;
  * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
@@ -4399,6 +4511,9 @@ int main(void)
     test_darbuka_aksak();
     test_dhol();
     test_tumbi();
+    test_kanun();
+    test_algoza();
+    test_tumbi_loop();
     test_density_drift();
     {
         uint32_t ons;

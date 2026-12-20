@@ -115,12 +115,12 @@ static const uint8_t SMK_KEY[SMK_NKEY][2] = {
 /* encoder e: A, B (row 7) */
 static const uint8_t SMK_ENC[FM1_NENC][2] = {
     {0x37, 0x47},   /* 0 K2  SELECT */
-    {0x17, 0x27},   /* 1 K3  ALGORITHM */
+    {0xB7, 0xC7},   /* 1 K4  ALGORITHM (K4, not K3: the user, 20 Dec 2026) */
     {0x57, 0x67},   /* 2 K5  KNOB 1 */
     {0x77, 0x87},   /* 3 K6  KNOB 2 */
     {0xD7, 0xE7},   /* 4 K7  KNOB 3 */
     {0xF7, 0x07},   /* 5 K8  KNOB 4 */
-    {0xB7, 0xC7},   /* 6 K4  PRESETS */
+    {0x17, 0x27},   /* 6 K3  PRESETS (K3, not K4) */
     {0x97, 0xA7},   /* 7 K1  MASTER */
 };
 

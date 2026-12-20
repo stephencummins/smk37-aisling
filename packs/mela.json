@@ -1,7 +1,7 @@
 {
   "name": "Mela",
   "version": 1,
-  "needs": "1.12",
+  "needs": "1.11",
   "sides": [
     "Day",
     "Night"

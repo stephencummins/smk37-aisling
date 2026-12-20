@@ -40,7 +40,7 @@ const uint16_t EN_MODE_POOL[EN_NMODES] = {
 const int8_t EN_JUST_CENTS[12] = {0, 12, 4, 16, -14, -2, -10, 2, 14, -16, -4, -12};
 const int8_t EN_MODE_CENTS[EN_NMODES][12] = {
     [MODE_HICAZ] = {0, 8, 0, 0, -12, -2, 0, 2, -4, 0, -4, 0},
-    [MODE_RAST] = {0, 0, 4, 0, -15, -2, 0, 2, 0, 6, 0, -13},
+    [MODE_RAST] = {0, 0, 2, 0, -8, -1, 0, 1, 0, 3, 0, -7},     /* (half the 53-comma values: the full ones sounded sour on the FM-1, the user, 20 Dec 2026) */
     [MODE_USSAK] = {0, 0, -35, -6, 0, -2, 0, 2, -8, 0, -4, 0},
 };
 const uint8_t EN_LOOP_LEN[EN_NLOOP] = {13, 17, 23, 29};
@@ -2580,20 +2580,40 @@ static int s2_feel(void)                         /* the groove Sequence 2's knob
     const int k = par[P_S2VOICE] - EN_NS2V;
     return k >= 0 && k < 7 ? F[k] : 0;
 }
-/* (1.12) the Tumbi's triple: the Sequence on the Tumbi picks an accented note three times, TU-tu-tu, the two light ones
+/* (1.11) the Tumbi's triple: the Sequence on the Tumbi picks an accented note three times, TU-tu-tu, the two light ones
  * two thirds of a sixteenth apart (the Bouzouki's own figure under a held key: kt_tutu), as a tumbi player's finger
  * does on the one string. The next note of the line ends it. The note, the light picks' level, how many are still to
  * come, the samples to the next and between them */
 static int8_t tb_n;
-static uint8_t tb_v, tb_left;
+static uint8_t tb_v, tb_left, tb_kanun;
 static int32_t tb_wait, tb_gap;
+/* (1.11) a Turkish piece: the Darbuka on Sequence 2 (not the Dhol), or a makam's mode */
+static int en_turkish(void)
+{
+    const int m = par[P_MODE], d = par[P_S2VOICE];
+    return (d >= EN_S2_DARB && d < EN_S2_DHOL) || m == MODE_HICAZ || m == MODE_HARM_MIN || m == MODE_RAST ||
+           m == MODE_USSAK;
+}
+/* (1.11) the kanun's tremolo, on the Dulcimer in a Turkish piece: a note left ringing (no note on the next step the
+ * grid has) is picked again, fast, as a kanun player's fingers do on a long note (TR_RATE a second), quieter, each
+ * pick TR_FADE of the one before, TR_N at most; the next note ends it. A note with one after it is one pick (the
+ * user, watching a kanun player, 20 Dec 2026) */
+#define TR_RATE 13.0f
+#define TR_FROM 0.45f
+#define TR_FADE 0.82f
+#define TR_N 12
 static void tb_note(int n, int vel, int acc)
 {
-    tb_left = 0, tb_wait = 0;
-    if (par[P_SVOICE] != EN_SV_TUMBI || !acc)
-        return;
-    tb_n = (int8_t)n, tb_v = (uint8_t)(vel * 5 / 8), tb_left = 2;
-    tb_wait = tb_gap = (int32_t)(step_len * (2.0f / 3.0f)) + 1;
+    tb_left = 0, tb_wait = 0, tb_kanun = 0;
+    if (par[P_SVOICE] == EN_SV_TUMBI && acc) {
+        tb_n = (int8_t)n, tb_v = (uint8_t)(vel * 5 / 8), tb_left = 2;
+        tb_wait = tb_gap = (int32_t)(step_len * (2.0f / 3.0f)) + 1;
+    } else if (sv_of(0, par[P_SVOICE]) == SV_DULC && en_turkish()) {
+        const float next = step_len * (par[P_SEQGRID] ? 1.0f : 2.0f) * (fxm >> EN_FX_HALF & 1u ? 2.0f : 1.0f);
+        tb_n = (int8_t)n, tb_v = (uint8_t)(fm_maxf((float)vel * TR_FROM, 1.0f)), tb_left = TR_N, tb_kanun = 1;
+        tb_gap = (int32_t)((float)EN_SR / TR_RATE);
+        tb_wait = (int32_t)(next * 1.1f) + 1;    /* (just past the next step: only if no note came on it) */
+    }
 }
 static void tb_time(int32_t k)
 {
@@ -2601,6 +2621,8 @@ static void tb_time(int32_t k)
         tb_wait = 0;
         if (tb_left && en_playing) {
             pluck_voice(0, tb_n, tb_v, 0);
+            if (tb_kanun)
+                tb_v = (uint8_t)(fm_maxf((float)tb_v * TR_FADE, 1.0f));
             if (--tb_left)
                 tb_wait = tb_gap;
         }
@@ -2702,6 +2724,7 @@ static struct {
     float cur, ph, ph2, ph3, vph, env, fenv, vt, s1[2], s2[2], c1[4], c2[4];
     float art, s3[2], s4[2], s5[2], c3[4], c4[4], c5[4], soft;   /* (AISLING) the Chanter's stop; the formant, the Fiddle's
                                                   * body */
+    float aph, adt;                              /* (1.11) the algoza's second whistle: its phase, its step */
     float vw, vwt, vg, tl, fy[3][2];             /* (AISLING) the Voice: its vowel (0 'oo' .. 4 'ee', CH_F), the note's,
                                                   * its gain, the source's tilt, the formants' y1 y2 */
 } lead;
@@ -2731,6 +2754,7 @@ void (*en_grace_fn)(int kind, int grace, uint32_t at, uint32_t len, uint32_t nle
 static uint8_t ld_note[LD_MOTN], ld_dur[LD_MOTN], ld_n, ld_i, ld_left, ld_rest;
 static int8_t ld_dg[LD_MOTN];                    /* (the phrase's degrees) */
 static int16_t ld_key = -1;                      /* (what holds the Lead: a white key's step, LD_MKEY + a MIDI note; -1: none) */
+static uint8_t ld_bend;                          /* (1.11) the key's note bends, as a kanun's (ld_bend_at) */
 #define LD_MKEY 16
 volatile int8_t en_lead_deg = -1;                /* (the degree the Lead sounds, for the keys' light; -1: none) */
 static uint32_t ld_rng = 0x3C6EF372u;
@@ -3023,9 +3047,24 @@ static void keys_pluck(int d, int midi_in, int vel) { keys_hit(d, midi_in, vel, 
 static int8_t kt_deg = -1;
 static uint8_t kt_midi, kt_note, kt_vel, kt_skip, kt_left, kt_st;
 static int32_t kt_wait, kt_gap, kt_sw, kt_since, kt_beat;
+static int kt_tumbi(void) { return keys_l == 1 && par[P_SVOICE] == EN_SV_TUMBI; }
 static int kt_bouz(void)
 {
-    return keys_l && sv_of(keys_l - 1, par[keys_l == 1 ? P_SVOICE : P_S2VOICE]) == SV_BOUZ;
+    return keys_l && sv_of(keys_l - 1, par[keys_l == 1 ? P_SVOICE : P_S2VOICE]) == SV_BOUZ && !kt_tumbi();
+}
+/* (1.11) the tumbi's loop: a key held on the Tumbi plays a bhangra tumbi figure on it, over and over, in the band's
+ * sixteenths (stopped, at the Tempo), from the key: the held note and the scale's note over it, bouncing, its accents
+ * off the beat (TL_OFF: the step over the key's note, -1 a rest; TL_ACC: accented). An original figure, in the
+ * spirit of the tumbi riffs of bhangra records, asked for by the user, 20 Dec 2026. The key's own pluck is its first
+ * step; let go, it stops. tl_i: the step due next */
+static const int8_t TL_OFF[8] = {0, -1, 0, 1, -1, 0, 1, 0};
+static const uint8_t TL_ACC[8] = {1, 0, 0, 1, 0, 0, 0, 1};
+static uint8_t tl_i;
+static void tl_tick(void)
+{
+    const int i = tl_i++ & 7;
+    if (TL_OFF[i] >= 0)
+        keys_pluck(kt_deg + TL_OFF[i], kt_midi, TL_ACC[i] ? kt_vel : (kt_vel * 5 + 4) / 8);
 }
 static float kt_step(void)                       /* a sixteenth, in samples: following, the lead's */
 {
@@ -3066,7 +3105,7 @@ static void kt_start(int d, int midi_in, int note, int vel)
 {
     const float st = kt_step(), at = en_playing ? (float)kt_since : 0.0f;   /* (stopped: the key is a beat) */
     kt_deg = (int8_t)d, kt_midi = (uint8_t)midi_in, kt_note = (uint8_t)note, kt_vel = (uint8_t)vel;
-    kt_skip = kt_left = 0, kt_wait = 0;
+    kt_skip = kt_left = 0, kt_wait = 0, tl_i = 1;
     kt_st = 1, kt_sw = en_playing ? 0 : (int32_t)step_len;
     kr_n = 1, kr_wait = (int32_t)(KR_HOLD * st) + 1;   /* (the drum's roll, if held: kr_drum) */
     if (at >= 3.0f * st)                         /* just before the beat */
@@ -3091,6 +3130,8 @@ static void kt_reset(void)                       /* (the band starts: where in t
 }
 static void kt_tick(void)                        /* (each sixteenth, playing) */
 {
+    if (kt_deg >= 0 && kt_tumbi())               /* (the tumbi's loop) */
+        tl_tick();
     if (sixteenth & 3u)
         return;
     if (sixteenth)
@@ -3118,6 +3159,8 @@ static void kt_time(int32_t k)                   /* (the samples just rendered: 
     if (kt_sw > 0 && (kt_sw -= k) <= 0) {
         kt_sw = 0;
         if (!en_playing && kt_deg >= 0) {
+            if (kt_tumbi())
+                tl_tick();
             if (!(kt_st++ & 3))
                 kt_on_beat();
             kt_sw = (int32_t)step_len;
@@ -4312,6 +4355,7 @@ static void lead_press(int id, int d)
     ld_due = 0;
     ld_cap &= (uint8_t)~(CP_ANS | CP_NEXT);
     ld_key = (int16_t)id;
+    ld_bend = (uint8_t)en_turkish();
     lead_note(ld_deg_note(d));
     en_lead_deg = lead.on && d >= 0 && d < 16 ? (int8_t)d : -1;   /* (the key's light: the white keys' degrees) */
     cp_key(d, held);                             /* (written down once it sounds: the keys play as they did) */
@@ -5377,7 +5421,7 @@ static void play_start(int from_top)
     ld_n = ld_i = 0;                             /* (the Lead: a breath before its first phrase) */
     ld_rest = 2;
     ld_due = 0;
-    if (!par[P_LDIN])                            /* (1.12) Lead in 0: no breath, the theme from the first bar (not
+    if (!par[P_LDIN])                            /* (1.11) Lead in 0: no breath, the theme from the first bar (not
                                                   * before an Intro's opening is over) */
         ld_rest = 0, ld_cb = 1;
     if (!en_ext)
@@ -7565,6 +7609,7 @@ int en_ld_ok(void)                               /* (host tests, AISLING) the Le
                    ks_fine(orn.gk);
     for (i = 0; i < OR_MAX; i++)                 /* (the ornament's events: a pitch, or -1 for "from where it is") */
         ok &= ks_fine(orn.cu[i]) & ks_fine(orn.to[i]) & ks_fine(orn.k[i]);
+    ok &= (lead.aph >= 0.0f && lead.aph < 1.0f);
     ok &= (lead.ph >= 0.0f && lead.ph < 1.0f) & (lead.ph2 >= 0.0f && lead.ph2 < 1.0f) &
           (lead.ph3 >= 0.0f && lead.ph3 < 1.0f) & (lead.vph >= 0.0f && lead.vph < 1.0f) & ks_fine(lead.soft);
     for (i = 0; i < 2; i++) {
@@ -7996,9 +8041,34 @@ static float lv_level(const float rc[3][3], const float *c, float f0)
     return fm_sqrtf(lv_aw2(f0) / (0.40528473f * 2.0f * p + 1e-30f));   /* (a sine's power 1/2; the saw's 4 / pi^2 a
                                                   * harmonic over k^2, half of it each) */
 }
+/* (1.11) the kanun's bend: a key held on the Lead in a Turkish piece, its note sinks BD_DEPTH of a semitone and comes
+ * back, once, smoothly, from BD_AT seconds into the note for BD_LEN, then rings steady (a kanun player's finger
+ * pressing the string, or a mandal flipped and back: the user, watching one, 20 Dec 2026). The Lead's own phrases
+ * never bend. ld_bend: set as the key is pressed */
+#define BD_DEPTH 0.25f
+#define BD_AT 0.3f
+#define BD_LEN 1.0f
+#ifdef EN_HOST
+float en_bend_now;                               /* (the tests: the bend the Lead sounds now, in semitones) */
+#endif
+static float ld_bend_at(float t)
+{
+    const float u = (t - BD_AT) * (1.0f / BD_LEN);
+    return u <= 0.0f || u >= 1.0f ? 0.0f : BD_DEPTH * 0.5f * (1.0f - fm_cosf(FM_TWO_PI * u));
+}
+/* (1.11) the algoza: the Flute on a piece with the Dhol plays as a pair of whistles, as the Punjabi algoza is played:
+ * the tune on one, the other holding the piece's root in the Lead's register under it, softer (AZ_LEVEL), a little
+ * sharp of it (AZ_CENTS) so the two beat, and breathing with the tune (its notes' envelope). Every other piece's
+ * Flute as it was (the user, listening to algoza players, 20 Dec 2026) */
+#define AZ_LEVEL 0.42f
+#define AZ_CENTS 7.0f
+#ifdef EN_HOST
+uint32_t en_algoza_n;                            /* (the tests: the samples the second whistle sounded) */
+#endif
 static void render_lead(uint32_t n)
 {
     const int lv = (unsigned)par[P_LVOICE] < EN_NBV ? par[P_LVOICE] : 0;
+    const int az = lv == 2 && par[P_S2VOICE] >= EN_S2_DHOL;
     const patch_t *const p = &pt[2];
     const float g = lead_vol * 0.45f * (lv >= 5 ? LV_GAIN[lv - 5] : 1.0f),
                 vib = (float)par[P_VIB] * (lv == 8 ? 0.007f : 0.004f) + (lv == 3 ? 0.25f : 0.0f), gl = 0.84f, gr = 1.08f,
@@ -8053,10 +8123,16 @@ static void render_lead(uint32_t n)
         float x, bp, a, nose = 0.0f;
         if (!(j & 15u)) {                        /* the glide, the vibrato, the filter: every 16 */
             const float vd = vib * fm_clampf((lead.vt - 0.4f) * 2.5f, 0.0f, 1.0f),
-                        f = mtof(lead.cur + vd * sine(lead.vph) - (lv == 8 ? 2.0f * lead.fenv * lead.fenv : 0.0f));
+                        f = mtof(lead.cur + vd * sine(lead.vph) - (lv == 8 ? 2.0f * lead.fenv * lead.fenv : 0.0f) -
+                                 (ld_key >= 0 && ld_bend ? ld_bend_at(lead.vt) : 0.0f));
+#ifdef EN_HOST
+            en_bend_now = ld_key >= 0 && ld_bend ? ld_bend_at(lead.vt) : 0.0f;
+#endif
                                                  /* (the Slide: the bottleneck up into each note, from a tone and a
                                                   * half under it, ~0.2 s) */
             dt = f * (1.0f / EN_SR);
+            if (az)
+                lead.adt = mtof((float)ld_deg_raw(0) + AZ_CENTS * 0.01f) * (1.0f / EN_SR);
             if (lv < 5) {
                 svf_coefs(lead.c1, f * (3.0f + 6.0f * lead.fenv) * tone, 0.9f);
                 svf_coefs(lead.c2, f * (3.0f + 6.0f * lead.fenv) * tone, 0.7f);
@@ -8113,6 +8189,15 @@ static void render_lead(uint32_t n)
         case 2:                                  /* (one draw a sample, as before: the generator's stream unchanged) */
             svf_lp(lead.c1, lead.s1, frand() - 0.5f, &bp);
             x = sine(lead.ph) + h2 * sine(2.0f * lead.ph) + h3 * sine(3.0f * lead.ph) + br * bp;
+            if (az) {                            /* (the algoza's second whistle) */
+                x += AZ_LEVEL * (sine(lead.aph) + h2 * sine(2.0f * lead.aph));
+                lead.aph += lead.adt;
+                if (lead.aph >= 1.0f)
+                    lead.aph -= 1.0f;
+#ifdef EN_HOST
+                en_algoza_n++;
+#endif
+            }
             break;
         case 3: x = sine(lead.ph); break;
         case 5:                                  /* (AISLING) the Chanter: a reed, a narrow pulse; its nose */
@@ -8454,7 +8539,7 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             k = (uint32_t)kt_wait;
         if (kt_sw > 0 && (uint32_t)kt_sw < k)
             k = (uint32_t)kt_sw;
-        if (tb_wait > 0 && (uint32_t)tb_wait < k)   /* (1.12: the Tumbi's triple) */
+        if (tb_wait > 0 && (uint32_t)tb_wait < k)   /* (1.11: the Tumbi's triple) */
             k = (uint32_t)tb_wait;
         if (timed)
             pulse_left -= (float)k;

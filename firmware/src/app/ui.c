@@ -1658,7 +1658,7 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
 #define CC_KEYS 91
 #define CC_CVOICE 92
 #define CC_GROOVE 93                             /* (SESH) the drum's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64-79
-                                                  * Duyek's, 80-95 Sofyan's, (1.12) 96-111 the Dhol's chaal, 112 up a
+                                                  * Duyek's, 80-95 Sofyan's, (1.11) 96-111 the Dhol's chaal, 112 up a
                                                   * reel's (an older AISLING: 64 or 96 up a reel's, so the new ones fall
                                                   * back to it) */
 #define CC_TABLE 94                              /* (SESH) in, to a lead with faders: the musicians at its table (0: none).
@@ -3319,7 +3319,7 @@ static void kanun_wood(int32_t dx, int32_t dy, int a)
     cv_rect(ox + 10, oy + 98, 68, 1, hi);
     cv_rect(ox + 10, oy + 104, 68, 1, edge);
 }
-/* (1.12) a piece whose drum is the Dhol: the five layers on a dhol as a player carries it, on its side, its strap over
+/* (1.11) a piece whose drum is the Dhol: the five layers on a dhol as a player carries it, on its side, its strap over
  * it and its two sticks under it (the bent one for the bass skin, the cane for the treble). The five ropes laced from
  * one skin to the other are the strings, across the barrel, lit from the bass skin (left) along as far as the layer's
  * activity. The Sequence's sixteen beads along the strap, Sequence 2's studs along the barrel's foot. The harp's tables,
@@ -3405,14 +3405,14 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
     const uint16_t pin = mix(mix(K_BG, K_ACC, 10), K_TEXT, 10);
     const int lay = oct_layer(ui.view);
     int i, l, shaking = 0;
-    if (en_voice_now(3) >= EN_S2_DHOL)           /* (1.12) the Dhol's pieces: a dhol, its ropes the strings */
+    if (en_voice_now(3) >= EN_S2_DHOL)           /* (1.11) the Dhol's pieces: a dhol, its ropes the strings */
         dhol_wood(0, 0, 16);
     else if (en_voice_now(3) >= EN_S2_DARB)      /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
         kanun_wood(0, 0, 16);
     else
         harp_wood(0, 0, 16);
     ph++;
-    for (i = 0; hp_ok == 2 && i < 5; i++) {      /* (1.12) the dhol's ropes, across */
+    for (i = 0; hp_ok == 2 && i < 5; i++) {      /* (1.11) the dhol's ropes, across */
         const int32_t y = HARP_Y + dh_rope_y(i), x0 = HARP_X + DH_X0, len = DH_X1 - DH_X0;
         const float act = fm_clampf(en_layer_act[i], 0.0f, 1.0f);
         const int32_t w = (int32_t)(act * (float)len + 0.5f);
@@ -4436,7 +4436,7 @@ static void draw_main(void)
     for (i = 0; i < EN_NDRUM; i++)
         h = hash(h, (uint32_t)q16(en_drum_glow[i]));
     h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_now(3) >= EN_S2_DARB) << 9 |
-                 (uint32_t)(en_voice_now(3) >= EN_S2_DHOL) << 10);   /* (1.11: the kanun or the harp; 1.12: the dhol) */
+                 (uint32_t)(en_voice_now(3) >= EN_S2_DHOL) << 10);   /* (1.11: the kanun, the dhol or the harp) */
     if (parent_of(ui.view) >= 0) {               /* a sound or FM page: redrawn as its values move */
         for (i = 0; i < 4; i++)
             h = hash(h, (uint32_t)(proj.par[VIEW_KNOB[ui.view][i]] + 64));

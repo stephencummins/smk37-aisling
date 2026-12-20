@@ -130,8 +130,8 @@ static const struct btn BTN[18] = {
 };
 struct knob { const char *name; uint32_t a, b; int role; };   /* role: EN_*, or NE for MASTER */
 static const struct knob KNOB[8] = {
-    {"K1", 0x97, 0xA7, NE},       {"K2", 0x37, 0x47, EN_SELECT}, {"K3", 0x17, 0x27, EN_ALGO},
-    {"K4", 0xB7, 0xC7, EN_PRESET}, {"K5", 0x57, 0x67, EN_K1},     {"K6", 0x77, 0x87, EN_K2},
+    {"K1", 0x97, 0xA7, NE},       {"K2", 0x37, 0x47, EN_SELECT}, {"K3", 0x17, 0x27, EN_PRESET},
+    {"K4", 0xB7, 0xC7, EN_ALGO},   {"K5", 0x57, 0x67, EN_K1},     {"K6", 0x77, 0x87, EN_K2},
     {"K7", 0xD7, 0xE7, EN_K3},     {"K8", 0xF7, 0x07, EN_K4},
 };
 /* key 0 (C3) .. 36 (C6): first contact / second, as the guide lists them */
