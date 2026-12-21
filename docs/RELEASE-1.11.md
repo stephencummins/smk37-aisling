@@ -35,4 +35,7 @@ Mela was made by an outsider to the music, from listening and reading. Correctio
 
 ## Tried
 
-(to be filled in after the install on two FM-1s and an SMK-37 Elite)
+Installed on two FM-1s and an SMK-37 Elite, each with the Mela pack, by 21 December 2026. On 21 December the three
+played a session in SESH's pub, the Elite leading Samhain while one FM-1's fiddle, played by hand, took the tune.
+All three were recorded at once over USB audio for four minutes, with no dropouts. Turkish pieces and the 9/8 slip
+jigs were not part of that session.
