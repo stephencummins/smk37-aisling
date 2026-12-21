@@ -1766,6 +1766,7 @@ static int sq_audible(int l)
  * first bar, before the layer comes in), and never under PL_HAND_LVL (a piece whose Sequence 2 is silent still has a
  * drum for the keys); a mute or Drop silences them still */
 #define PL_HAND_LVL 40
+#define HAND_OVER 1.6f
 static float sq_hand_vol(int l)
 {
     const int v = par[l ? P_SEQ2 : P_SEQ] > PL_HAND_LVL ? par[l ? P_SEQ2 : P_SEQ] : PL_HAND_LVL;
@@ -3101,6 +3102,17 @@ static void kr_hit(void)
     if (kr_n < 255)
         kr_n++;
 }
+/* (1.11.1) the kanun's tremolo under a key: a key held on the Dulcimer in a Turkish piece, past KN_HOLD sixteenths, is
+ * picked again and again (TR_RATE a second, as the pattern's long notes are) until it is let go: from KN_FROM of the
+ * key's loudness, each pick KN_FADE of the one before, never under KN_FLOOR of it. A tap is still one pick (the user,
+ * leading the tea house as the kanun, 21 Dec 2026). kn_wait: the samples to the next (0: none due) */
+#define KN_HOLD 1.5f
+#define KN_FROM 0.55f
+#define KN_FADE 0.92f
+#define KN_FLOOR 0.3f
+static int32_t kn_wait;
+static float kn_v;
+static int kn_kanun(void) { return keys_l == 1 && sv_of(0, par[P_SVOICE]) == SV_DULC && en_turkish(); }
 static void kt_start(int d, int midi_in, int note, int vel)
 {
     const float st = kt_step(), at = en_playing ? (float)kt_since : 0.0f;   /* (stopped: the key is a beat) */
@@ -3108,12 +3120,13 @@ static void kt_start(int d, int midi_in, int note, int vel)
     kt_skip = kt_left = 0, kt_wait = 0, tl_i = 1;
     kt_st = 1, kt_sw = en_playing ? 0 : (int32_t)step_len;
     kr_n = 1, kr_wait = (int32_t)(KR_HOLD * st) + 1;   /* (the drum's roll, if held: kr_drum) */
+    kn_v = KN_FROM, kn_wait = (int32_t)(KN_HOLD * st) + 1;   /* (the kanun's tremolo, if held: kn_kanun) */
     if (at >= 3.0f * st)                         /* just before the beat */
         kt_skip = 1, kt_tutu(st * (4.0f / 3.0f) + fm_maxf(4.0f * st - at, 0.0f));
     else if (at <= 0.5f * st)                    /* on it, or just after */
         kt_tutu(st * (4.0f / 3.0f) - at);
 }
-static void kt_stop(void) { kt_deg = -1, kt_left = 0, kt_wait = kt_sw = 0, kr_wait = 0; }
+static void kt_stop(void) { kt_deg = -1, kt_left = 0, kt_wait = kt_sw = 0, kr_wait = 0, kn_wait = 0; }
 static void kt_pick(int full) { keys_pluck(kt_deg, kt_midi, full ? kt_vel : (kt_vel * 3 + 2) / 4); }
 static void kt_on_beat(void)
 {
@@ -3145,6 +3158,15 @@ static void kt_time(int32_t k)                   /* (the samples just rendered: 
         kr_wait = 0;
         if (kt_deg >= 0 && kr_drum())
             kr_hit(), kr_wait = (int32_t)(0.5f * kt_step()) + 1;
+    }
+    if (kn_wait > 0 && (kn_wait -= k) <= 0) {   /* (the kanun's tremolo) */
+        kn_wait = 0;
+        if (kt_deg >= 0 && kn_kanun()) {
+            const int vel = (int)((float)kt_vel * kn_v + 0.5f);
+            keys_hit(kt_deg, kt_midi, vel < 1 ? 1 : vel, -1.0f);
+            kn_v = fm_maxf(kn_v * KN_FADE, KN_FLOOR);
+            kn_wait = (int32_t)((float)EN_SR / TR_RATE) + 1;
+        }
     }
     if (en_playing && kt_since < 1 << 20)
         kt_since += k;
@@ -7457,7 +7479,11 @@ static void render_pt_pluck(pluck_t *v, uint32_t n, float g, float es, float rv)
 static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_ks) */
 {
     int i;
-    const float g0 = seq_vol * 1.2f, g1 = seq2_vol * 1.2f, h0 = sq_hand_vol(0) * 1.2f, h1 = sq_hand_vol(1) * 1.2f;
+    /* (1.11.1) a hand on the Sequence while its own pattern plays is in front of it, HAND_OVER louder, as a player
+     * over an accompaniment is (the lead's keys were lost under its own pattern: the user, 21 Dec 2026); never past a
+     * full level's */
+    const float g0 = seq_vol * 1.2f, g1 = seq2_vol * 1.2f, h1 = sq_hand_vol(1) * 1.2f,
+                h0 = fm_minf(sq_hand_vol(0) * 1.2f * (sq_audible(0) ? HAND_OVER : 1.0f), fm_maxf(1.2f, sq_hand_vol(0) * 1.2f));
     for (i = 0; i < NPLUCK; i++) {
         pluck_t *v = &pluck[i];
         float amp = v->amp, env = v->env, att = v->att, ph = v->ph, ph2 = v->ph2;

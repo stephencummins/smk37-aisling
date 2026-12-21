@@ -205,7 +205,7 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <main class="bench">
 <div class="strip">
 <p class="lab"><b>aisling</b> · Irish ambient for the M-VAVE SMK-37 Elite</p>
-<p class="lab">v1.11 · __BY__</p>
+<p class="lab">v1.11.1 · __BY__</p>
 </div>
 
 <div class="mg-cover">
@@ -269,12 +269,13 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <li><b>The way back</b> to M-VAVE's firmware is proven: off, and on again.</li>
 </ol>
 <p class="mg-go"><a class="btn go big" href="manual/#s11">How to install</a></p>
-<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.11</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
+<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.11.1</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
 </section>
 
 <section class="mg-fold" aria-label="More about AISLING on the Elite">
 <details><summary>1.11 <small>three traditions, on one Elite</small></summary><div class="mg-in">
-<p><strong>1.11 is installed on one Elite.</strong> It is the FM-1's 1.11 on the Elite: Turkish and Punjabi music beside the Irish, with the Darbuka, the Dhol and the Tumbi, four Turkish modes, slip jigs in 9/8, Just tuning against the drone, and the Bosphorus and Mela packs. K3 is now PRESETS and K4 ALGORITHM, the other way round from before. It was installed on one Elite with the Mela pack by 21 December 2026, and on that day it led a session at <a href="https://sesh.stephen8n.com/">SESH</a> with two FM-1s.</p>
+<p><strong>1.11.1 is installed on one Elite.</strong> It is 1.11 with the kanun better to play by hand at a session: a key held on it trembles, and a hand on the Sequence is in front of its pattern.</p>
+<p>1.11 is the FM-1's 1.11 on the Elite: Turkish and Punjabi music beside the Irish, with the Darbuka, the Dhol and the Tumbi, four Turkish modes, slip jigs in 9/8, Just tuning against the drone, and the Bosphorus and Mela packs. K3 is now PRESETS and K4 ALGORITHM, the other way round from before. It was installed on one Elite with the Mela pack by 21 December 2026, and on that day it led a session at <a href="https://sesh.stephen8n.com/">SESH</a> with two FM-1s.</p>
 <p>Under it is 1.10. It is 1.9.1 with the Elite as a session's mixer: when it leads at <a href="https://sesh.stephen8n.com/">SESH</a> its four faders are the other musicians' volumes and K1 is its own, each one a pint on the page; and the quilt comes up after twenty seconds untouched, where it was ten. It was installed on one Elite on 18 December 2026, from a computer, with its saved pieces checked before and after.</p>
 <p>Under it is 1.9.1, the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after.</p>
 <p>Under it is 1.9: SESH, devices that play together as a session band from <a href="https://sesh.stephen8n.com/">the SESH page</a>, one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's; and a softer Fiddle. It was installed on one Elite on 10 December 2026 and played in a session with two FM-1s on 11 December, following and leading them.</p>
