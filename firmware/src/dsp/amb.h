@@ -35,11 +35,20 @@
 
 /* modes: pools relative to the root (bit i: root + i semitones) */
 enum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_PENT_MAJ,
-       MODE_PENT_MIN, MODE_HEX_MAJ, MODE_HEX_MIN, MODE_BLUES, EN_NMODES };   /* (AISLING: the two gapped scales of the airs, after
-                                                                   * the eight, so a mode's number keeps its meaning) */
+       MODE_PENT_MIN, MODE_HEX_MAJ, MODE_HEX_MIN, MODE_BLUES, MODE_HICAZ, MODE_HARM_MIN, MODE_RAST, MODE_USSAK,
+       EN_NMODES };   /* (AISLING: the two gapped scales of the airs, after the eight, so a mode's number keeps its
+                       * meaning; the Turkish four after the Blues: Hicaz, the harmonic minor, and Rast and Ussak,
+                       * whose notes are a major's and a minor's, tuned as a makam's are, EN_MODE_CENTS) */
 extern const char *const EN_MODE_NAME[EN_NMODES];
 extern const uint16_t EN_MODE_POOL[EN_NMODES];
+extern const int8_t EN_JUST_CENTS[12];           /* (P_JUST) each semitone over the root, in cents off equal temperament */
+extern const int8_t EN_MODE_CENTS[EN_NMODES][12];   /* a mode's tuning: each semitone over the root, in cents off equal
+                                                    * temperament (all 0 but a makam's: no other mode's pitch moves) */
 extern const char *const EN_NOTE_NAME[12];
+#ifdef EN_HOST
+float en_note_hz(float n);                      /* (host tests only, between renders) MIDI note n's pitch as the engine
+                                                 * would sound it now: the Tune, the mode's tuning */
+#endif
 extern const uint8_t EN_LOOP_LEN[EN_NLOOP];
 extern const uint8_t EN_DRUM_N[EN_NDRUM];
 
@@ -115,6 +124,12 @@ enum {
     P_AIR,                                         /* (AISLING, format 3) the piece's air: the Lead's theme, the opening
                                                     * of an air from O'Neill's (1..EN_NAIRS, the pieces' order); 0 none,
                                                     * the Lead's own */
+    P_BAR,                                         /* (AISLING 1.11, format 4) the piece's bar (en_bar): 0 sixteen
+                                                    * sixteenths, 1 nine eighths in threes (a slip jig), 2 nine eighths
+                                                    * as two, two, two and three (an aksak); taken at the next bar line */
+    P_JUST,                                        /* (AISLING 1.11, format 5) Just: 0 equal temperament, 1 every note of
+                                                    * the mode tuned to the root (the drone) in just intonation, 5-limit
+                                                    * ratios (EN_JUST_CENTS); the makams keep their own tuning */
     P_NPARAMS
 };
 #define P_MW1 P_SWEEP                              /* (the Sequence's Width is its Sweep: one parameter) */
@@ -156,12 +171,18 @@ void en_hands(int on);                          /* the Lead rests but for the ke
  * changing (a piece, a turn) changes nothing heard while one is set */
 void en_voice(int layer, int v);
 int en_voice_now(int layer);                    /* the voice a layer sounds (its parameter's value, the engine's) */
+int en_voice_piece(int layer);                  /* (1.11) the piece's own voice for it, even while SESH sets another */
 /* SESH: which layer the white keys and MIDI notes in play: 0 the Lead, 1 the Sequence, 2 Sequence 2. On a Sequence each
  * note is one pluck (one hit, the Bodhran) on its voice, at the scale's nearest note: the keys in the Sequence's own
  * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
 void en_keys(int layer);
 void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern:
-                                                  * 0 off, 1 a reel's, 2 a jig's */
+                                                  * 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's */
+void en_bar(int kind);                          /* (a first step: never saved, no screen of its own) the bar: 0 sixteen
+                                                  * sixteenths, as ever; 1 eighteen, nine eighths in threes (a slip
+                                                  * jig's); 2 eighteen, in two, two, two and three (an aksak nine).
+                                                  * Taken up at the next bar line: the chords move on it, the Lead
+                                                  * phrases to it, the Bodhran's groove fills it */
 extern volatile uint8_t en_keys_layer;
 #define EN_CC_CHORD 85
 void en_day(int p, int o);                      /* (1.4) the day's offset on parameter p (0: none; never saved) */
@@ -224,12 +245,21 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * Chanter, Fiddle, Voice; Saints & Sinners the Slide) */
 #define EN_NSV 9                        /* (BERLIN) the Sequence's voices: 2600, Moog, Synthi, Pulse, Glass, Harp
                                          * (Pluck), Bouzouki, Dulcimer */
+#define EN_NSK (EN_NSV + 1)             /* (1.11) the Sequence's knob: its voices, then the Tumbi (after the Patch, so
+                                         * every saved value keeps its voice): the Bouzouki's string as bhangra's
+                                         * one-string lute, an accented note picked three times (TU-tu-tu) */
+#define EN_SV_TUMBI EN_NSV
 #define EN_NS2V 11                      /* Sequence 2's: the same five, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                          * voices batch: Pluck appended to both, so every saved value keeps its voice;
                                          * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,
                                          * Dulcimer, Sequence 2's 5 Sub and 6..9 the Harp .. Bodhran) */
-#define EN_NS2K (EN_NS2V + 2)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
-                                         * reel's and a jig's (after the Patch, so every saved value keeps its voice) */
+#define EN_NS2K (EN_NS2V + 7)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
+                                         * reel's and a jig's (after the Patch, so every saved value keeps its voice);
+                                         * then the Darbuka (the Bodhran's model as a goblet drum: dum, tek, ka), and
+                                         * the Darbuka with its groove, Duyek's and Sofyan's; then the Dhol (the same model as bhangra's barrel drum:
+                                         * a bass skin and a treble one), and the Dhol with its groove, the chaal */
+#define EN_S2_DARB (EN_NS2V + 2)        /* (the knob's first Darbuka) */
+#define EN_S2_DHOL (EN_NS2V + 5)        /* the Dhol alone (its pattern), then with its groove, the chaal */
 extern const char *const EN_SV_NAME[EN_NS2V];   /* all ten: 2600 .. Glass, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                                  * engine's own numbers) */
 /* (1.6) Patch, each family's last voice: a sound the player makes, 16 bytes a layer (0 the Drone, 1 the Sequence,
@@ -437,11 +467,13 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
 #define EN_NPIECES 8
 #define EN_NAIRS 8                             /* (AISLING) the airs (P_AIR), one a piece; EN_NAIRS + 1 the pack's,
                                                 * en_air_set */
-#define EN_LEVEL 4                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
+#define EN_LEVEL 7                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
                                                 * voice, a scale or a parameter is appended (never moved: a pack's
                                                 * numbers stay true). 1: AISLING 1.0's; 2: the Blues scale, the Slide,
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
-                                                * family's last voice; 4: the Chimes Atmosphere */
+                                                * family's last voice; 4: the Chimes Atmosphere; 5: the Bar
+                                                * (P_BAR, a bar of nine); 6: the Turkish modes (Hicaz, Harm min, Rast,
+                                                * Ussak), the Darbuka and Just (P_JUST); 7: the Dhol and its chaal */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_recipe_apply(const uint8_t *pairs, int n, int16_t *par, uint16_t *pool);   /* (packs: a recipe as data) */

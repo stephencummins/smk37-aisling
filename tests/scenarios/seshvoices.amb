@@ -21,21 +21,22 @@ expect voice2 6
 midi B0 58 7F
 wait 50
 expect voice2 2
-# the Sequence: 2600 (0); 9 is past its nine (0 .. 8); then its own
+# the Sequence: 2600 (0); 10 is past its ten (0 .. 8, and 9 the Tumbi); then its own
 midi B0 59 00
 wait 50
 expect voice1 0
-midi B0 59 09
+midi B0 59 0A
 wait 50
 expect voice1 0
 midi B0 59 7F
 wait 50
 expect voice1 5
-# Sequence 2: the Bodhran (9); 13 is past its thirteen (11 and 12 the Bodhran's grooves)
+# Sequence 2: the Bodhran (9); 18 is past its eighteen (11 and 12 the Bodhran's grooves, 13 to 15 the Darbuka and its
+# two, 16 and 17 the Dhol and its chaal)
 midi B0 5A 09
 wait 50
 expect voice3 9
-midi B0 5A 0D
+midi B0 5A 12
 wait 50
 expect voice3 9
 # the Drone: the Choir (5); 7 is past its seven

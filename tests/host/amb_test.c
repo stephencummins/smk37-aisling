@@ -1065,7 +1065,7 @@ static void off_setup(int mem)
     en_pool(lg_pool);
     en_set(P_TEMPO, 160);
     en_set(P_LEAD, 60);
-    en_set(P_LDIN, 0);
+    en_set(P_LDIN, 1);
     en_set(P_LDENS, 100);
     en_set(P_MOTION, 0);
     en_set(P_DRIFT, 6);
@@ -1893,6 +1893,42 @@ static void test_harp_keys_kept(void)
     printf("  harp keys: %u held notes over both patterns, %u taken\n", ons, en_pl_took_key);
 }
 
+/* (1.11) a drum key held rolls till let go, a thirty-second apart, after KR_HOLD's sixteenth and a half; a tap is one
+ * stroke; the Bouzouki's triplet untouched (test_bouz_triplet). At 120: a thirty-second 62.5 ms, so held 2 s about 30 */
+static void test_drum_roll(void)
+{
+    int darb;
+    for (darb = 0; darb < 2; darb++) {
+        uint32_t held, tap;
+        fresh();
+        shipped(6);                              /* Connemara: Sequence 2 a bodhran */
+        en_set(P_TEMPO, 120);
+        if (darb)
+            en_voice(3, EN_S2_DARB);
+        en_keys(2);
+        en_play(1);
+        run(0.3f);
+        hand_ons[1] = 0;
+        en_lead_key(3, 1);
+        run(2.0f);
+        en_lead_key(3, 0);
+        run(0.5f);
+        held = hand_ons[1];
+        hand_ons[1] = 0;
+        en_lead_key(5, 1);
+        run(0.04f);
+        en_lead_key(5, 0);
+        run(0.5f);
+        tap = hand_ons[1];
+        printf("  roll: %s, held 2 s %u strokes, a tap %u\n", darb ? "Darbuka" : "Bodhran", held, tap);
+        CHECK(held >= 26u && held <= 32u && tap == 1u, "test_drum_roll: %s held 2 s %u strokes, a tap %u",
+              darb ? "Darbuka" : "Bodhran", held, tap);
+    }
+    en_play(0);
+    en_keys(0);
+    en_voice(3, -1);
+}
+
 static void test_keys_over_pattern(void)
 {
     static uint32_t ref[S2EN];
@@ -2026,6 +2062,7 @@ static void test_bodhran_groove(void)
         char nm[16];
         fresh();
         shipped(6);
+        en_groove(0);                            /* (the page's jig, left on above: the knob's own) */
         en_set(P_S2VOICE, EN_NS2V + k);
         en_param_text(P_S2VOICE, EN_NS2V + k, nm);
         en_play(1);
@@ -2065,6 +2102,464 @@ static void test_bodhran_groove(void)
     }
 }
 
+/* (en_bar) a bar of nine eighths: the bar line every eighteen sixteenths, in threes and as an aksak's two, two, two
+ * and three; the Bodhran's groove a stroke on its first eighth, none off the eighths; then sixteen again */
+static void test_bar_nine(void)
+{
+    int kind;
+    for (kind = 1; kind <= 2; kind++) {
+        uint32_t i, first = 0, odd = 0, strokes = 0, bars;
+        fresh();
+        shipped(6);                              /* Connemara: Sequence 2 a bodhran */
+        en_bar(kind);
+        en_groove(1);
+        en_play(1);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(40.0f);
+        bars = en_bars / 18u;
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                const uint32_t at = (s2e[i] >> 16) % 18u;
+                strokes++, odd += at & 1u, first += at == 0u;
+            }
+        CHECK(en_bars > 180u && en_bar_no == (en_bars - 1u) / 18u, "test_bar_nine %d: bar %u after %u sixteenths", kind,
+              (unsigned)en_bar_no, (unsigned)en_bars);
+        CHECK(!odd && first + 1u >= bars && first <= bars + 1u && strokes > 4u * bars,
+              "test_bar_nine %d: %u strokes in %u bars, %u on a bar's first eighth, %u off the eighths", kind, strokes, bars,
+              first, odd);
+        CHECK(!bad && peak < 1.0f, "test_bar_nine %d: out of bounds (peak %.2f, %d bad)", kind, (double)peak, bad);
+    }
+    fresh();
+    shipped(6);
+    en_bar(0);
+    en_groove(0);
+    en_play(1);
+    run(20.0f);
+    CHECK(en_bars > 90u && en_bar_no == (en_bars - 1u) / 16u, "test_bar_nine: sixteen again: bar %u after %u sixteenths",
+          (unsigned)en_bar_no, (unsigned)en_bars);
+}
+
+/* (P_BAR) the bar as a setting of the piece: set, the bar is eighteen from the next bar line; a pack's recipe names it
+ * as any parameter (a value past its range clamped); back to 0, sixteen again */
+static void test_bar_param(void)
+{
+    static const uint8_t PAIRS[] = {P_BAR, 2, 0, P_TEMPO, 120, 0}, OVER[] = {P_BAR, 9, 0};
+    int16_t pp[P_NPARAMS];
+    uint16_t pool;
+    int kind;
+    CHECK(en_param_info(P_BAR)->lo == 0 && en_param_info(P_BAR)->hi == 2 && en_param_info(P_BAR)->def == 0,
+          "test_bar_param: the Bar's range and default");
+    for (kind = 1; kind <= 2; kind++) {
+        fresh();
+        shipped(6);
+        en_set(P_BAR, kind);
+        en_play(1);
+        run(40.0f);
+        CHECK(en_bars > 180u && en_bar_no == (en_bars - 1u) / 18u, "test_bar_param %d: bar %u after %u sixteenths", kind,
+              (unsigned)en_bar_no, (unsigned)en_bars);
+    }
+    fresh();
+    shipped(6);
+    en_set(P_BAR, 0);
+    en_play(1);
+    run(20.0f);
+    CHECK(en_bars > 90u && en_bar_no == (en_bars - 1u) / 16u, "test_bar_param: sixteen: bar %u after %u sixteenths",
+          (unsigned)en_bar_no, (unsigned)en_bars);
+    en_recipe_apply(PAIRS, 2, pp, &pool);
+    CHECK(pp[P_BAR] == 2 && pp[P_TEMPO] == 120, "test_bar_param: a recipe's Bar %d, Tempo %d", pp[P_BAR], pp[P_TEMPO]);
+    en_recipe_apply(OVER, 1, pp, &pool);
+    CHECK(pp[P_BAR] == 2, "test_bar_param: a recipe's Bar past its range: %d", pp[P_BAR]);
+    for (kind = 0; kind < EN_NPIECES; kind++) {
+        en_piece(kind, pp, &pool);
+        CHECK(!pp[P_BAR], "test_bar_param: %s's own Bar %d (0)", en_piece_name(kind), pp[P_BAR]);
+    }
+}
+
+/* The Turkish modes: a makam's notes tuned by its cents (EN_MODE_CENTS), every other mode's pitch exactly as it was;
+ * a pitch between two notes between their two tunings (no step in a slide); the tuning following the root. */
+static void test_makam_tuning(void)
+{
+    int m, pc, r, moved = 0;
+    for (m = 0; m < EN_NMODES; m++) {
+        int any = 0;
+        for (pc = 0; pc < 12; pc++)
+            any |= EN_MODE_CENTS[m][pc] != 0;
+        CHECK(any == (m == MODE_HICAZ || m == MODE_RAST || m == MODE_USSAK), "test_makam_tuning: mode %d %s a tuning", m,
+              any ? "has" : "has not");
+        CHECK(!EN_MODE_CENTS[m][0], "test_makam_tuning: mode %d moves its root", m);
+        for (pc = 0; pc < 12; pc++)
+            CHECK((EN_MODE_POOL[m] >> pc & 1u) || !EN_MODE_CENTS[m][pc], "test_makam_tuning: mode %d tunes %d, not its note", m, pc);
+        for (r = 0; r < 12; r += 5) {
+            fresh();
+            en_set(P_ROOT, r);
+            en_set(P_MODE, m);
+            en_pool(EN_MODE_POOL[m]);
+            run(0.05f);
+            for (pc = 0; pc < 24; pc++) {
+                const float n = (float)(48 + r + pc), hz = en_note_hz(n);
+                const float et = 440.0f * powf(2.0f, (n - 69.0f) / 12.0f);
+                const float cents = 1200.0f * log2f(hz / et), want = (float)EN_MODE_CENTS[m][pc % 12];
+                CHECK(fabsf(cents - want) < 0.6f, "test_makam_tuning: %s on root %d, %d over it: %.1f cents, not %.0f",
+                      EN_MODE_NAME[m], r, pc, (double)cents, (double)want);
+                if (!any)
+                    CHECK(cents == 0.0f || fabsf(cents) < 0.05f, "test_makam_tuning: %s moved a pitch", EN_MODE_NAME[m]);
+                moved += fabsf(cents) > 1.0f;
+            }
+        }
+    }
+    CHECK(moved > 20, "test_makam_tuning: nothing was tuned (%d)", moved);
+    fresh();                                     /* Ussak in D: its second (E) low; half way from D to it, half the move */
+    en_set(P_ROOT, 2);
+    en_set(P_MODE, MODE_USSAK);
+    run(0.05f);
+    {
+        const float a = en_note_hz(62.0f), b = en_note_hz(64.0f), mid = en_note_hz(63.5f), near = en_note_hz(63.99f);
+        const float want = (float)EN_MODE_CENTS[MODE_USSAK][2];
+        CHECK(fabsf(1200.0f * log2f(b / a) - (200.0f + want)) < 0.6f, "test_makam_tuning: Ussak's second %.1f cents over the root",
+              (double)(1200.0f * log2f(b / a)));
+        CHECK(fabsf(1200.0f * log2f(near / b)) < 1.5f, "test_makam_tuning: a step just under the second (%.1f cents)",
+              (double)(1200.0f * log2f(near / b)));
+        CHECK(mid > a && mid < b, "test_makam_tuning: between two notes, not between their pitches");
+    }
+    en_set(P_MODE, MODE_AEOLIAN);                /* and back: the tuning gone with the mode */
+    run(0.05f);
+    CHECK(fabsf(1200.0f * log2f(en_note_hz(64.0f) / en_note_hz(62.0f)) - 200.0f) < 0.05f, "test_makam_tuning: the tuning stayed after the mode");
+    CHECK(EN_MODE_POOL[MODE_HICAZ] == 0x5B3u && EN_MODE_POOL[MODE_HARM_MIN] == 0x9ADu, "test_makam_tuning: the pools %x %x",
+          (unsigned)EN_MODE_POOL[MODE_HICAZ], (unsigned)EN_MODE_POOL[MODE_HARM_MIN]);
+}
+
+/* (P_JUST) Just: off, every pitch equal temperament; on, each semitone over the root by the just table's cents, in any
+ * mode but a makam, which keeps its own; following the root; off again, as it was. Saved as a piece's setting. */
+static void test_just(void)
+{
+    static const int MODES[] = {MODE_DORIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_HICAZ};
+    int i, r, pc;
+    char b[16];
+    CHECK(en_param_info(P_JUST)->lo == 0 && en_param_info(P_JUST)->hi == 1 && en_param_info(P_JUST)->def == 0,
+          "test_just: Just 0..1, default off");
+    en_param_text(P_JUST, 1, b);
+    CHECK(!strcmp(b, "On"), "test_just: on reads %s", b);
+    en_param_text(P_BAR, 2, b);
+    CHECK(!strcmp(b, "Aksak"), "test_just: the Bar's aksak reads %s", b);
+    CHECK(!EN_JUST_CENTS[0] && EN_JUST_CENTS[7] == 2 && EN_JUST_CENTS[4] == -14 && EN_JUST_CENTS[10] == -4,
+          "test_just: the fifth +2, the third -14, the minor seventh -4");
+    for (i = 0; i < (int)(sizeof MODES / sizeof MODES[0]); i++)
+        for (r = 0; r < 12; r += 7) {
+            const int m = MODES[i];
+            fresh();
+            en_set(P_ROOT, r);
+            en_set(P_MODE, m);
+            en_set(P_JUST, 1);
+            run(0.05f);
+            for (pc = 0; pc < 12; pc++) {
+                const float n = (float)(48 + r + pc), hz = en_note_hz(n);
+                const float et = 440.0f * powf(2.0f, (n - 69.0f) / 12.0f);
+                const float cents = 1200.0f * log2f(hz / et);
+                const float want = (float)(m == MODE_HICAZ ? EN_MODE_CENTS[m][pc] : EN_JUST_CENTS[pc]);
+                CHECK(fabsf(cents - want) < 0.6f, "test_just: %s on %d, %d over: %.1f cents, not %.0f", EN_MODE_NAME[m], r, pc,
+                      (double)cents, (double)want);
+            }
+            en_set(P_JUST, 0);
+            run(0.05f);
+            if (m != MODE_HICAZ)
+                CHECK(fabsf(1200.0f * log2f(en_note_hz(52.0f + (float)r) / en_note_hz(48.0f + (float)r)) - 400.0f) < 0.05f,
+                      "test_just: off again, the third still moved");
+        }
+    fresh();                                     /* the third over D, just: 5/4 */
+    en_set(P_ROOT, 2);
+    en_set(P_MODE, MODE_MIXOLYDIAN);
+    en_set(P_JUST, 1);
+    run(0.05f);
+    CHECK(fabsf(en_note_hz(66.0f) / en_note_hz(62.0f) - 1.25f) < 0.0005f, "test_just: D to F# %.4f, not 5/4",
+          (double)(en_note_hz(66.0f) / en_note_hz(62.0f)));
+    en_set(P_JUST, 0);
+}
+
+/* The Dhol (Sequence 2's knob, after the Darbuka's): alone it plays the pattern; with its chaal, the eight swung
+ * strokes every bar (sixteenths 0 3 4 7 8 11 12 15), whatever a variation or a phrase's break adds; the same from the
+ * page's groove (en_groove 5) on a Bodhran. Bounded throughout */
+static void test_dhol(void)
+{
+    static const char *const NM[2] = {"Dhol", "Dh. Chaal"};
+    float pk[2] = {0};
+    int k;
+    for (k = 0; k < 3; k++) {                    /* 0 the Dhol alone; 1 its knob's groove; 2 the page's, on a Bodhran */
+        uint16_t got[16] = {0};
+        uint32_t i, last = 0, b, miss = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_groove(0);
+        en_set(P_S2VOICE, k < 2 ? EN_S2_DHOL + k : 9);
+        if (k < 2) {
+            en_param_text(P_S2VOICE, EN_S2_DHOL + k, nm);
+            CHECK(!strcmp(nm, NM[k]), "test_dhol: the knob's name %s", nm);
+        }
+        en_play(1);
+        if (k == 2)
+            en_groove(5);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > last)
+                    last = b;
+                if (b < 16u)
+                    got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            }
+        if (last > 15u)
+            last = 15u;
+        for (b = 1; b < last; b++)
+            miss += (got[b] & 0x9999u) != 0x9999u;
+        CHECK(!bad && peak < 1.0f, "test_dhol: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        if (k)
+            CHECK(last >= 6u && !miss, "test_dhol: groove %d: %u of %u bars without the chaal's strokes", k, miss, last - 1u);
+        else
+            CHECK(s2e_n > 4u, "test_dhol: alone, the pattern did not play (%u events)", s2e_n);
+        if (k < 2)
+            pk[k] = peak;
+    }
+    printf("  dhol: peaks alone %.2f, chaal %.2f\n", (double)pk[0], (double)pk[1]);
+}
+
+/* The Tumbi (the Sequence's knob, after its Patch): the Bouzouki's string, an accented note picked three times. So the
+ * same line strikes more often on it than on the Bouzouki, and stays in bounds */
+static void test_tumbi(void)
+{
+    uint32_t n[2];
+    char nm[16];
+    int k;
+    en_param_text(P_SVOICE, EN_SV_TUMBI, nm);
+    CHECK(!strcmp(nm, "Tumbi"), "test_tumbi: the knob's name %s", nm);
+    for (k = 0; k < 2; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SMODE, 1);                      /* (Pattern: the same steps both times) */
+        en_set(P_SGATE0, 0x1111);
+        en_set(P_SACC0, 0x0101);
+        en_set(P_SVOICE, k ? EN_SV_TUMBI : 6);
+        en_play(1);
+        run(0.3f);
+        en_ks_struck = 0;
+        peak = 0.0f, bad = 0;
+        run(16.0f);
+        n[k] = en_ks_struck;
+        CHECK(!bad && peak < 1.0f, "test_tumbi: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+    }
+    CHECK(n[0] > 8u && n[1] > n[0] + n[0] / 2u, "test_tumbi: %u strikes on the Bouzouki, %u on the Tumbi", n[0], n[1]);
+    printf("  tumbi: %u strikes on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
+}
+
+/* (1.11) the kanun's tremolo and bend, in a Turkish piece only. The Dulcimer on notes with rests after them: in Hicaz
+ * each is picked again, fast (more strikes by far); in Dorian with the Bodhran as it was. Every step a note: no
+ * tremolo, as many strikes either way. A key held on the Lead: in Hicaz its note sinks (to about a quarter of a
+ * semitone) and is back by 1.5 s; in Dorian it never moves. */
+extern float en_bend_now;
+static void test_kanun(void)
+{
+    uint32_t n[4];
+    float lo[2];
+    int k;
+    for (k = 0; k < 4; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SMODE, 1);
+        en_set(P_SEQGRID, 1);
+        en_set(P_SGATE0, k < 2 ? 0x1111 : 0xFFFF);
+        en_set(P_SVOICE, 7);                     /* (the Dulcimer) */
+        en_set(P_MODE, k & 1 ? MODE_HICAZ : MODE_DORIAN);
+        en_play(1);
+        run(0.3f);
+        en_ks_struck = 0;
+        peak = 0.0f, bad = 0;
+        run(12.0f);
+        n[k] = en_ks_struck;
+        CHECK(!bad && peak < 1.0f, "test_kanun: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+    }
+    CHECK(n[0] > 8u && n[1] > 3u * n[0], "test_kanun: with rests, %u strikes in Dorian, %u in Hicaz", n[0], n[1]);
+    CHECK(n[3] <= n[2] + n[2] / 20u, "test_kanun: every step a note, %u strikes in Dorian, %u in Hicaz", n[2], n[3]);
+    for (k = 0; k < 2; k++) {
+        int i;
+        fresh();
+        shipped(0);
+        en_set(P_LEAD, 80);
+        en_set(P_MODE, k ? MODE_HICAZ : MODE_DORIAN);
+        en_play(1);
+        run(0.5f);
+        en_lead_key(3, 1);
+        lo[k] = 0.0f;
+        for (i = 0; i < 30; i++) {               /* (1.5 s in 50 ms) */
+            run(0.05f);
+            lo[k] = fmaxf(lo[k], en_bend_now);
+        }
+        CHECK(en_bend_now == 0.0f, "test_kanun: %d still bent %.3f at 1.5 s", k, (double)en_bend_now);
+        en_lead_key(3, 0);
+    }
+    CHECK(lo[0] == 0.0f && lo[1] > 0.2f && lo[1] <= 0.25f, "test_kanun: the bend %.3f in Dorian, %.3f in Hicaz",
+          (double)lo[0], (double)lo[1]);
+    printf("  kanun: %u/%u strikes with rests (Dorian/Hicaz), %u/%u every step; bend %.3f semitone\n", n[0], n[1], n[2],
+           n[3], (double)lo[1]);
+}
+
+/* (1.11) the tumbi's loop: a key held on the Tumbi (the keys on the Sequence) for 4 s at Tempo 120 (32 sixteenths)
+ * plucks six of every eight sixteenths (about 24); on the Bouzouki its triplet as before (three a beat, about 24);
+ * let go, either stops. */
+static void test_tumbi_loop(void)
+{
+    uint32_t n[2], after;
+    int k;
+    for (k = 0; k < 2; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SEQ, 0);                        /* (the Sequence's own pattern silent: only the key) */
+        en_set(P_SVOICE, k ? EN_SV_TUMBI : 6);
+        en_set(P_TEMPO, 120);
+        en_keys(1);
+        en_play(1);
+        run(0.3f);
+        en_ks_struck = 0;
+        peak = 0.0f, bad = 0;
+        en_lead_key(3, 1);
+        run(4.0f);
+        en_lead_key(3, 0);
+        n[k] = en_ks_struck;
+        run(0.05f);
+        after = en_ks_struck;
+        run(2.0f);
+        CHECK(en_ks_struck == after, "test_tumbi_loop: %d still plucking after the key (%u more)", k, en_ks_struck - after);
+        CHECK(!bad && peak < 1.0f, "test_tumbi_loop: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        en_keys(0);
+    }
+    CHECK(n[0] >= 20u && n[0] <= 28u && n[1] >= 20u && n[1] <= 28u, "test_tumbi_loop: %u plucks held on the Bouzouki, %u on the Tumbi", n[0], n[1]);
+    printf("  tumbi loop: %u plucks in 4 s held on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
+}
+
+/* (1.11) the algoza: the Flute with the Dhol on Sequence 2 sounds its second whistle; with the Darbuka, or on the
+ * Chanter with the Dhol, never. In bounds. */
+extern uint32_t en_algoza_n;
+extern float en_algoza_note;
+extern int en_lead_note(void);
+static void test_algoza(void)
+{
+    uint32_t n[3];
+    int k;
+    for (k = 0; k < 3; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_LEAD, 80);
+        en_set(P_LVOICE, k == 2 ? 5 : 2);
+        en_set(P_S2VOICE, k == 1 ? EN_S2_DARB : EN_S2_DHOL);
+        en_play(1);
+        run(0.3f);
+        en_lead_key(2, 1);
+        en_algoza_n = 0;
+        peak = 0.0f, bad = 0;
+        run(3.0f);
+        if (!k)                                  /* (a key held: the second whistle on the key's note, doubled) */
+            CHECK(fabsf(en_algoza_note - en_lead_note()) < 0.05f, "test_algoza: the second whistle on %.2f, the key's %d",
+                  (double)en_algoza_note, en_lead_note());
+        en_lead_key(2, 0);
+        n[k] = en_algoza_n;
+        CHECK(!bad && peak < 1.0f, "test_algoza: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+    }
+    CHECK(n[0] > 44100u && !n[1] && !n[2], "test_algoza: second whistle %u samples on the Dhol, %u Darbuka, %u Chanter",
+          n[0], n[1], n[2]);
+    printf("  algoza: second whistle %u samples in 3 s, with the Dhol\n", n[0]);
+}
+
+/* The Darbuka (Sequence 2's knob, after the Bodhran's grooves): alone it plays the pattern; with Duyek, dum tek . tek
+ * dum . tek . every bar (sixteenths 0 2 6 8 12), with Sofyan dum . te ke once (0 8 12), whatever the dice add;
+ * the page's groove (CC 93) gives either drum either. Louder than the Bodhran's, in bounds. */
+static void test_darbuka(void)
+{
+    static const char *const NM[3] = {"Darbuka", "D. D\374yek", "D. Sofyan"};
+    static const uint16_t MUST[5] = {0, 0x1145u, 0x1101u, 0x1145u, 0x1101u};
+    float pk[3] = {0};
+    int k;
+    for (k = 0; k < 5; k++) {                    /* 0 the Darbuka alone; 1 2 its knob's grooves; 3 4 the page's, on a Bodhran */
+        uint16_t got[16] = {0};
+        uint32_t i, last = 0, b, miss = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_groove(0);                            /* (the page's, left on by the test before) */
+        en_set(P_S2VOICE, k < 3 ? EN_S2_DARB + k : 9);
+        if (k < 3) {
+            en_param_text(P_S2VOICE, EN_S2_DARB + k, nm);
+            CHECK(!strcmp(nm, NM[k]), "test_darbuka: the knob's name %s", nm);
+        }
+        en_play(1);
+        if (k >= 3)
+            en_groove(k);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > last)
+                    last = b;
+                if (b < 16u)
+                    got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            }
+        if (last > 15u)
+            last = 15u;
+        for (b = 1; b < last; b++)
+            miss += (got[b] & MUST[k]) != MUST[k];
+        CHECK(!bad && peak < 1.0f, "test_darbuka: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        if (k)
+            CHECK(last >= 6u && !miss, "test_darbuka: groove %d: %u of %u bars without its strokes", k, miss, last - 1u);
+        else
+            CHECK(s2e_n > 4u, "test_darbuka: alone, the pattern did not play (%u events)", s2e_n);
+        if (k < 3)
+            pk[k] = peak;
+    }
+    printf("  darbuka: peaks alone %.2f, Duyek %.2f, Sofyan %.2f\n", (double)pk[0], (double)pk[1], (double)pk[2]);
+}
+
+/* The Darbuka in an aksak nine (en_bar 2): its own strokes, dum . tek . dum . tek tek ., in every bar, none off the
+ * eighths */
+static void test_darbuka_aksak(void)
+{
+    uint32_t got[64] = {0}, i, last = 0, b, miss = 0, odd = 0;
+    fresh();
+    shipped(6);
+    en_groove(0);
+    en_set(P_S2VOICE, EN_S2_DARB + 1);
+    en_bar(2);
+    en_play(1);
+    s2e_n = 0;
+    peak = 0.0f, bad = 0;
+    run(30.0f);
+    for (i = 0; i < s2e_n; i++)
+        if (s2e[i] >> 8 & 1u) {
+            const uint32_t at = s2e[i] >> 16;
+            b = at / 18u;
+            odd += at % 18u & 1u;
+            if (b > last)
+                last = b;
+            if (b < 64u)
+                got[b] |= 1u << at % 18u;
+        }
+    for (b = 1; b < last && b < 64u; b++)
+        miss += (got[b] & 0x5111u) != 0x5111u;
+    CHECK(last >= 6u && !miss && !odd, "test_darbuka_aksak: %u of %u bars without its strokes, %u off the eighths", miss,
+          last - 1u, odd);
+    CHECK(!bad && peak < 1.0f, "test_darbuka_aksak: out of bounds (peak %.2f, %d bad)", (double)peak, bad);
+    fresh();                                     /* (the bar is not fresh()'s to clear: sixteen again for the tests after) */
+    shipped(6);
+    en_bar(0);
+    en_play(1);
+    run(6.0f);
+    CHECK(en_bar_no == (en_bars - 1u) / 16u, "test_darbuka_aksak: sixteen again: bar %u after %u sixteenths", (unsigned)en_bar_no,
+          (unsigned)en_bars);
+}
+
 static void test_midi_lead(void)
 {
     static const int ROOT[] = {0, 2, 11};
@@ -2076,7 +2571,7 @@ static void test_midi_lead(void)
             const uint32_t pl = EN_MODE_POOL[m];
             fresh();
             en_set(P_MOTION, 0);
-            en_set(P_LDIN, 0);
+            en_set(P_LDIN, 1);
             en_set(P_LOCT, 0);
             en_set(P_ROOT, ROOT[r]);
             en_pool(pl);
@@ -2095,7 +2590,7 @@ static void test_midi_lead(void)
 
     fresh();
     en_set(P_MOTION, 0);
-    en_set(P_LDIN, 0);
+    en_set(P_LDIN, 1);
     en_set(P_LOCT, 0);
     en_play(1);
     run(1.0f);
@@ -2360,9 +2855,14 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 8 && en_param_info(P_S2VOICE)->hi == 12,   /* (SESH: the two grooves
-                                                  * after Sequence 2's Patch) */
-                  "test_voices_listed: hi %d, %d (8, 12)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            CHECK(en_param_info(P_SVOICE)->hi == 9 && en_param_info(P_S2VOICE)->hi == 17,   /* (SESH: the two grooves
+                                                  * after Sequence 2's Patch; then the Darbuka and its two; the
+                                                  * Dhol and its chaal) */
+                  "test_voices_listed: hi %d, %d (9, 17)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            en_param_text(P_S2VOICE, EN_S2_DHOL, t);
+            CHECK(!strcmp(t, "Dhol"), "test_voices_listed: seq2 voice %d %s (Dhol)", EN_S2_DHOL, t);
+            en_param_text(P_S2VOICE, EN_S2_DHOL + 1, t);
+            CHECK(!strcmp(t, "Dh. Chaal"), "test_voices_listed: seq2 voice %d %s (Dh. Chaal)", EN_S2_DHOL + 1, t);
             en_param_text(P_SVOICE, 3, t);
             CHECK(!strcmp(t, "Pulse"), "test_voices_listed: seq voice 3 %s (Pulse, kept)", t);
         }
@@ -2953,7 +3453,7 @@ int main(void)
                                                   * inside the bands. (AISLING) Not the Flute: its overtones, the
                                                   * second most, are the octave this measures) */
         en_set(P_VIB, 0);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         w0 = en_shm_work;
         run(2.0f);
@@ -4003,17 +4503,29 @@ int main(void)
      * muted sends no MIDI (its notes let go at the mute); Energy's Repeat B works; Wet moves every layer's echo alike */
     test_midi_lead();
     test_keys_over_pattern();
+    test_drum_roll();
     test_harp_keys_kept();
     test_bouz_triplet();
     test_bouz_beat();
     test_bodhran_groove();
+    test_bar_nine();
+    test_bar_param();
+    test_makam_tuning();
+    test_just();
+    test_darbuka();
+    test_darbuka_aksak();
+    test_dhol();
+    test_tumbi();
+    test_kanun();
+    test_algoza();
+    test_tumbi_loop();
     test_density_drift();
     {
         uint32_t ons;
         int k, held = 0;
         fresh();
         en_set(P_MOTION, 0);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         run(1.0f);
         en_lead_key(3, 1);
@@ -4647,7 +5159,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 2;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 100);
         en_set(P_TEMPO, 140);
@@ -4757,7 +5269,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 2;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);                      /* (Hold: only en_next moves the chord) */
@@ -4806,7 +5318,7 @@ int main(void)
         int ok = 0, got;
         fresh();
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_play(1);
@@ -4836,7 +5348,7 @@ int main(void)
         fresh();
         en_set(P_MI0, 24);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_play(1);
@@ -4862,7 +5374,7 @@ int main(void)
             en_set(P_ROOT, 2);
             en_pool(ld_pool);
             en_set(P_LEAD, 60);
-            en_set(P_LDIN, 0);
+            en_set(P_LDIN, 1);
             en_set(P_LDENS, 100);
             en_set(P_MOTION, 100);
             ld_ons = ld_outscale = ld_mono_bad = ld_on_now = 0;
@@ -4896,7 +5408,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 5;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_play(1);
@@ -4949,7 +5461,7 @@ int main(void)
         nf_piece(1, pp, &pl);
         lg_pool = pl, lg_root = pp[P_ROOT];
         en_set(P_MOTION, 70);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         lg_n = 0, lg_open = -1;
         run_spans(1200.0f);
@@ -5007,7 +5519,7 @@ int main(void)
         nf_piece(7, pp, &pl);
         lg_pool = pl, lg_root = pp[P_ROOT];
         en_set(P_MOTION, 100);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_ARC, 1);
         en_set(P_LMEM, 50);
         en_play(1);
@@ -5070,7 +5582,7 @@ int main(void)
         en_pool(pl);
         lg_pool = pl, lg_root = 2;
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_ARC, 0);
@@ -5154,7 +5666,7 @@ int main(void)
                 en_set(P_CX0 + k, k < 5 ? CX[k] : 0);
         en_set(P_PMODE, EN_PLOOP);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_LMEM, 70);
@@ -5211,7 +5723,7 @@ int main(void)
         lg_pool = pl, lg_root = 2;
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);                      /* (Hold: the chord stays) */
@@ -5338,7 +5850,7 @@ int main(void)
         lg_pool = pl, lg_root = 2;
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);
         en_play(1);
@@ -5389,7 +5901,7 @@ int main(void)
                   "theme %d entries, was %d", pass ? "a piece change" : "PANIC", got, left, cd, n1, n0);
             if (pass) {
                 en_set(P_TEMPO, 120);
-                en_set(P_LDIN, 0);
+                en_set(P_LDIN, 1);
                 en_set(P_MOTION, 0);
             }
         }
@@ -5420,7 +5932,7 @@ int main(void)
         lg_pool = pl, lg_root = 2;
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 0);
         en_set(P_DRIFT, 6);
         en_play(1);
@@ -5481,7 +5993,7 @@ int main(void)
         en_pool(lg_pool);
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 100);
         en_set(P_LMEM, 10);
         en_play(1);
@@ -5641,7 +6153,7 @@ int main(void)
         en_pool(lg_pool);
         en_set(P_TEMPO, 120);
         en_set(P_LEAD, 60);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 100);
         en_set(P_LMEM, 10);
         en_play(1);
@@ -5692,7 +6204,7 @@ int main(void)
         en_lead_dmax = 0;
         piece(4);
         en_set(P_MOTION, 100);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_play(1);
         run(90.0f);
         lg_n = 0, lg_open = -1;
@@ -5700,7 +6212,7 @@ int main(void)
         run(0.2f);
         piece(5);
         en_set(P_MOTION, 100);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         run(90.0f);
         keys_play(FG, FD, 4);
         run(4.0f);
@@ -5722,7 +6234,7 @@ int main(void)
             CHECK(offs >= 1, "test_lead_one_draw: no offspring of the keys' theme in Sunrain (%d ideas)", c);
         }
         piece(7);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         run(30.0f);
         en_lead_forget();                        /* (the Lead's FORGET: new ideas, its theme's draws again) */
         run(30.0f);
@@ -6017,7 +6529,7 @@ int main(void)
         ld_pool = pl;
         en_set(P_ROOT, 2);
         en_pool(pl);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_play(1);
         run(0.5f);
@@ -6054,7 +6566,7 @@ int main(void)
         fresh();
         en_set(P_ROOT, 2);
         en_set(P_ARC, 0);
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_LDENS, 100);
         en_set(P_MOTION, 70);
         en_pool(P0);
@@ -6816,7 +7328,7 @@ int main(void)
     {
         uint32_t before;
         fresh();
-        en_set(P_LDIN, 0);
+        en_set(P_LDIN, 1);
         en_set(P_MOTION, 0);
         en_set(P_LDENS, 100);
         en_play(1);
@@ -6852,7 +7364,7 @@ int main(void)
             uint32_t i, emerge = 0, k, left = 0;
             int got;
             piece(4);
-            en_set(P_LDIN, 0);
+            en_set(P_LDIN, 1);
             memset(sounding[2], 0, sizeof sounding[2]);
             ld_on_now = 0;
             run(1.0f);

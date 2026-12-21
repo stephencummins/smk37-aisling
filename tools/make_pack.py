@@ -21,7 +21,7 @@ def engine_table():
     os.makedirs(os.path.dirname(exe), exist_ok=True)
     subprocess.check_call(["cc", "-O1", "-DEN_HOST", "-I" + os.path.join(ROOT, "firmware/src/dsp"), "-o", exe,
                            os.path.join(ROOT, "host/en_params.c"), os.path.join(ROOT, "firmware/src/dsp/amb.c"), "-lm"])
-    lines = subprocess.check_output([exe], text=True).splitlines()
+    lines = subprocess.check_output([exe]).decode("iso-8859-9").splitlines()   # (the firmware's names: Uşşak, Düyek)
     global PT_DEF
     PT_DEF = [[int(x) for x in ln.split()] for ln in subprocess.check_output([exe, "patch"], text=True).splitlines()]
     m = re.match(r"level (\d+) airs (\d+)", lines[0])
@@ -40,12 +40,18 @@ def engine_table():
     return table, [n[2:] for n in names], level, airs
 
 
+def plain(t):
+    """a name without its Turkish letters, lower case: Uşşak and Ussak are one"""
+    return t.translate(str.maketrans("ÇĞİÖŞÜçğıöşü", "CGIOSUcgiosu")).lower()
+
+
 def value(key, v, lo, hi, texts, where):
     if isinstance(v, str):
         if re.fullmatch(r"0[xX][0-9a-fA-F]+", v):
             v = int(v, 16)
         else:
-            hit = [i for i, t in enumerate(texts) if t.lower() == v.lower()]
+            hit = [i for i, t in enumerate(texts) if t.lower() == v.lower()] or \
+                  [i for i, t in enumerate(texts) if plain(t) == plain(v)]    # ("Ussak", "D. Duyek": an older pack's)
             if not hit:
                 sys.exit("%s: %s has no value \"%s\"%s" % (where, key, v, " (it has: %s)" % ", ".join(texts) if texts else ""))
             v = lo + hit[0]
@@ -103,11 +109,26 @@ def build(src):
     idx = {n: i for i, n in enumerate(names)}
     patched = any(pc.get("patch") for pc in src["pieces"])
     chimes = any(str(pc["recipe"].get("NCHAR", "")).lower() in ("chimes", "9") for pc in src["pieces"])
-    need = int(src.get("level", 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
+    barred = any(str(pc["recipe"].get("BAR", "0")) not in ("0", "") for pc in src["pieces"])
+    turk_m = ("hicaz", "harm min", "rast", "ussak", "11", "12", "13", "14")   # (level 6: the Turkish modes, the Darbuka)
+    turk_v = ("darbuka", "d. duyek", "d. sofyan", "13", "14", "15")
+    turkish = any(plain(str(pc["recipe"].get("MODE", ""))).lower() in turk_m
+                  or plain(str(pc["recipe"].get("S2VOICE", ""))).lower() in turk_v
+                  or str(pc["recipe"].get("JUST", "0")).lower() not in ("0", "", "off")   # (level 6 too: Just)
+                  for pc in src["pieces"])
+    dhol = any(str(pc["recipe"].get("S2VOICE", "")).lower() in ("dhol", "dh. chaal", "16", "17") or
+               str(pc["recipe"].get("SVOICE", "")).lower() in ("tumbi", "9") for pc in src["pieces"])   # (level 7: the Dhol, the Tumbi)
+    need = int(src.get("level", 7 if dhol else 6 if turkish else 5 if barred else 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
+    if turkish and need < 6:
+        sys.exit("a pack with a Turkish mode, the Darbuka or Just is level 6")   # (an older engine would clamp them to the Blues, a jig)
+    if dhol and need < 7:
+        sys.exit("a pack with the Dhol or the Tumbi is level 7")   # (an older engine would clamp them to a Darbuka's Sofyan, a 2600)
     if patched and need < 3:
         sys.exit("a pack with patches is level 3 (AISLING 1.6)")
     if chimes and need < 4:
         sys.exit("a pack with the Chimes Atmosphere is level 4")   # (an older engine would play None in its place)
+    if barred and need < 5:
+        sys.exit("a pack with a bar of nine is level 5")   # (an older engine has no such parameter)
     if need > level:
         sys.exit("the pack asks for engine level %d; this engine is level %d" % (need, level))
     pieces = src["pieces"]

@@ -35,11 +35,16 @@ turn ALGO 1
 wait 300
 said VOICE Patch
 expect par33 8
+# (1.12) after Patch, the Tumbi; then round to 2600
+turn ALGO 1
+wait 300
+said VOICE Tumbi
+expect par33 9
 turn ALGO 1
 wait 300
 said VOICE 2600
 expect par33 0
-turn ALGO -2
+turn ALGO -3
 wait 300
 said VOICE Dulcimer
 expect par33 7
@@ -50,8 +55,29 @@ expect par33 5
 tap SEQ
 wait 300
 expect view 4
-# (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's: two turns back from Moog is the jig
+# (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's; then the Darbuka, and with its grooves, Duyek's
+# and Sofyan's; then the Dhol, and with its groove, the chaal: two turns back from Moog is the last, the chaal
 spin ALGO -2
+wait 300
+said VOICE Dh. Chaal
+expect par35 17
+spin ALGO -1
+wait 300
+said VOICE Dhol
+expect par35 16
+spin ALGO -1
+wait 300
+said VOICE D. Sofyan
+expect par35 15
+spin ALGO -1
+wait 300
+said VOICE D. Duyek
+expect par35 14
+spin ALGO -1
+wait 300
+said VOICE Darbuka
+expect par35 13
+spin ALGO -1
 wait 300
 said VOICE Bodh Jig
 expect par35 12
@@ -67,11 +93,11 @@ spin ALGO -1
 wait 300
 said VOICE Bodhran
 expect par35 9
-spin ALGO 4
+spin ALGO 9
 wait 300
 said VOICE 2600
 expect par35 0
-spin ALGO -4
+spin ALGO -9
 wait 300
 said VOICE Bodhran
 expect par35 9
@@ -97,6 +123,6 @@ expect dirty 0
 expect store_writes >0
 reboot
 wait 500
-expect format 3
+expect format 5
 expect par33 5
 expect par35 6

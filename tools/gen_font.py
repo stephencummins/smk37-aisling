@@ -29,40 +29,40 @@ FONTSETS = {
                  ("M", "ter-u24b.bdf", 24, 1, True, 32, 95),
                  ("L", "ter-u32b.bdf", 32, 1, True, 32, 95),
                  ("C", "ter-u24b.bdf", 24, 1, True, 32, 126)],
-    "barlow": [("XS", "BarlowSemiCondensed-SemiBold.ttf", 12, 1, False, 32, 126),
-               ("S", "BarlowSemiCondensed-Medium.ttf", 15, 1, False, 32, 126),
-               ("B", "BarlowSemiCondensed-Bold.ttf", 15, 1, False, 32, 126),
+    "barlow": [("XS", "BarlowSemiCondensed-SemiBold.ttf", 12, 1, False, 32, 255),
+               ("S", "BarlowSemiCondensed-Medium.ttf", 15, 1, False, 32, 255),
+               ("B", "BarlowSemiCondensed-Bold.ttf", 15, 1, False, 32, 255),
                ("M", "BarlowSemiCondensed-SemiBold.ttf", 23, 1, False, 32, 95),
-               ("L", "BarlowSemiCondensed-Bold.ttf", 31, 1, False, 32, 126),
-               ("C", "BarlowSemiCondensed-Bold.ttf", 20, 1, False, 32, 126)],
+               ("L", "BarlowSemiCondensed-Bold.ttf", 31, 1, False, 32, 255),
+               ("C", "BarlowSemiCondensed-Bold.ttf", 20, 1, False, 32, 255)],
     # (AISLING 1.8) Fraunces, a soft old-style serif, for the big sizes: names, values, readouts, the chord and the
     # dial; Barlow stays for the small labels (XS, S), which need to stay crisp at 12-15 px. Optical size = the pixel
     # size, as a browser sets it; Softness and Wonky at their defaults. Sizes chosen so each line height
     # stays within Barlow's (16 / 24 / 32 / 21): Fraunces is wider, so the layout's width checks fall back sooner.
-    "aisling": [("XS", "BarlowSemiCondensed-SemiBold.ttf", 12, 1, False, 32, 126),
-                ("S", "BarlowSemiCondensed-Medium.ttf", 15, 1, False, 32, 126),
-                ("B", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=14", 14, 1, False, 32, 126),
+    "aisling": [("XS", "BarlowSemiCondensed-SemiBold.ttf", 12, 1, False, 32, 255),
+                ("S", "BarlowSemiCondensed-Medium.ttf", 15, 1, False, 32, 255),
+                ("B", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=14", 14, 1, False, 32, 255),
                 ("M", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=600,opsz=21", 21, 1, False, 32, 95),
-                ("L", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=28", 28, 1, False, 32, 126),
-                ("C", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=19", 19, 1, False, 32, 126)],
-    "inter": [("XS", "Inter[opsz,wght].ttf@wght=600", 11, 1, False, 32, 126),
-              ("S", "Inter[opsz,wght].ttf@wght=500", 14, 1, False, 32, 126),
-              ("B", "Inter[opsz,wght].ttf@wght=700", 14, 1, False, 32, 126),
+                ("L", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=28", 28, 1, False, 32, 255),
+                ("C", "Fraunces[SOFT,WONK,opsz,wght].ttf@wght=700,opsz=19", 19, 1, False, 32, 255)],
+    "inter": [("XS", "Inter[opsz,wght].ttf@wght=600", 11, 1, False, 32, 255),
+              ("S", "Inter[opsz,wght].ttf@wght=500", 14, 1, False, 32, 255),
+              ("B", "Inter[opsz,wght].ttf@wght=700", 14, 1, False, 32, 255),
               ("M", "Inter[opsz,wght].ttf@wght=650", 21, 1, False, 32, 95),
               ("L", "Inter[opsz,wght].ttf@wght=700", 29, 1, False, 32, 95),
-              ("C", "Inter[opsz,wght].ttf@wght=700", 19, 1, False, 32, 126)],
-    "rajdhani": [("XS", "Rajdhani-Bold.ttf", 14, 1, False, 32, 126),
-                 ("S", "Rajdhani-SemiBold.ttf", 17, 1, False, 32, 126),
-                 ("B", "Rajdhani-Bold.ttf", 17, 1, False, 32, 126),
+              ("C", "Inter[opsz,wght].ttf@wght=700", 19, 1, False, 32, 255)],
+    "rajdhani": [("XS", "Rajdhani-Bold.ttf", 14, 1, False, 32, 255),
+                 ("S", "Rajdhani-SemiBold.ttf", 17, 1, False, 32, 255),
+                 ("B", "Rajdhani-Bold.ttf", 17, 1, False, 32, 255),
                  ("M", "Rajdhani-Bold.ttf", 26, 1, False, 32, 95),
                  ("L", "Rajdhani-Bold.ttf", 35, 1, False, 32, 95),
-                 ("C", "Rajdhani-Bold.ttf", 23, 1, False, 32, 126)],
-    "chakra": [("XS", "ChakraPetch-SemiBold.ttf", 11, 1, False, 32, 126),
-               ("S", "ChakraPetch-Medium.ttf", 14, 1, False, 32, 126),
-               ("B", "ChakraPetch-Bold.ttf", 14, 1, False, 32, 126),
+                 ("C", "Rajdhani-Bold.ttf", 23, 1, False, 32, 255)],
+    "chakra": [("XS", "ChakraPetch-SemiBold.ttf", 11, 1, False, 32, 255),
+               ("S", "ChakraPetch-Medium.ttf", 14, 1, False, 32, 255),
+               ("B", "ChakraPetch-Bold.ttf", 14, 1, False, 32, 255),
                ("M", "ChakraPetch-SemiBold.ttf", 21, 1, False, 32, 95),
                ("L", "ChakraPetch-Bold.ttf", 29, 1, False, 32, 95),
-               ("C", "ChakraPetch-Bold.ttf", 19, 1, False, 32, 126)],
+               ("C", "ChakraPetch-Bold.ttf", 19, 1, False, 32, 255)],
 }
 import os  # noqa: E402
 FONTSET = os.environ.get("X0X_FONTSET", "aisling")    # the others need X0X_FONT_DIRS (not in assets/)
@@ -74,6 +74,11 @@ SIZES = SIZES + [("UL", "UncialAntiqua-Regular.ttf", 30, 1, False, 32, 95),
                  ("UM", "UncialAntiqua-Regular.ttf", 20, 1, False, 32, 95),
                  ("US", "UncialAntiqua-Regular.ttf", 15, 1, False, 32, 95)]
 PAD = 2
+# (AISLING 1.11) Turkish letters, for Uşşak and Düyek (a Turkish reviewer asked for ş and ü, 19 Dec 2026): a font whose
+# last code is 255 gets these at their ISO 8859-9 (Latin-5) codes; the firmware's strings write them as those bytes
+# ("U\376\376ak", in octal so no strings are joined). Every other code from 127 up is the '?' glyph again, sharing its pixels, so no room is spent.
+LATIN5 = "ÇĞİÖŞÜçğıöşü"
+EXTRA = {c.encode("iso-8859-9")[0]: c for c in LATIN5}
 
 
 def upscale(px_, w, h, scale):
@@ -171,7 +176,10 @@ def render(ttf, px, scale, pixel, first, last):
     h = asc + desc - top
     glyphs = []
     for c in range(first, last + 1):
-        ch = chr(c)
+        if c > 126 and c not in EXTRA:
+            glyphs.append(glyphs[ord("?") - first])     # (the same glyph: main() shares its pixels)
+            continue
+        ch = EXTRA.get(c, chr(c))
         adv = int(round(font.getlength(ch, features=feats)))
         bw = adv + 2 * PAD
         img = Image.new("L", (bw, asc + desc), 0)
@@ -187,8 +195,12 @@ def main(out):
              "#pragma once", "#include <stdint.h>", f"#define FONT_PAD {PAD}  /* x scale for L, see below */", ""]
     for name, ttf, px, scale, pixel, first, last in SIZES:
         h, glyphs = render(ttf, px, scale, pixel, first, last)
-        data, offs = [], []
+        data, offs, seen = [], [], {}
         for adv, bw, g in glyphs:
+            if id(g) in seen:                          # ('?' again for a code past 126 the set does not draw)
+                offs.append(seen[id(g)])
+                continue
+            seen[id(g)] = len(data)
             offs.append(len(data))
             for y in range(h):
                 row = g[y * bw:(y + 1) * bw] + [0]

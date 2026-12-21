@@ -26,18 +26,19 @@
  * pages, the layer's button pressed again) */
 enum { V_DUB, V_CHORD, V_TEXTURE, V_BASS, V_DRUMS, V_SPACE, V_SETUP, NPAGES, V_MIX = NPAGES, V_CSND, V_PSND, V_BSND,
        V_DSND, V_CFM, V_PFM, V_BFM, V_CHORDS, V_PAT, V_PERF, V_KEY, V_NSND, V_ESND, V_NSND2, V_ARC, V_SMOVE, V_S2MOVE, V_AMOVE,
-       V_LSTYLE, V_SET, NVIEWS };            /* (1.4) V_SET: the journey's set list, GLO a third time */
+       V_LSTYLE, V_SET, V_TUNE, NVIEWS };    /* (1.4) V_SET: the journey's set list, GLO a third time; (1.11) V_TUNE:
+                                             * the Bar and Just, HOME a third time */
 /* (V_PERF: PERFORM's knobs, the master actions; V_MIX while white 6 is held. V_KEY: HOME again, the key and the
  * tempo, the Dub page's second) */
 static const char *const VIEW_NAME[NVIEWS] = {"Aisling", "Drone", "Sequence", "Lead", "Sequence 2", "Space", "Setup",
                                               "Mix", "Drone sound", "Seq sound", "Lead sound", "Seq2 sound",
                                               "Drone move", "Repeats", "Lead move", "Chords", "Pattern", "Perform", "Key",
                                               "Atmosphere", "Echo", "Atmos sound", "Arc", "Seq move", "Seq2 move",
-                                              "Atmos move", "Lead style", "Journey"};
+                                              "Atmos move", "Lead style", "Journey", "Bar & Just"};
 #define B_NONE 0xFFu
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_NONE, B_NONE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_SAVE, B_NONE, B_NONE,
-                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
+                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
 static int sound_of(int v) { return v == V_CHORD ? V_CSND : v == V_TEXTURE ? V_PSND : v == V_BASS ? V_BSND : v == V_DRUMS ? V_DSND : -1; }
 static int fm_of(int v) { return v == V_TEXTURE ? V_PFM : -1; }   /* (BERLIN: no FM pages; the Sequence's third, its
                                                                    * Repeats, in the Ping FM page's place) */
@@ -63,7 +64,7 @@ static int next_page(int v)                      /* (BERLIN) a layer's button ag
 static int atm_view(int v) { return v == V_NSND || v == V_NSND2 || v == V_AMOVE; }   /* (the Atmosphere's pages) */
 static int page_of(int v)                        /* a sound page: its layer's; the Echo page: Space's */
 {
-    return v == V_KEY ? V_DUB : v == V_ESND ? V_SPACE : v == V_NSND2 || v == V_AMOVE ? V_NSND : v == V_ARC || v == V_SET ? V_SETUP
+    return v == V_KEY || v == V_TUNE ? V_DUB : v == V_ESND ? V_SPACE : v == V_NSND2 || v == V_AMOVE ? V_NSND : v == V_ARC || v == V_SET ? V_SETUP
          : parent_of(v) >= 0 ? parent_of(v) : v;
 }
 /* the header's dots, as the buttons sit on the panel: FX ENV LFO GLO, then HOME SAVE ARP SEQ (SELECT's round once) */
@@ -74,7 +75,7 @@ static const uint8_t PAGE_ORDER[NROUND] = {V_SPACE, V_CHORD, V_BASS, V_SETUP, V_
 static const uint8_t PAGE_RUN[NROUND][4] = {
     {V_SPACE, V_ESND, NO_PAGE, NO_PAGE},   {V_CHORD, V_CSND, V_CFM, NO_PAGE},
     {V_BASS, V_BSND, V_LSTYLE, V_BFM},     {V_SETUP, V_ARC, V_SET, NO_PAGE},
-    {V_DUB, V_KEY, NO_PAGE, NO_PAGE},      {V_NSND, V_NSND2, V_AMOVE, NO_PAGE},
+    {V_DUB, V_KEY, V_TUNE, NO_PAGE},      {V_NSND, V_NSND2, V_AMOVE, NO_PAGE},
     {V_TEXTURE, V_PSND, V_PFM, V_SMOVE},   {V_DRUMS, V_DSND, V_PAT, V_S2MOVE},
 };
 static int page_dots(int v, int *at)             /* how many pages v's button has (0: v is on none), and which is v */
@@ -155,6 +156,7 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
     {P_ORN, P_GLIDE, P_VIB, P_LMEM},             /* (AISLING) Lead style (LFO, a third time): how it plays; Memory
                                                   * as on the Arc page */
     {K_JRP, K_JRIN, K_SCR, K_DAY},              /* (1.4) the Journey (GLO, a third time): its pieces; the day */
+    {P_BAR, P_JUST, K_NONE, K_NONE},            /* (1.11) HOME a third time: the piece's bar, and Just */
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Filter", "Evolve", "Motion", "Drift"},
@@ -189,10 +191,11 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Width", "Time", "Rate", "Intro"},
     {"Ornament", "Glide", "Vibrato", "Memory"},
     {"Piece", "In set", "Screen", "Day"},
+    {"Bar", "Just", "", ""},
 };
 /* what each knob does, a line: on the rule above the knobs while it's being turned (in capitals; each fits the
  * rule's 228 px, and every view has its row: the host's expect helpfit) */
-_Static_assert(NVIEWS == 28, "a view added: its KNOB_HELP row too");
+_Static_assert(NVIEWS == 29, "a view added: its KNOB_HELP row too");
 static const char *const KNOB_HELP[NVIEWS][4] = {   /* (BERLIN's, a row a view, V_DUB .. V_ARC) */
     {"Down shuts, up opens; Off mid", "How often a step changes", "How much, and the sections' pace", "Bars before the chord moves on"},
     {"The root an octave under", "The filter's resonance", "The slow phaser's depth", "How slowly the chord swells in"},
@@ -226,6 +229,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {   /* (BERLIN's, a row a view, 
     {"How far its filter wanders", "How long one move takes", "How often a new move starts", "Bars its filter takes to open"},
     {"Cuts, rolls, slides: how often", "How long it slides, note to note", "How deep the late vibrato", "How much the Lead keeps its ideas"},
     {"Which piece: the journey's list", "The journey plays it, or passes", "Dark, on black; or light, on white", "Dawn to night: light and weather"},
+    {"4/4, or nine: slip jig, aksak", "Notes in tune with the drone", "", ""},
 };
 
 /* (AISLING 1.8) the screen's colours: green, white and orange, with dark blue for the panels and rules. Off-white text,
@@ -344,6 +348,19 @@ static uint8_t sp_said;
 static char sp_buf[ANN_MAX + 1];                 /* (the screen reader's text, built below) */
 static uint32_t sp_n;
 static void sp_cat(const char *s);
+/* the reader's SysEx is 7-bit: a Turkish letter on the screen (ISO 8859-9: Uşşak, Düyek) goes to it as its plain
+ * one, and nothing past 126 at all */
+static char sp_plain(char ch)
+{
+    static const char FROM[] = "\xc7\xd0\xd6\xdc\xdd\xde\xe7\xf0\xf6\xfc\xfd\xfe", TO[] = "CGOUIScgouis";
+    uint32_t k;
+    if ((uint8_t)ch < 127u)
+        return ch;
+    for (k = 0; k < 12u; k++)
+        if (ch == FROM[k])
+            return TO[k];
+    return '?';
+}
 static struct {
     uint8_t playing;
     uint32_t play_t;                   /* when PLAY (or the start) set it: the engine catches up within ms */
@@ -376,6 +393,8 @@ static void say_as(const char *a, const char *b, uint32_t flags)
     ui.msg_until = plat_ms() + 1300u;
     if (flags && ann_on()) {
         msg_text(a, b, t);
+        for (i = 0; t[i]; i++)
+            t[i] = sp_plain(t[i]);
         ann_say(t, 0, flags);
         sp_said = 1;
     }
@@ -530,7 +549,7 @@ static const char *mode_name(void)
  * hexatonics last, so the eight keep their places. (The values kept are the engine's, MODE_*) */
 static const uint8_t MODE_ORDER[EN_NMODES] = {MODE_AEOLIAN, MODE_IONIAN, MODE_DORIAN, MODE_MIXOLYDIAN, MODE_PENT_MIN,
                                               MODE_PENT_MAJ, MODE_PHRYGIAN, MODE_LYDIAN, MODE_HEX_MAJ, MODE_HEX_MIN,
-                                              MODE_BLUES};
+                                              MODE_BLUES, MODE_HICAZ, MODE_HARM_MIN, MODE_RAST, MODE_USSAK};
 static int mode_pos(int m)
 {
     int i;
@@ -1360,8 +1379,9 @@ static void button(int b)
         set_view(ui.view == V_SETUP ? V_ARC : ui.view == V_ARC ? V_SET : V_SETUP);
         return;
     }
-    if (b == B_HOME && ui.view == V_DUB) {       /* HOME again: the Key page (the key and the tempo); again: back */
-        set_view(V_KEY);
+    if (b == B_HOME && (ui.view == V_DUB || ui.view == V_KEY)) {   /* HOME again: the Key page (the key and the
+                                                  * tempo); again: (1.11) the Bar and Just; again: back */
+        set_view(ui.view == V_DUB ? V_KEY : V_TUNE);
         return;
     }
     for (v = 0; v < NPAGES; v++)                 /* a page's button: its page */
@@ -1637,7 +1657,10 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
                                                   * Sequence, 2 Sequence 2). None is saved */
 #define CC_KEYS 91
 #define CC_CVOICE 92
-#define CC_GROOVE 93                             /* (SESH) the Bodhran's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64 up a reel's */
+#define CC_GROOVE 93                             /* (SESH) the drum's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64-79
+                                                  * Duyek's, 80-95 Sofyan's, (1.11) 96-111 the Dhol's chaal, 112 up a
+                                                  * reel's (an older AISLING: 64 or 96 up a reel's, so the new ones fall
+                                                  * back to it) */
 #define CC_TABLE 94                              /* (SESH) in, to a lead with faders: the musicians at its table (0: none).
                                                   * Out, on channel 16 with MIDI out on: 95-98 a fader moved, the first to
                                                   * the fourth musician's volume (0..127), for the SESH page to pass on */
@@ -1648,11 +1671,22 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
 #if CAP_FADERS
 static void table_set(int n);
 #endif
+#define CC_SESSION 83                            /* (1.11, SESH) a session is on: the page says so every bar to each FM-1 at
+                                                  * the table, the lead's too, and a leader's chord says it to a follower.
+                                                  * The quilt stays away until SESSION_HOLD has gone by without (the user:
+                                                  * the quilt is very annoying in a session, 20 Dec 2026) */
+#define SESSION_HOLD 120000u
+static uint32_t ui_sesh_t;                       /* (when a session last said so; 0: never) */
+static int in_session(uint32_t now) { return en_ext || (ui_sesh_t && now - ui_sesh_t < SESSION_HOLD); }
 #define CC_FIXED 74
 static const uint16_t CC_FIXED_K[7] = {K_FILTER, P_EVOLVE, P_MOTION, P_DRIFT, K_DUB, K_ENERGY, K_CHORUS};
 static void cc_in(int n, int v)
 {
     int k = K_NONE, j = -1, lo, hi;
+    if (n == EN_CC_CHORD || n == CC_SESSION)     /* (a session on: no quilt) */
+        ui_sesh_t = plat_ms() | 1u;
+    if (n == CC_SESSION)
+        return;
     if (n == EN_CC_CHORD) {                      /* (SESH) a leader's chord: kind * 12 + root */
         en_follow(v % 12, v / 12);
         return;
@@ -1680,7 +1714,7 @@ static void cc_in(int n, int v)
         return;
     }
     if (n == CC_GROOVE) {
-        en_groove(v >= 64 ? 1 : v >= 32 ? 2 : 0);
+        en_groove(v >= 112 ? 1 : v >= 96 ? 5 : v >= 80 ? 4 : v >= 64 ? 3 : v >= 32 ? 2 : 0);
         return;
     }
     if (n == CC_TABLE) {
@@ -2775,7 +2809,9 @@ static void caps(char *d, const char *s, int n)  /* s in capitals, at most n - 1
 {
     int i;
     for (i = 0; i < n - 1 && s[i]; i++)
-        d[i] = (char)(s[i] >= 'a' && s[i] <= 'z' ? s[i] - 32 : s[i]);
+        d[i] = (char)(s[i] >= 'a' && s[i] <= 'z' ? s[i] - 32
+                      : s[i] == '\xe7' || s[i] == '\xf6' || s[i] == '\xfc' || s[i] == '\xfe' ? s[i] - 32   /* ç ö ü ş: Ç Ö Ü Ş */
+                      : s[i] == '\xf0' ? '\xd0' : s[i] == '\xfd' ? 'I' : s[i]);                     /* ğ: Ğ; ı: I */
     d[i] = 0;
 }
 
@@ -3201,7 +3237,7 @@ static void harp_wood(int32_t dx, int32_t dy, int a)
                    edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a);
     const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
     int32_t x, y;
-    if (!hp_ok)
+    if (hp_ok != 1)
         harp_init();
     cv_round(ox + 4, oy + 104, 68, 6, 2, wood);                      /* the foot, its step */
     cv_rect(ox + 6, oy + 104, 64, 1, hi);
@@ -3242,6 +3278,120 @@ static void harp_wood(int32_t dx, int32_t dy, int a)
     for (y = 0; y < 3; y++)                                          /* (and three across the foot) */
         cv_rect(ox + 23 + y * 14, oy + 106, 2, 2, gilt);
 }
+/* (1.11) a piece whose drum is the Darbuka: the five layers on a kanun stood on end in the harp's place, its slanted
+ * peg board at the top (the Sequence's sixteen beads along it), the strings down to the bridge on its skin, Sequence 2's
+ * sixteen studs along its foot. The harp's tables, filled for it (hp_ok 3) */
+static int32_t kn_top(int32_t x) { return 6 + ((x < 10 ? 10 : x > 78 ? 78 : x) - 10) * 30 / 68; }   /* the box's top edge at x */
+static void kanun_init(void)
+{
+    int i;
+    for (i = 0; i < HARP_W; i++)
+        neck_y[i] = (uint8_t)kn_top(i);          /* (the strings from under the peg board) */
+    for (i = 0; i < BEAD_N; i++) {
+        bead_x[i] = stud_x[i] = (uint8_t)(14 + i * 4);
+        bead_y[i] = (uint8_t)(kn_top(bead_x[i]) - 3);
+        stud_y[i] = 101;
+    }
+    for (i = 0; i < 5; i++)
+        str_b[i] = 86;                           /* (to the bridge) */
+    hp_ok = 3;
+}
+static void kanun_wood(int32_t dx, int32_t dy, int a)
+{
+    const uint16_t w0 = mix(K_BG, K_ACC, 10), wood = mix(K_BG, w0, a), hi = mix(K_BG, mix(w0, K_TEXT, 5), a),
+                   edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a),
+                   face = mix(K_BG, mix(K_BG, K_ACC, 2), a), skin = mix(K_BG, mix(K_BG, K_TEXT, 3), a);
+    const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
+    int32_t x, k;
+    if (hp_ok != 3)
+        kanun_init();
+    for (x = 10; x < 78; x++) {                                      /* the box: its face, under a peg board along the top */
+        const int32_t t = kn_top(x);
+        cv_rect(ox + x, oy + t + 6, 1, 78 - t - 6, face);
+        cv_rect(ox + x, oy + t, 1, 6, wood);
+        cv_rect(ox + x, oy + t, 1, 1, hi);
+        cv_rect(ox + x, oy + t + 5, 1, 1, edge);
+        if (!(x & 3) && x > 11 && x < 77)                            /* the mandals, little levers under it */
+            cv_rect(ox + x, oy + t + 7, 1, 2, gilt);
+    }
+    cv_rect(ox + 10, oy + 6, 3, 92, wood), cv_rect(ox + 10, oy + 6, 1, 92, hi);      /* its two sides */
+    cv_rect(ox + 75, oy + 36, 3, 62, wood), cv_rect(ox + 77, oy + 36, 1, 62, edge);
+    cv_rect(ox + 13, oy + 78, 62, 20, skin);                         /* the skin, the bridge standing on it */
+    cv_rect(ox + 13, oy + 78, 62, 1, edge);
+    cv_rect(ox + 16, oy + 86, 56, 2, wood), cv_rect(ox + 16, oy + 86, 56, 1, hi);
+    for (k = 0; k < 5; k++)
+        cv_rect(ox + 19 + k * 12, oy + 88, 2, 3, wood);
+    for (k = 0; k < 2; k++) {                                        /* two rosettes, clear of the strings */
+        const int32_t cx = ox + (k ? 70 : 17), cy = oy + (k ? 56 : 34);
+        cv_round(cx - 3, cy - 3, 7, 7, 3, gilt);
+        cv_round(cx - 1, cy - 1, 3, 3, 1, face);
+    }
+    cv_round(ox + 8, oy + 98, 72, 7, 2, wood);                       /* the foot */
+    cv_rect(ox + 10, oy + 98, 68, 1, hi);
+    cv_rect(ox + 10, oy + 104, 68, 1, edge);
+}
+/* (1.11) a piece whose drum is the Dhol: the five layers on a dhol as a player carries it, on its side, its strap over
+ * it and its two sticks under it (the bent one for the bass skin, the cane for the treble). The five ropes laced from
+ * one skin to the other are the strings, across the barrel, lit from the bass skin (left) along as far as the layer's
+ * activity. The Sequence's sixteen beads along the strap, Sequence 2's studs along the barrel's foot. The harp's tables,
+ * filled for it (hp_ok 2) */
+#define DH_X0 17                                 /* the ropes: from the bass skin's hoop to the treble's */
+#define DH_X1 69
+static int32_t dh_rope_y(int i) { return 34 + (4 - STR_SLOT[i]) * 10; }   /* (top to bottom as the names are) */
+static int32_t dh_strap_y(int32_t x) { return 23 - (int32_t)(17.0f * fm_sinf(3.1415927f * (float)(x - 10) / 66.0f) + 0.5f); }
+static int32_t dh_bulge(int32_t x) { return (int32_t)(5.0f * fm_sinf(3.1415927f * (float)(x - 12) / 62.0f) + 0.5f); }
+static void dhol_init(void)
+{
+    int i;
+    for (i = 0; i < HARP_W; i++)
+        neck_y[i] = 2;                           /* (a note rising from a rope: gone above the strap) */
+    for (i = 0; i < BEAD_N; i++) {
+        bead_x[i] = (uint8_t)(15 + i * 56 / 15);
+        bead_y[i] = (uint8_t)(dh_strap_y(bead_x[i]) + 1);
+        stud_x[i] = bead_x[i];
+        stud_y[i] = (uint8_t)(80 + dh_bulge(stud_x[i]));
+    }
+    hp_ok = 2;
+}
+static void dhol_wood(int32_t dx, int32_t dy, int a)
+{
+    const uint16_t w0 = mix(K_BG, K_ACC, 10), wood = mix(K_BG, w0, a), hi = mix(K_BG, mix(w0, K_TEXT, 5), a),
+                   edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a),
+                   stave = mix(K_BG, mix(K_BG, K_ACC, 3), a);
+    const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
+    int32_t x, t;
+    if (hp_ok != 2)
+        dhol_init();
+    for (x = 10; x < 77; x++) {                                      /* the strap, over the shoulder */
+        const int32_t y = dh_strap_y(x);
+        cv_rect(ox + x, oy + y, 1, 3, wood);
+        cv_rect(ox + x, oy + y + 2, 1, 1, edge);
+    }
+    for (x = 12; x < 74; x++) {                                      /* the barrel, bellied, its staves in shade */
+        const int32_t b = dh_bulge(x), top = 29 - b, bot = 83 + b;
+        cv_rect(ox + x, oy + top, 1, bot - top, stave);
+        cv_rect(ox + x, oy + top, 1, 2, wood);
+        cv_rect(ox + x, oy + top, 1, 1, hi);
+        cv_rect(ox + x, oy + bot - 4, 1, 4, wood);
+        cv_rect(ox + x, oy + bot - 1, 1, 1, edge);
+    }
+    for (t = 0; t < 2; t++) {                                        /* the two skins' hoops, a skin's lip past each */
+        const int32_t hx = ox + (t ? 70 : 7);
+        cv_round(hx, oy + 25, 9, 60, 3, wood);
+        cv_rect(hx + 1, oy + 28, 1, 54, hi);
+        cv_rect(hx + 7, oy + 28, 1, 54, edge);
+        cv_rect(t ? hx + 9 : hx - 2, oy + 29, 2, 52, gilt);
+    }
+    cv_rect(ox + 76, oy + 86, 1, 6, gilt);                           /* a tassel from the treble hoop */
+    cv_round(ox + 74, oy + 92, 5, 6, 2, wood);
+    for (t = 0; t < 32; t++) {                                       /* the bass stick (dagga): bent, thick */
+        const int32_t sx = 10 + t, sy = 106 - t / 3 - (t > 25 ? (t - 25) * 2 : 0);
+        cv_rect(ox + sx, oy + sy, 1, 3, wood);
+        cv_rect(ox + sx, oy + sy, 1, 1, hi);
+    }
+    for (t = 0; t < 36; t++)                                         /* the treble stick (tilli): a thin cane */
+        cv_rect(ox + 46 + t, oy + 107 - t / 3, 1, 2, gilt);
+}
 /* a string of it, still: dark its length, lit from the soundboard up as far as f (0..1), a pin at each end */
 static void harp_string(int32_t dx, int32_t dy, int i, float f, uint16_t dark, uint16_t lit, uint16_t pin)
 {
@@ -3266,9 +3416,49 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
     const uint16_t pin = mix(mix(K_BG, K_ACC, 10), K_TEXT, 10);
     const int lay = oct_layer(ui.view);
     int i, l, shaking = 0;
-    harp_wood(0, 0, 16);
+    if (en_voice_piece(3) >= EN_S2_DHOL)           /* (1.11) the Dhol's pieces: a dhol, its ropes the strings (the piece's
+                                                  * own drum: at SESH a seat's sounds don't change the picture) */
+        dhol_wood(0, 0, 16);
+    else if (en_voice_piece(3) >= EN_S2_DARB)      /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
+        kanun_wood(0, 0, 16);
+    else
+        harp_wood(0, 0, 16);
     ph++;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; hp_ok == 2 && i < 5; i++) {      /* (1.11) the dhol's ropes, across */
+        const int32_t y = HARP_Y + dh_rope_y(i), x0 = HARP_X + DH_X0, len = DH_X1 - DH_X0;
+        const float act = fm_clampf(en_layer_act[i], 0.0f, 1.0f);
+        const int32_t w = (int32_t)(act * (float)len + 0.5f);
+        if (amp[i] < 0.5f && (act - prev[i] > 0.05f || (i == 1 && en_loop_glow[0] > 0.7f) || (i == 3 && en_loop_glow[1] > 0.7f)))
+        {
+            amp[i] = 1.0f;
+            nseed = nseed * 1664525u + 1013904223u;
+            nt[nw].x = (float)(x0 + len / 3 + (int)(nseed >> 24) % 9), nt[nw].y = (float)(y - 9);
+            nt[nw].life = 18, nt[nw].lay = (uint8_t)i;
+            nw = (uint8_t)((nw + 1u) % 6u);
+        }
+        prev[i] = act;
+        cv_text(HARP_X + 88, HARP_Y + 20 + (4 - STR_SLOT[i]) * 16, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));
+        if (amp[i] > 0.0f) {                     /* trembling: a bow up, then down, dying away */
+            int32_t x;
+            for (x = 0; x < len; x += 4) {
+                const float u = ((float)x + 2.0f) / (float)len, sw = amp[i] * 4.0f * u * (1.0f - u) * ((ph & 1u) ? 1.0f : -1.0f);
+                const int32_t n = len - x < 4 ? len - x : 4;
+                cv_rect(x0 + x, y - 1 + (int32_t)(sw + (sw < 0.0f ? -0.5f : 0.5f)), n, 3, x < w ? C[i] : mix(T[i], C[i], 4));
+            }
+            amp[i] = amp[i] * 0.8f < 0.2f ? 0.0f : amp[i] * 0.8f;
+            shaking = 1;
+        } else {
+            cv_rect(x0, y - 1, len, 3, mix(T[i], C[i], 4));
+            if (w > 0)
+                cv_rect(x0, y - 1, w, 3, C[i]);
+        }
+        cv_rect(x0 - 2, y - 1, 2, 3, pin), cv_rect(x0 + len, y - 1, 2, 3, pin);
+        {                                        /* its filter: a tick across it, right of its middle the brighter */
+            const int32_t o = (int32_t)(fm_clampf(en_fo[i], -4.5f, 4.5f) * (float)len / 10.0f);
+            cv_rect(x0 + len / 2 + o, y - 3, 1, 7, K_TEXT);
+        }
+    }
+    for (i = 0; hp_ok != 2 && i < 5; i++) {
         const int32_t x = HARP_X + str_x(i), y0 = HARP_Y + neck_y[str_x(i)] + 6, y1 = HARP_Y + str_y1(i), len = y1 - y0;
         const float act = fm_clampf(en_layer_act[i], 0.0f, 1.0f);
         const int32_t h = (int32_t)(act * (float)len + 0.5f);
@@ -3281,7 +3471,7 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
             nw = (uint8_t)((nw + 1u) % 6u);
         }
         prev[i] = act;
-        cv_text(HARP_X + sb_x(32 + (4 - STR_SLOT[i]) * 16) + sb_w(32 + (4 - STR_SLOT[i]) * 16) + 11, HARP_Y + 20 + (4 - STR_SLOT[i]) * 16, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));   /* (its name: down the box's back, a step each) */
+        cv_text(hp_ok != 1 ? HARP_X + 88 : HARP_X + sb_x(32 + (4 - STR_SLOT[i]) * 16) + sb_w(32 + (4 - STR_SLOT[i]) * 16) + 11, HARP_Y + 20 + (4 - STR_SLOT[i]) * 16, &FONT_XS, NAME[i], mix(K_BG, C[i], 11));   /* (its name: down the box's back, a step each) */
         harp_string(0, 0, i, amp[i] > 0.0f ? 0.0f : act, amp[i] > 0.0f ? K_BG : mix(T[i], C[i], 4), C[i], pin);
         if (amp[i] > 0.0f) {                     /* trembling: a bow one way, then the other, dying away */
             int32_t y;
@@ -4257,7 +4447,8 @@ static void draw_main(void)
         h = hash(h, (uint32_t)q16(en_loop_glow[i]) | (uint32_t)en_loop_pos[i] << 8);
     for (i = 0; i < EN_NDRUM; i++)
         h = hash(h, (uint32_t)q16(en_drum_glow[i]));
-    h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8);
+    h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_piece(3) >= EN_S2_DARB) << 9 |
+                 (uint32_t)(en_voice_piece(3) >= EN_S2_DHOL) << 10);   /* (1.11: the kanun, the dhol or the harp) */
     if (parent_of(ui.view) >= 0) {               /* a sound or FM page: redrawn as its values move */
         for (i = 0; i < 4; i++)
             h = hash(h, (uint32_t)(proj.par[VIEW_KNOB[ui.view][i]] + 64));
@@ -4522,7 +4713,7 @@ static void draw_knobs(void)
 static void leds(void)
 {
     uint32_t b = 0, k = 0, i, ap = pool_abs();
-    if (VIEW_BTN[page_of(ui.view)] != B_NONE && ((parent_of(ui.view) < 0 && ui.view != V_KEY && ui.view != V_ESND && ui.view != V_NSND2 && ui.view != V_AMOVE) || (plat_ms() / 300u) & 1u))
+    if (VIEW_BTN[page_of(ui.view)] != B_NONE && ((parent_of(ui.view) < 0 && ui.view != V_KEY && ui.view != V_TUNE && ui.view != V_ESND && ui.view != V_NSND2 && ui.view != V_AMOVE) || (plat_ms() / 300u) & 1u))
         b |= 1u << VIEW_BTN[page_of(ui.view)];   /* (a sound page, or Key: its button blinks) */
     if (en_playing)
         b |= 1u << B_PLAY;
@@ -4639,7 +4830,7 @@ static const char *const CHORD_Q[][2] = {
 static void sp_cat(const char *s)
 {
     while (*s && sp_n < ANN_MAX)
-        sp_buf[sp_n++] = *s++;
+        sp_buf[sp_n++] = sp_plain(*s++);
     sp_buf[sp_n] = 0;
 }
 static void sp_int(uint32_t v)
@@ -5322,7 +5513,7 @@ static int quilt_tick(void)
 {
     const uint32_t now = plat_ms();
     const int up = quilt_ok && ui.view == V_DUB && !ui.perf && !ui.btn && !ui.keys && !grid_up() && !pflash_up() &&
-                   !card_on(now) && now - later(ui.act_t, ui.turn_t) >= QUILT_IDLE;
+                   !card_on(now) && !in_session(now) && now - later(ui.act_t, ui.turn_t) >= QUILT_IDLE;
     if (!up) {
         if (quilt_on) {                          /* gone: everything drawn again */
             quilt_on = 0;

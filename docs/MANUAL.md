@@ -122,7 +122,7 @@ second.
 | REC | A tap: hold (the echo and the cloud repeat what they hold). Held: the effects grid |
 | EDIT | A tap: the Chords page. Held: the next chord, on the next bar. Held on (1.5 s): new chords |
 | SEL | A tap: PERFORM; another tap: back to the page you came from. Held: **Lock** (the sequences stop varying, each pass as the last, until SEL is held again; not saved) |
-| HOME | The Aisling page; again, the Key page. Held on (1.5 s): a shake of every layer. Held, with OCT− or OCT+: undo or redo |
+| HOME | The Aisling page; again, the Key page; again, Bar & Just. Held on (1.5 s): a shake of every layer. Held, with OCT− or OCT+: undo or redo |
 | ENV | The Drone; again, its sound page; again, its Move page |
 | ARP | The Sequence; again, its sound page; again, its Repeats; again, its Move page |
 | LFO | The Lead; again, its sound page; again, its style page; again, its Move page |
@@ -551,12 +551,25 @@ still does its job.
 ![The idle quilt: the Aisling page after 20 seconds untouched](img/screen-quilt.png)
 
 **HOME again: Key:** Tempo (60–160), Root, Mode (Minor, Major, Dorian, Mixolydian, Pentatonic minor and
-major, Phrygian, Lydian: the most common first), Transpose: how the sequences follow the chord. **Parallel**
+major, Phrygian, Lydian: the most common first; then the two six-note scales, the Blues, and four for Turkish
+music: **Hicaz**, **Harm min** (the harmonic minor), and **Rast** and **Uşşak**, which have a major's and a minor's
+notes tuned as those makams are: Rast's third and seventh a little low, Uşşak's second well under the piano's, a
+third of a tone below a whole step. Hicaz is tuned only slightly, so its chords stay sweet; every other mode is
+exactly as before), Transpose: how the sequences follow the chord. **Parallel**
 moves the whole shape by the chord's interval, as an analog sequencer transposed by a keyboard (it may leave
 the scale), **Diatonic** moves it by scale steps (it stays in the scale) and **Bed** doesn't move it (the
 chord changes under it). The screen shows the key large, its notes, and the scale on a keyboard of two octaves from C3: the notes
 in the scale lit green, the root's in the Drone's green, a bar on each note the Drone is playing (since 1.8). Turn
 Root or Mode and the keyboard shows the new scale at once.
+
+**HOME a third time: Bar & Just** (since 1.11). **Bar**: **4/4** (sixteen sixteenths, as every piece before), **Slip
+jig** (nine eighths in threes) or **Aksak** (nine eighths as two, two, two and three, the Turkish limping bar); it
+changes at the next bar line. **Just** (just intonation, tuning by simple ratios): **Off**, the usual equal
+temperament (twelve equal semitones), or **On**, every note of the mode tuned to the key's root, where the drone
+sits, by 5-limit ratios (fifth 3/2, major third 5/4, minor third 6/5 and so on), so the notes ring still against
+the drone instead of beating (a slow wobble). The home chord is sweeter; a chord a step above it (E minor in
+D) has a fifth a little flat, as a fixed-tuned instrument would. The makams (Hicaz, Rast, Uşşak) keep their own
+tuning either way. Both are saved with each piece, and a pack can set them (`"BAR"`, `"JUST"`).
 
 **ENV: Drone:** Pedal (the root an octave under), Reso (on Choir: how sharp its formants are, too), Phaser,
 Attack. **Its sound:** Colour (darker or brighter, and the voices' detune; on Choir its vowel), Release, Reverb,
@@ -792,7 +805,10 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   that beat's full pick, its two light ones following, so a new note each beat plays the whole figure. A hand's plucks sound from the first bar, before the layer comes in, and at no less
   than 40 of its level, so a piece whose Sequence 2 is silent still has a drum for the keys; a mute silences them.
   On the Bodhran the key chooses the stroke: the low keys open and deep, the high ones tight, near the rim, a little
-  higher, shorter and brighter, so a run up the keys is a flourish. The keys' hits have two voices of their own and
+  higher, shorter and brighter, so a run up the keys is a flourish. From 1.11 a key held on the Bodhran or the Darbuka
+  rolls, as a player's fingers do, until it is let go: two strokes a sixteenth (on the Darbuka the key's stroke and the
+  other hand's lighter ka in turn), quietly under the music, swelling a little as it goes, starting after a sixteenth and
+  a half held, so a tap is still one stroke. The keys' hits have two voices of their own and
   never take one of the pattern's; a string (Harp, Bouzouki, Dulcimer) has no spare, so with six notes ringing a
   key's pluck cuts the quietest short, as the pattern's own next note would. From 1.9.1 the patterns take
   their own notes first, so a string played on the keys rings on under them. Not saved.

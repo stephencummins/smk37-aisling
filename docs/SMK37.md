@@ -82,7 +82,7 @@ names; this is what they mean on the Elite:
 | FADER BANK, <, > | the pads and faders (section 5) |
 | KNOB BANK | nothing yet |
 | K1 | MASTER |
-| K2, K3, K4 | SELECT, ALGORITHM, PRESETS |
+| K2, K3, K4 | SELECT, PRESETS, ALGORITHM |
 | K5 to K8 | K1 to K4 |
 
 Two buttons held together work as on the FM-1, by their Elite names: OCTAVE− with OCTAVE+ for five seconds, for
@@ -107,7 +107,7 @@ Built and run in the Elite's simulator (section 10), and installed on one Elite 
 | 1.5, 1.6 | On the Elite |
 | --- | --- |
 | Sound packs: eight more pieces, installed over USB | The same pack files. `python3 tools/fm1_link.py --port DUB-1 pack FILE.aispack` installs one, `pack remove` takes it off, `pack` alone says what is there. Saints & Sinners has been on one Elite |
-| PRESETS, turned past the eighth piece, enters the pack | K4. Program changes 8 to 15 choose the pack's pieces, over USB |
+| PRESETS, turned past the eighth piece, enters the pack | K3. Program changes 8 to 15 choose the pack's pieces, over USB |
 | Screen: Auto, Dark or Light: the Journey page's KNOB 3 | K7 there, and Setup's K8: the same three |
 | The Blues scale, the Lead's Slide, the Lead's rhythms in threes, Patch voices | The same engine and the same pages |
 | The plugin, and pieces added one at a time on the Packs page | Made with the FM-1 in mind; not tried with an Elite as far as the record shows |

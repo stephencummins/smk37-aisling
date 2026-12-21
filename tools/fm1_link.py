@@ -48,7 +48,8 @@ SAY = 16
 A_PROJ, A_SLOT, A_FLASH, A_PACK = 0, 1, 9, 10  # area 1 + piece: a piece; (packs) 10: the sound pack installed
 VER, CHUNK = 1, 128
 RESEND, TRIES = 0.2, 25
-NPIECES, NPARS, PROJ_FORMAT, PROJ_LEN, SLOT_LEN = 8, 133, 3, 3112, 352
+NPIECES, NPARS, PROJ_FORMAT, PROJ_LEN, SLOT_LEN = 8, 135, 5, 3148, 356
+SLOT_AT = 282                                 # where the pieces' slots start (format 4)
 XRUNS_FULL = 16383
 PAR_AT = 8                                    # the project's own settings: where they start
 
@@ -455,7 +456,7 @@ def cmd_verify(a, lk):
     bad = 0
     for i in range(NPIECES):                  # what's in RAM, each piece, against those saved bytes
         s = lk.read_area(A_SLOT + i)
-        at = 280 + i * SLOT_LEN
+        at = SLOT_AT + i * SLOT_LEN
         if lk.state["playing"] and i == lk.state["piece"]:
             print("  %s is playing, and its settings move as it plays: not compared" % PIECE_NAME[i])
             continue
@@ -529,7 +530,7 @@ def cmd_test(a, lk):
         c(st == ST_OK, "the saved bytes put back", ST_NAME[st] if st >= 0 else "no answer")
         c(lk.read_area(A_FLASH) == saved, "the saved bytes are byte-identical to the backup")
         for i in range(NPIECES):
-            at = 280 + i * SLOT_LEN
+            at = SLOT_AT + i * SLOT_LEN
             s = lk.read_area(A_SLOT + i)
             c(s == saved[at:at + SLOT_LEN], "%s in RAM as saved" % PIECE_NAME[i])
     print("dropouts over the test: %d" % (lk.state["xruns"] - x0))

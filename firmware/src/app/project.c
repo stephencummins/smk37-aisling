@@ -5,6 +5,7 @@
  * The pieces (their recipes are the engine's, en_piece): each keeps its own settings as you leave it;
  * Tune and MIDI out are global. */
 #include "pack.h"
+#include <stddef.h>                            /* (size_t, offsetof: the device build has them from nowhere else) */
 project_t proj;
 uint8_t bank;
 static project_t proj_off;                       /* (packs) the other bank's project, as it was left */
@@ -146,12 +147,65 @@ static int project_check(const project_t *x)    /* (not: the recipes again) */
             return 0;
     return 1;
 }
+/* a save in an older format, its parameters fewer (format 3, 1.6 to 1.10: no Bar, no Just; format 4, the 1.11 and
+ * 1.12 test builds: no Just), brought forward where it lies: each part moved up to its new place, the last first
+ * (nothing read after it is written over), every parameter it hadn't at its default (the Bar sixteen, Just off) */
+#define OLD_PROJECT(F, N)                                                                                            \
+    typedef struct {                                                                                                 \
+        int16_t par[N];                                                                                              \
+        uint16_t pool;                                                                                               \
+        uint8_t pings[EN_SEQ_N], pings_ok, screen;                                                                   \
+    } slot##F##_t;                                                                                                   \
+    typedef struct {                                                                                                 \
+        uint32_t magic, format;                                                                                      \
+        int16_t par[N];                                                                                              \
+        uint16_t pool;                                                                                               \
+        uint8_t leds, piece, screen, evbars;                                                                         \
+        slot##F##_t slot[NPIECES];                                                                                   \
+        uint8_t light, bank, rsv[14];                                                                                \
+    } project##F##_t;
+OLD_PROJECT(3, P_BAR)
+OLD_PROJECT(4, P_JUST)
+_Static_assert(P_BAR + 2 == P_NPARAMS && P_JUST + 1 == P_NPARAMS, "format 3 lacks the Bar and Just, format 4 Just");
+_Static_assert(sizeof(project3_t) == 3112u && sizeof(slot3_t) == 352u, "format 3's own sizes, as 1.10 saved them");
+_Static_assert(sizeof(project3_t) != sizeof(project4_t), "the two old formats told apart by their size too");
+_Static_assert(sizeof(project4_t) <= sizeof(project_t), "an old save is brought forward where it lies");
+static void bring_forward(project_t *x, int n, size_t s_pool, size_t s_size, size_t p_pool, size_t p_slot,
+                          size_t p_light, size_t p_size)
+{
+    uint8_t *b = (uint8_t *)x;
+    const size_t stail = s_size - s_pool;
+    int i, p;
+    (void)p_size;                                /* (the tail: light, bank and the spare bytes; not the old
+                                                  * struct's own padding after them, format 4's two) */
+    memmove(b + offsetof(project_t, light), b + p_light, sizeof(project_t) - offsetof(project_t, light));
+    for (i = NPIECES - 1; i >= 0; i--) {
+        uint8_t *to = b + offsetof(project_t, slot) + (size_t)i * sizeof(slot_t);
+        const uint8_t *from = b + p_slot + (size_t)i * s_size;
+        memmove(to + offsetof(slot_t, pool), from + s_pool, stail);
+        memmove(to, from, sizeof(int16_t) * (size_t)n);
+        for (p = n; p < P_NPARAMS; p++)
+            x->slot[i].par[p] = en_param_info(p)->def;
+    }
+    memmove(b + offsetof(project_t, pool), b + p_pool, p_slot - p_pool);
+    for (p = n; p < P_NPARAMS; p++)
+        x->par[p] = en_param_info(p)->def;
+    x->format = PROJ_FORMAT;
+}
+#define FORWARD(x, F, N)                                                                                             \
+    bring_forward(x, N, offsetof(slot##F##_t, pool), sizeof(slot##F##_t), offsetof(project##F##_t, pool),           \
+                  offsetof(project##F##_t, slot), offsetof(project##F##_t, light), sizeof(project##F##_t))
+
 static int load_of(uint32_t obj, int b, project_t *x)   /* bank b's project from flash: 0, or its recipes: -1 */
 {
     static project_t buf;
     int n, i;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(obj, &buf, sizeof buf);
+    if (n == (int)sizeof(project3_t) && buf.magic == PROJ_MAGIC && buf.format == 3u)
+        FORWARD(&buf, 3, P_BAR), n = (int)sizeof buf;
+    if (n == (int)sizeof(project4_t) && buf.magic == PROJ_MAGIC && buf.format == 4u)
+        FORWARD(&buf, 4, P_JUST), n = (int)sizeof buf;
     if (n == (int)sizeof buf && buf.magic == PROJ_MAGIC && buf.format == PROJ_FORMAT) {
         *x = buf;
         pars_clamp(x->par);                      /* (the ranges as they are now) */

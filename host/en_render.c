@@ -48,6 +48,8 @@ int main(int argc, char **argv)
     int i, logit = 0, piece = 0, sec_was = -1;
     double fz0 = -1, fz1 = -1, fx0[16], fx1[16];
     int nfx = 0, fxn[16];
+    int keys = -1, nk = 0, kd[32], kdn[32];
+    double k0[32], k1[32];
     uint32_t fxwas = 0;
     unsigned seed = 0;
     struct { double t; int p, v; } ev[64], am[64];
@@ -102,6 +104,13 @@ int main(int argc, char **argv)
             am[nam].t = 0;
             sscanf(a + 4, "%d:%d@%lf", &am[nam].p, &am[nam].v, &am[nam].t);
             nam++;
+        } else if (!strncmp(a, "keys=", 5)) {     /* keys=L: what the keys play (en_keys: 0 the Lead, 1, 2 a Sequence) */
+            keys = atoi(a + 5);
+        } else if (!strncmp(a, "key=", 4) && nk < 32) {   /* key=D@T0-T1: white key D held from T0 to T1 seconds */
+            sscanf(a + 4, "%d@%lf-%lf", &kd[nk], &k0[nk], &k1[nk]);
+            kdn[nk++] = 0;
+        } else if (!strncmp(a, "bar=", 4)) {       /* bar=K: en_bar (0 sixteen, 1 nine in threes, 2 an aksak nine) */
+            en_bar(atoi(a + 4));
         } else if (!strncmp(a, "mute=", 5)) {      /* (1.6) mute=M: EN_M_*'s sum (1 Drone, 2 Seq, 4 Lead, 24 Seq2, 32 Noise) */
             en_mute((uint32_t)atoi(a + 5));
         } else if (!strncmp(a, "patch=", 6)) {     /* (1.6) patch=L:v,v,.. a layer's Patch (0 Drone, 1 Seq, 2 Lead,
@@ -139,6 +148,8 @@ int main(int argc, char **argv)
     if (seed)
         en_seed(seed);
     en_regrow();
+    if (keys >= 0)
+        en_keys(keys);
     en_play(1);
     frames = (uint32_t)(secs * 44100.0);
     f = fopen(argv[1], "wb");
@@ -178,6 +189,11 @@ int main(int argc, char **argv)
                 en_set(ev[e].p, ev[e].v);
                 ev[e].t = -1;
             }
+        for (e = 0; e < nk; e++) {
+            const int want = t >= k0[e] && t < k1[e];
+            if (want != kdn[e])
+                en_lead_key(kd[e], kdn[e] = want);
+        }
         en_render(buf, n, 2048);
         for (j = 0; j < 2 * n; j++)
             wr16(f, (uint32_t)(uint16_t)(int16_t)(buf[j] >> 8));
