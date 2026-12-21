@@ -1671,11 +1671,22 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
 #if CAP_FADERS
 static void table_set(int n);
 #endif
+#define CC_SESSION 83                            /* (1.11, SESH) a session is on: the page says so every bar to each FM-1 at
+                                                  * the table, the lead's too, and a leader's chord says it to a follower.
+                                                  * The quilt stays away until SESSION_HOLD has gone by without (the user:
+                                                  * the quilt is very annoying in a session, 20 Dec 2026) */
+#define SESSION_HOLD 120000u
+static uint32_t ui_sesh_t;                       /* (when a session last said so; 0: never) */
+static int in_session(uint32_t now) { return en_ext || (ui_sesh_t && now - ui_sesh_t < SESSION_HOLD); }
 #define CC_FIXED 74
 static const uint16_t CC_FIXED_K[7] = {K_FILTER, P_EVOLVE, P_MOTION, P_DRIFT, K_DUB, K_ENERGY, K_CHORUS};
 static void cc_in(int n, int v)
 {
     int k = K_NONE, j = -1, lo, hi;
+    if (n == EN_CC_CHORD || n == CC_SESSION)     /* (a session on: no quilt) */
+        ui_sesh_t = plat_ms() | 1u;
+    if (n == CC_SESSION)
+        return;
     if (n == EN_CC_CHORD) {                      /* (SESH) a leader's chord: kind * 12 + root */
         en_follow(v % 12, v / 12);
         return;
@@ -5502,7 +5513,7 @@ static int quilt_tick(void)
 {
     const uint32_t now = plat_ms();
     const int up = quilt_ok && ui.view == V_DUB && !ui.perf && !ui.btn && !ui.keys && !grid_up() && !pflash_up() &&
-                   !card_on(now) && now - later(ui.act_t, ui.turn_t) >= QUILT_IDLE;
+                   !card_on(now) && !in_session(now) && now - later(ui.act_t, ui.turn_t) >= QUILT_IDLE;
     if (!up) {
         if (quilt_on) {                          /* gone: everything drawn again */
             quilt_on = 0;
