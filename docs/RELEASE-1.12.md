@@ -44,4 +44,5 @@ listeners are very welcome, and will go into the next version.
 
 A test build of 1.12 was installed on two FM-1s and an SMK-37 Elite, each with the Engawa pack, by 23 December 2026.
 Kitakaze, the heaviest of the eight, played for three and a half minutes on an FM-1 with no dropouts, and the pack played
-on the Elite with none. A session of several devices on 1.12 has not been tried.
+on the Elite with none. The finished 1.12, with the koto's last changes, was then installed and listened to on one FM-1; on
+the Elite those last changes have not been tried. A session of several devices on 1.12 has not been tried.
