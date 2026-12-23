@@ -2090,12 +2090,14 @@ static void br_strike(pluck_t *v, int darb)      /* (darb: 1 the Darbuka, its sk
                                                   * Dhol, its bass skin a little under the Bodhran's; 3 the Taiko,
                                                   * the biggest and lowest) */
 {
-    const float lo = darb == 3 ? 46.0f : darb == 2 ? 55.0f : darb ? 98.0f : 65.0f;
+    const float lo = darb == 3 ? 54.5f : darb == 2 ? 55.0f : darb ? 98.0f : 65.0f;
     float f = v->dt * EN_SR;
     while (f >= 2.0f * lo)
         f *= 0.5f;
     while (f < lo)
         f *= 2.0f;
+    if (darb == 3)                               /* (no taiko is tuned to a key: 72 .. 94 Hz, the key only leaning on it) */
+        f = 72.0f + 0.4f * (f - lo);
     v->dt = f * (1.0f / EN_SR);
     v->env = 1.0f;
     v->edec = 0.998867f;                         /* (exp(-1 / 20 ms)) */
@@ -2104,6 +2106,7 @@ static void br_strike(pluck_t *v, int darb)      /* (darb: 1 the Darbuka, its sk
     svf_coefs(v->c1, fm_clampf(3.0f * v->cut * fx_swm, 300.0f, 5000.0f), 1.2f);
     v->ks_s = 0.7f;                              /* (how far the skin's pitch falls: the Bodhran's loose goatskin) */
     v->ks_a1 = v->ks_a2 = 0.0f;                  /* (the Darbuka's metal: br_stroke; none on the Bodhran) */
+    v->ks_h = darb == 3;                         /* (the Taiko: its own loop, render_taiko) */
 }
 
 /* (1.11) the Darbuka's metal: a Turkish darbuka is a thin aluminium goblet under a tight plastic head, and sounds it,
@@ -2141,8 +2144,11 @@ static void db_metal(pluck_t *v, float shell, float ring, float modes, float hol
  * dum, the palm on the middle of the skin, short and round; BR_EDGE's place its tek, the fingers at the rim: a high
  * ring and a bright crack; BR_SWISH's its ka, the other hand's lighter, drier tek */
 /* (1.12) the Taiko's, a barrel drum of one hollowed trunk with a thick cowhide tacked on each end, played with two
- * heavy sticks: the tones its don, the middle of the skin, deep and long, the skin's next mode (1.59 times) over it for
- * a moment; BR_EDGE's place its ka, a stick on the rim: wood on wood, short, no skin; BR_SWISH's the same, lighter */
+ * heavy sticks: the tones its don, the middle of the skin; BR_EDGE's place its ka, a stick on the rim: wood on wood,
+ * short, no skin; BR_SWISH's the same, lighter. Measured from a recorded taiko group (December 2026: a Japanese
+ * listener had heard a rock band's kick drum): the skin at 72 .. 80 Hz and hardly falling, only about six tenths of the
+ * sound; the rest its overtones, from 120 to 600 Hz, and the stick on the hide; 20 dB down after a quarter to four
+ * tenths of a second. So its own loop (render_taiko): five of a skin's modes, not harmonics, the higher the shorter */
 #define TK_WOOD (1050.0f / EN_SR)                /* (the rim's own pitch, whatever the key) */
 static void br_stroke(pluck_t *v, float tight, int darb)
 {
@@ -2151,28 +2157,31 @@ static void br_stroke(pluck_t *v, float tight, int darb)
         if (tight >= BR_EDGE - 0.5f) {
             const float soft = tight >= BR_SWISH - 0.5f ? 0.5f : 1.0f;
             v->dt = TK_WOOD;
-            v->ks_s = 0.05f;                     /* (wood: its pitch stays) */
-            v->amp = a * 0.42f * soft;
-            v->ks_g = a * 0.9f * soft;
-            v->adec = 0.9985f;                   /* (~15 ms, whatever Decay says) */
+            v->ks_s = 0.0f;                      /* (wood: its pitch stays) */
+            v->amp = a * 0.34f * soft;
+            v->ks_g = a * 0.8f * soft;
+            v->adec = 0.9982f;                   /* (~13 ms, whatever Decay says) */
             v->edec = 0.9955f;                   /* (~5 ms) */
-            svf_coefs(v->c1, 2600.0f, 2.2f);
+            v->ks_a2 = 0.5f;                     /* (the rim's next two) */
+            v->ks_x1 = 0.0f;
+            v->ks_fb2 = 0.9975f;
+            svf_coefs(v->c1, 2300.0f, 1.6f);
         } else {
             const float t = fm_clampf(tight, 0.0f, 1.0f);
             v->dt *= 1.0f + 0.3f * t;
-            v->ks_s = 0.4f;                      /* (a thick, tight skin falls less than the Bodhran's) */
-            v->amp = a * 1.15f;
-            v->adec = 1.0f - (1.0f - v->adec) * (0.28f + 1.0f * t);   /* (open: the longest of the drums) */
-            v->edec = 0.99915f;                  /* (~27 ms: the sticks are heavy) */
-            v->ks_g = a * (0.35f + 0.35f * t);
-            svf_coefs(v->c1, fm_clampf((0.8f + 2.0f * t) * v->cut * fx_swm, 180.0f, 1800.0f), 0.9f);
-            v->ks_x1 = 0.4f;                     /* (the next mode; the rest of the Darbuka's metal silent) */
-            v->ks_fr = v->ks_a1 = 0.0f, v->ks_x2 = v->ks_fr2 = 0.0f;
-            v->ks_a2 = 0.0001f;
-            v->ks_fb = 1.0f;
-            v->ks_fb2 = 0.99975f;                /* (~90 ms) */
-            svf_coefs(v->c2, 2042.0f, DB_RING_K);
+            v->ks_s = 0.1f;                      /* (a thick skin, tight as it goes: the pitch hardly falls) */
+            v->amp = a * 0.95f;
+            v->adec = 1.0f - (1.0f - v->adec) * (0.14f + 0.8f * t);   /* (open: the longest of the drums) */
+            v->edec = 0.9982f;                   /* (~13 ms: the stick on the hide) */
+            v->ks_g = a * (0.6f + 0.3f * t);
+            v->ks_a2 = 0.24f;                     /* (the next two modes) */
+            v->ks_x1 = 0.62f * (1.0f + 0.4f * t);     /* (the two above) */
+            v->ks_fb2 = 0.99985f;                   /* (~150 ms; the two above half that) */
+            svf_coefs(v->c1, fm_clampf((1.4f + 1.6f * t) * v->cut * fx_swm, 400.0f, 1000.0f), 1.6f);
         }
+        v->ks_fr = v->amp;                       /* (the strike's level, for the modes over the first) */
+        v->ph2 = v->ph3 = v->ks_x2 = v->ks_fr2 = 0.0f;
+        v->ks_fb = 1.0f;
         if (v->adec < 0.99f)
             v->adec = 0.99f;
         return;
@@ -2621,14 +2630,14 @@ static const char DH_BREAK[][17] = {
 };
 #define DH_NBREAK (sizeof DH_BREAK / sizeof DH_BREAK[0])
 #define DH_GROOVE_VEL 1.0f                       /* (the dhol leads the band) */
-/* (1.12) the Taiko's: a festival beat of the general kind, nobody's piece: big dons on the beat, the ka on the rim
- * answering. O don, o a lighter one, K ka, x a lighter one. A break at a phrase's end, the dons closing up */
+/* (1.12) the Taiko's: a festival beat of the general kind, nobody's piece: big dons on the beat, lighter ones running
+ * between (don, doko), now and then the ka on the rim to answer (the rim on every other beat was a rock band's snare). O don, o a lighter one, K ka, x a lighter one. A break at a phrase's end, the dons closing up */
 static const char TK_MATSURI[][17] = {
-    "O...o.O.K...K.x.",
-    "O...o.O.K.x.K.x.",
-    "O..oo.O.K...K...",
-    "O...o.O.K..xK.o.",
-    "O.x.o.O.K...K.xx",
+    "O...O.o.O.ooO...",
+    "O.ooO.ooO.ooO.o.",
+    "O...O.ooO.o.K.x.",
+    "O.o.O.ooO...O.oo",
+    "O..oO.o.O.ooK.K.",
 };
 #define TK_NMATSURI (sizeof TK_MATSURI / sizeof TK_MATSURI[0])
 static const char TK_BREAK[][17] = {
@@ -7789,6 +7798,56 @@ static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
     }
 }
 
+/* (1.12) the Taiko's n samples (br_stroke): the skin's five modes, the first on amp (Decay's), two on me, two on me
+ * squared; the stick, the noise through the band-pass, env cubed */
+static void render_taiko(pluck_t *v, uint32_t n, float g, float es, float rv)
+{
+    const float adec = v->adec, edec = v->edec, dt = v->dt, sg = v->ks_g * BR_SLAP, bg = g * BR_GAIN, gl = v->gl,
+                gr = v->gr, ar = v->dt2, bend = v->ks_s, mdec = v->ks_fb2, l = v->ks_fr,
+                mg = v->ks_a2 * l, hg = v->ks_x1 * l;
+    static const float R[4] = {1.59f, 2.14f, 2.92f, 4.06f};
+    float amp = v->amp, env = v->env, att = v->att, me = v->ks_fb, dk = v->ks_dk, y = 0.0f;
+    float p[5] = {v->ph, v->ph2, v->ph3, v->ks_x2, v->ks_fr2};
+    uint32_t rng = br_rng, j;
+    int i;
+    for (j = 0; j < n; j++) {
+        const float e2 = env * env, d = dt * (1.0f + bend * e2);
+        float bp;
+        rng = rng * 1664525u + 1013904223u;
+        (void)svf_lp(v->c1, v->s1, (float)(int32_t)rng * (1.0f / 2147483648.0f), &bp);
+        y = amp * sine(p[0]) + sg * e2 * env * bp + me * (mg * (sine(p[1]) + 0.9f * sine(p[2])) + hg * me * (sine(p[3]) + sine(p[4])));
+        y = y * bg * att + dk;
+        dk *= 0.98f;
+#ifdef EN_HOST
+        if (!j && v->tk && fm_fabsf(y - v->ks_dk) > en_pl_steal)
+            en_pl_steal = fm_fabsf(y - v->ks_dk);
+#endif
+        p[0] += d;
+        for (i = 0; i < 4; i++)
+            p[i + 1] += d * R[i];
+        for (i = 0; i < 5; i++)
+            if (p[i] >= 1.0f)
+                p[i] -= 1.0f;
+        mixl[j] += y * gl;
+        mixr[j] += y * gr;
+        rsend[j] += y * rv;
+        esend[j] += y * es;
+        amp *= adec;
+        env *= edec;
+        me *= mdec;
+        att += (1.0f - att) * ar;
+    }
+    br_rng = rng;
+    v->amp = amp, v->att = att, v->ks_fb = me, v->last = y;
+    v->ph = p[0], v->ph2 = p[1], v->ph3 = p[2], v->ks_x2 = p[3], v->ks_fr2 = p[4];
+    v->env = env < 1e-6f ? 0.0f : env;
+    v->ks_dk = fm_fabsf(dk) < 1e-6f ? 0.0f : dk, v->tk = 0;
+    if (amp < 0.0008f) {
+        v->on = 0;
+        midi(0x80u | PL_CH(v), v->note, 0);
+    }
+}
+
 /* (1.6) Patch's sound: A (a sine or organ A turned by B, the FM), B, the sub, the noise. d: the FM in turns, held
  * under what the note's pitch has room for (Carson's rule to 0.45 of the rate: pt_fmd) */
 static inline float pt_osc(int sh, float t, float dt, float w)
@@ -7944,6 +8003,8 @@ static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_
                 render_pt_pluck(v, n, g, es, 0.35f * sq_rev[v->layer]);
             else if (v->voice == SV_PLUCK)
                 render_ks(v, ks_line[i], n, g, es, 0.35f * sq_rev[v->layer]);
+            else if (v->voice == SV_BODH && v->ks_h)   /* (1.12: the Taiko, with a big drum's room) */
+                render_taiko(v, n, g, 0.4f * es, 0.9f * sq_rev[v->layer]);
             else if (v->voice == SV_BODH)        /* (a drum's repeats muddy the line: a little) */
                 render_bodhran(v, n, g, (v->ks_a2 > 0.0f ? 0.6f : 0.3f) * es,   /* (1.11: the Darbuka, a room's ring and */
                                (v->ks_a2 > 0.0f ? 0.8f : 0.35f) * sq_rev[v->layer]);   /* its echo: a reviewer's ask) */
