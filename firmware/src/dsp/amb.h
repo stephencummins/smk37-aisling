@@ -36,9 +36,11 @@
 /* modes: pools relative to the root (bit i: root + i semitones) */
 enum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_PENT_MAJ,
        MODE_PENT_MIN, MODE_HEX_MAJ, MODE_HEX_MIN, MODE_BLUES, MODE_HICAZ, MODE_HARM_MIN, MODE_RAST, MODE_USSAK,
-       EN_NMODES };   /* (AISLING: the two gapped scales of the airs, after the eight, so a mode's number keeps its
+       MODE_MIYAKO, MODE_HIRAJOSHI, EN_NMODES };   /* (AISLING: the two gapped scales of the airs, after the eight, so a mode's number keeps its
                        * meaning; the Turkish four after the Blues: Hicaz, the harmonic minor, and Rast and Ussak,
-                       * whose notes are a major's and a minor's, tuned as a makam's are, EN_MODE_CENTS) */
+                       * whose notes are a major's and a minor's, tuned as a makam's are, EN_MODE_CENTS; 1.12's
+                       * two Japanese ones after those, five notes each: Miyako, the koto's and the shamisen's
+                       * miyako-bushi, 0 1 5 7 8, and Hirajoshi, 0 2 3 7 8) */
 extern const char *const EN_MODE_NAME[EN_NMODES];
 extern const uint16_t EN_MODE_POOL[EN_NMODES];
 extern const int8_t EN_JUST_CENTS[12];           /* (P_JUST) each semitone over the root, in cents off equal temperament */
@@ -245,21 +247,27 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * Chanter, Fiddle, Voice; Saints & Sinners the Slide) */
 #define EN_NSV 9                        /* (BERLIN) the Sequence's voices: 2600, Moog, Synthi, Pulse, Glass, Harp
                                          * (Pluck), Bouzouki, Dulcimer */
-#define EN_NSK (EN_NSV + 1)             /* (1.11) the Sequence's knob: its voices, then the Tumbi (after the Patch, so
+#define EN_NSK (EN_NSV + 3)             /* (1.11) the Sequence's knob: its voices, then the Tumbi (after the Patch, so
                                          * every saved value keeps its voice): the Bouzouki's string as bhangra's
                                          * one-string lute, an accented note picked three times (TU-tu-tu) */
 #define EN_SV_TUMBI EN_NSV
+#define EN_SV_KOTO (EN_NSV + 1)         /* (koto) then the Koto, after it: a tap one string, a key held the chord of
+                                         * the scale's thirds on it, rolled (on F in F major: F A C E G);
+                                         * over the first octave, the string pushed up by the left hand */
+#define EN_SV_SHAM (EN_NSV + 2)         /* (1.12) then the Shamisen: the plectrum's slap, a short string that buzzes */
 #define EN_NS2V 11                      /* Sequence 2's: the same five, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                          * voices batch: Pluck appended to both, so every saved value keeps its voice;
                                          * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,
                                          * Dulcimer, Sequence 2's 5 Sub and 6..9 the Harp .. Bodhran) */
-#define EN_NS2K (EN_NS2V + 7)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
+#define EN_NS2K (EN_NS2V + 9)           /* (SESH) Sequence 2's knob: its voices, then the Bodhran with its groove, a
                                          * reel's and a jig's (after the Patch, so every saved value keeps its voice);
                                          * then the Darbuka (the Bodhran's model as a goblet drum: dum, tek, ka), and
                                          * the Darbuka with its groove, Duyek's and Sofyan's; then the Dhol (the same model as bhangra's barrel drum:
-                                         * a bass skin and a treble one), and the Dhol with its groove, the chaal */
+                                         * a bass skin and a treble one), and the Dhol with its groove, the chaal;
+                                         * then (1.12) the Taiko, and the Taiko with its groove, a festival's */
 #define EN_S2_DARB (EN_NS2V + 2)        /* (the knob's first Darbuka) */
 #define EN_S2_DHOL (EN_NS2V + 5)        /* the Dhol alone (its pattern), then with its groove, the chaal */
+#define EN_S2_TAIKO (EN_NS2V + 7)       /* the Taiko alone (its pattern), then with its groove, the matsuri */
 extern const char *const EN_SV_NAME[EN_NS2V];   /* all ten: 2600 .. Glass, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
                                                  * engine's own numbers) */
 /* (1.6) Patch, each family's last voice: a sound the player makes, 16 bytes a layer (0 the Drone, 1 the Sequence,
@@ -467,13 +475,15 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
 #define EN_NPIECES 8
 #define EN_NAIRS 8                             /* (AISLING) the airs (P_AIR), one a piece; EN_NAIRS + 1 the pack's,
                                                 * en_air_set */
-#define EN_LEVEL 7                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
+#define EN_LEVEL 8                             /* (packs) what this engine has, for a pack to ask for: raised whenever a
                                                 * voice, a scale or a parameter is appended (never moved: a pack's
                                                 * numbers stay true). 1: AISLING 1.0's; 2: the Blues scale, the Slide,
                                                 * the pack's air, a slip jig's Lead; 3: Patch, each
                                                 * family's last voice; 4: the Chimes Atmosphere; 5: the Bar
                                                 * (P_BAR, a bar of nine); 6: the Turkish modes (Hicaz, Harm min, Rast,
-                                                * Ussak), the Darbuka and Just (P_JUST); 7: the Dhol and its chaal */
+                                                * Ussak), the Darbuka and Just (P_JUST); 7: the Dhol and its chaal;
+                                                * 8: the Koto, the Taiko and its matsuri, the Japanese modes
+                                                * (Miyako, Hirajoshi) */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_recipe_apply(const uint8_t *pairs, int n, int16_t *par, uint16_t *pool);   /* (packs: a recipe as data) */

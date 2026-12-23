@@ -2326,6 +2326,75 @@ static void test_dhol(void)
     printf("  dhol: peaks alone %.2f, chaal %.2f\n", (double)pk[0], (double)pk[1]);
 }
 
+/* (1.12) The Taiko (Sequence 2's knob, after the Dhol's): alone it plays the pattern; with its matsuri, or the page's
+ * groove (en_groove 6) on a Bodhran, the big don on one, whatever bar or break the dice pick, at least six strokes a
+ * bar, not every bar the same. Its don lower and longer than the Bodhran's; the ka dry. In bounds throughout */
+static void test_taiko(void)
+{
+    static const char *const NM[2] = {"Taiko", "T.Matsuri"};
+    float late[2] = {0};
+    int k;
+    for (k = 0; k < 3; k++) {                    /* 0 the Taiko alone; 1 its knob's groove; 2 the page's, on a Bodhran */
+        uint16_t got[16] = {0};
+        uint32_t i, last = 0, b, miss = 0, kinds = 0;
+        char nm[16];
+        fresh();
+        shipped(6);
+        en_groove(0);
+        en_set(P_S2VOICE, k < 2 ? EN_S2_TAIKO + k : 9);
+        if (k < 2) {
+            en_param_text(P_S2VOICE, EN_S2_TAIKO + k, nm);
+            CHECK(!strcmp(nm, NM[k]), "test_taiko: the knob's name %s", nm);
+        }
+        en_play(1);
+        if (k == 2)
+            en_groove(6);
+        run(0.3f);
+        s2e_n = 0;
+        peak = 0.0f, bad = 0;
+        run(24.0f);
+        for (i = 0; i < s2e_n; i++)
+            if (s2e[i] >> 8 & 1u) {
+                b = (s2e[i] >> 16) / 16u;
+                if (b > last)
+                    last = b;
+                if (b < 16u)
+                    got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            }
+        if (last > 15u)
+            last = 15u;
+        for (b = 1; b < last; b++) {
+            uint32_t n = 0, x;
+            for (x = got[b]; x; x &= x - 1u)
+                n++;
+            miss += !(got[b] & 1u) || n < 6u;
+            kinds += got[b] != got[1];
+        }
+        CHECK(!bad && peak < 1.0f, "test_taiko: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        if (k) {
+            CHECK(last >= 6u && !miss, "test_taiko: groove %d: %u of %u bars without the don on one, or thin", k, miss, last - 1u);
+            CHECK(kinds, "test_taiko: groove %d: every bar the same", k);
+        } else
+            CHECK(s2e_n > 4u, "test_taiko: alone, the pattern did not play (%u events)", s2e_n);
+        printf("  taiko %d: peak %.2f\n", k, (double)peak);
+    }
+    for (k = 0; k < 2; k++) {                    /* a low key's stroke, stopped: what's left of it 0.15 s on */
+        fresh();
+        shipped(6);
+        en_set(P_CHORD, 0), en_set(P_LEAD, 0), en_set(P_SEQ, 0), en_set(P_REVERB, 0), en_set(P_ECHO, 0);
+        en_set(P_S2VOICE, k ? EN_S2_TAIKO : 9);
+        en_keys(2);
+        run(0.5f);
+        en_lead_key(0, 1), run(0.05f), en_lead_key(0, 0), run(0.1f);
+        peak = 0.0f, bad = 0;
+        run(0.1f);
+        late[k] = peak;
+        en_keys(0);
+    }
+    CHECK(late[1] > 1.2f * late[0], "test_taiko: 0.15 s on, %.4f of the Taiko, %.4f of the Bodhran", (double)late[1], (double)late[0]);
+    printf("  taiko: 0.15 s after a low key %.4f, the Bodhran %.4f\n", (double)late[1], (double)late[0]);
+}
+
 /* The Tumbi (the Sequence's knob, after its Patch): the Bouzouki's string, an accented note picked three times. So the
  * same line strikes more often on it than on the Bouzouki, and stays in bounds */
 static void test_tumbi(void)
@@ -2438,6 +2507,76 @@ static void test_tumbi_loop(void)
     printf("  tumbi loop: %u plucks in 4 s held on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
 }
 
+/* (koto) the Koto: the knob's name; stopped or playing, a tap one string, a key held the five of its chord, and no
+ * more; let go in the roll, it stops there. In bounds */
+static void test_koto(void)
+{
+    char nm[16];
+    int k;
+    en_param_text(P_SVOICE, EN_SV_KOTO, nm);
+    CHECK(!strcmp(nm, "Koto"), "test_koto: the knob's name %s", nm);
+    for (k = 0; k < 2; k++) {
+        uint32_t tap, part, held;
+        fresh();
+        shipped(0);
+        en_set(P_SEQ, 0);
+        en_set(P_SVOICE, EN_SV_KOTO);
+        en_keys(1);
+        en_play(k);
+        run(0.3f);
+        peak = 0.0f, bad = 0;
+        en_ks_struck = 0;
+        en_lead_key(0, 1), run(0.08f), en_lead_key(0, 0), run(1.0f);
+        tap = en_ks_struck, en_ks_struck = 0;
+        en_lead_key(0, 1), run(0.27f), en_lead_key(0, 0), run(1.0f);
+        part = en_ks_struck, en_ks_struck = 0;
+        en_lead_key(0, 1), run(3.0f), en_lead_key(0, 0), run(1.0f);
+        held = en_ks_struck;
+        CHECK(tap == 1u && part == 3u && held == 5u, "test_koto: %s, %u strings a tap, %u let go in the roll, %u held",
+              k ? "playing" : "stopped", tap, part, held);
+        CHECK(!bad && peak < 1.0f && peak > 0.02f, "test_koto: %d out of bounds (peak %.3f, %d bad)", k, (double)peak, bad);
+        printf("  koto %s: %u, %u, %u strings, peak %.2f\n", k ? "playing" : "stopped", tap, part, held, (double)peak);
+        en_keys(0);
+    }
+}
+
+/* (1.12) the left hand, on the Koto and the Shamisen: over the first octave a key held is one string (no chord), then a
+ * flourish on the beats (five picks each) for as long as it's held, all on one voice's string; let go, no more picks.
+ * The Shamisen's name; in bounds */
+static void test_koto_hand(void)
+{
+    char nm[16];
+    int k, j;
+    en_param_text(P_SVOICE, EN_SV_SHAM, nm);
+    CHECK(!strcmp(nm, "Shamisen"), "test_koto_hand: the knob's name %s", nm);
+    for (j = 0; j < 2; j++)
+        for (k = 0; k < 2; k++) {
+            uint32_t early, held, after;
+            fresh();
+            shipped(0);
+            en_set(P_SEQ, 0);
+            en_set(P_SVOICE, j ? EN_SV_SHAM : EN_SV_KOTO);
+            en_keys(1);
+            en_play(k);
+            run(0.3f);
+            peak = 0.0f, bad = 0;
+            en_ks_struck = 0;
+            en_lead_key(9, 1), run(1.0f);
+            early = en_ks_struck;
+            run(4.0f);
+            held = en_ks_struck - early;
+            en_lead_key(9, 0), run(0.05f), en_ks_struck = 0, run(2.0f);
+            after = en_ks_struck;
+            CHECK(early == 1u && held >= 10u && after == 0u, "test_koto_hand: %s, %s: %u, %u held, %u after", nm,
+                  k ? "playing" : "stopped", early, held, after);
+            CHECK(!bad && peak < 1.0f && peak > 0.02f, "test_koto_hand: %d %d out of bounds (peak %.3f, %d bad)", j, k,
+                  (double)peak, bad);
+            printf("  %s held, %s: %u, %u, %u strings, peak %.2f\n", j ? "shamisen" : "koto", k ? "playing" : "stopped",
+                   early, held, after, (double)peak);
+            en_keys(0);
+        }
+}
+
 /* (1.11) the algoza: the Flute with the Dhol on Sequence 2 sounds its second whistle; with the Darbuka, or on the
  * Chanter with the Dhol, never. In bounds. */
 extern uint32_t en_algoza_n;
@@ -2445,14 +2584,14 @@ extern float en_algoza_note;
 extern int en_lead_note(void);
 static void test_algoza(void)
 {
-    uint32_t n[3];
+    uint32_t n[4];
     int k;
-    for (k = 0; k < 3; k++) {
+    for (k = 0; k < 4; k++) {                    /* (3, 1.12: the Taiko, over the Dhol on the knob: none either) */
         fresh();
         shipped(0);
         en_set(P_LEAD, 80);
         en_set(P_LVOICE, k == 2 ? 5 : 2);
-        en_set(P_S2VOICE, k == 1 ? EN_S2_DARB : EN_S2_DHOL);
+        en_set(P_S2VOICE, k == 3 ? EN_S2_TAIKO : k == 1 ? EN_S2_DARB : EN_S2_DHOL);
         en_play(1);
         run(0.3f);
         en_lead_key(2, 1);
@@ -2466,8 +2605,8 @@ static void test_algoza(void)
         n[k] = en_algoza_n;
         CHECK(!bad && peak < 1.0f, "test_algoza: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
     }
-    CHECK(n[0] > 44100u && !n[1] && !n[2], "test_algoza: second whistle %u samples on the Dhol, %u Darbuka, %u Chanter",
-          n[0], n[1], n[2]);
+    CHECK(n[0] > 44100u && !n[1] && !n[2] && !n[3], "test_algoza: second whistle %u samples on the Dhol, %u Darbuka, %u Chanter, %u Taiko",
+          n[0], n[1], n[2], n[3]);
     printf("  algoza: second whistle %u samples in 3 s, with the Dhol\n", n[0]);
 }
 
@@ -2855,14 +2994,18 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == 9 && en_param_info(P_S2VOICE)->hi == 17,   /* (SESH: the two grooves
+            CHECK(en_param_info(P_SVOICE)->hi == EN_SV_SHAM && en_param_info(P_S2VOICE)->hi == 19,   /* (SESH: the two grooves
                                                   * after Sequence 2's Patch; then the Darbuka and its two; the
                                                   * Dhol and its chaal) */
-                  "test_voices_listed: hi %d, %d (9, 17)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+                  "test_voices_listed: hi %d, %d (10, 19)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
             en_param_text(P_S2VOICE, EN_S2_DHOL, t);
             CHECK(!strcmp(t, "Dhol"), "test_voices_listed: seq2 voice %d %s (Dhol)", EN_S2_DHOL, t);
             en_param_text(P_S2VOICE, EN_S2_DHOL + 1, t);
             CHECK(!strcmp(t, "Dh. Chaal"), "test_voices_listed: seq2 voice %d %s (Dh. Chaal)", EN_S2_DHOL + 1, t);
+            en_param_text(P_S2VOICE, EN_S2_TAIKO, t);
+            CHECK(!strcmp(t, "Taiko"), "test_voices_listed: seq2 voice %d %s (Taiko)", EN_S2_TAIKO, t);
+            en_param_text(P_S2VOICE, EN_S2_TAIKO + 1, t);
+            CHECK(!strcmp(t, "T.Matsuri"), "test_voices_listed: seq2 voice %d %s (T.Matsuri)", EN_S2_TAIKO + 1, t);
             en_param_text(P_SVOICE, 3, t);
             CHECK(!strcmp(t, "Pulse"), "test_voices_listed: seq voice 3 %s (Pulse, kept)", t);
         }
@@ -4515,10 +4658,13 @@ int main(void)
     test_darbuka();
     test_darbuka_aksak();
     test_dhol();
+    test_taiko();
     test_tumbi();
     test_kanun();
     test_algoza();
     test_tumbi_loop();
+    test_koto();
+    test_koto_hand();
     test_density_drift();
     {
         uint32_t ons;

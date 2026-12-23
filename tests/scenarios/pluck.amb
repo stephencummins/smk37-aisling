@@ -35,16 +35,24 @@ turn ALGO 1
 wait 300
 said VOICE Patch
 expect par33 8
-# (1.12) after Patch, the Tumbi; then round to 2600
+# after Patch, the Tumbi; (1.12) the Koto and the Shamisen; then round to 2600
 turn ALGO 1
 wait 300
 said VOICE Tumbi
 expect par33 9
 turn ALGO 1
 wait 300
+said VOICE Koto
+expect par33 10
+turn ALGO 1
+wait 300
+said VOICE Shamisen
+expect par33 11
+turn ALGO 1
+wait 300
 said VOICE 2600
 expect par33 0
-turn ALGO -3
+turn ALGO -5
 wait 300
 said VOICE Dulcimer
 expect par33 7
@@ -56,8 +64,17 @@ tap SEQ
 wait 300
 expect view 4
 # (SESH) after Patch, the Bodhran with its groove, a reel's and a jig's; then the Darbuka, and with its grooves, Duyek's
-# and Sofyan's; then the Dhol, and with its groove, the chaal: two turns back from Moog is the last, the chaal
+# and Sofyan's; then the Dhol, and with its groove, the chaal; then the Taiko, and with its groove, the matsuri: two turns back from Moog is
+# the last, the matsuri
 spin ALGO -2
+wait 300
+said VOICE T.Matsuri
+expect par35 19
+spin ALGO -1
+wait 300
+said VOICE Taiko
+expect par35 18
+spin ALGO -1
 wait 300
 said VOICE Dh. Chaal
 expect par35 17
@@ -93,11 +110,11 @@ spin ALGO -1
 wait 300
 said VOICE Bodhran
 expect par35 9
-spin ALGO 9
+spin ALGO 11
 wait 300
 said VOICE 2600
 expect par35 0
-spin ALGO -9
+spin ALGO -11
 wait 300
 said VOICE Bodhran
 expect par35 9
