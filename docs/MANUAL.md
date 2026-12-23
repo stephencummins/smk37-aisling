@@ -20,7 +20,7 @@ vision), and a pun on *AI Synth Link*; [Saying the names](#saying-the-names) has
 by FartyPants, a Berlin School firmware: it keeps NACHTFAHRT's whole machine and changes what it plays. NACHTFAHRT
 is a fork of DUB-1, itself a fork of AMB-1, Charles Vestal's generative ambient firmware for the FM-1.
 
-**This is 1.8:** 1.7 with new screens: green, white and orange with dark blue, Fraunces for the big type, a large dial while you turn a knob, the Key and Chords pages on a keyboard, the Sequence pages as step bars (the Repeats page shows where the repeats land), and a patchwork quilt that the Aisling page pieces when it is left alone. The sound, the pieces and what is saved are 1.7's. 1.7 is 1.6.1 with a [RUN4 mode](#run4): tap OCT− and OCT+ together and the FM-1 controls RUN4 – Tape & Texture Machine on an iPad, while AISLING plays on. 1.6.1 is 1.6 with a richer screen (the panel is started with M-VAVE's own full settings, so black is stronger and the colours are not pale). 1.6 is 1.5 (the journey through the pieces, the day and the weather, PERFORM's 27 effects, a screen you can set dark or light, and [sound packs](#sound-packs) of eight more pieces beside AISLING's own eight) with sounds of your own: a [Patch](#5-the-layers) voice on the Drone, both Sequences and the Lead, which a pack's piece brings with it. It runs
+**This is 1.12:** 1.11.1 with Japanese music: the Koto and the Shamisen (Sequence voices), the Taiko (Sequence 2's festival drum, with its matsuri beat), two five-note scales (Miyako and Hirajoshi), and the Engawa [pack](#sound-packs). 1.11.1 was 1.11 with the kanun's tremolo under a held key (a key held on the Dulcimer in a Turkish piece is picked again and again, with the keys on a Sequence) and a hand on a Sequence in front of its pattern. 1.11 was 1.10 with Turkish and Punjabi music: the Darbuka (Sequence 2's goblet drum, with its Düyek and Sofyan grooves and a kanun on the screen), four Turkish modes (Hicaz, the harmonic minor, Rast and Uşşak), a bar of nine and Just intonation on a new Bar & Just page, rolls on a held drum key, and the Bosphorus pack; the Dhol (Sequence 2's barrel drum, with its chaal and a dhol on the screen), the Tumbi (a Sequence voice), Lead in 0, and the Mela pack, inspired by Punjabi folk and bhangra. 1.10 is 1.9.1 with the quilt coming up after 20 seconds untouched, where it was 10. (On the SMK-37 Elite, 1.10 also makes the faders the volumes of a [SESH](#sesh-a-session-of-fm-1s) table.) 1.9.1 is 1.9 with a wind chime (the Atmosphere's **Chimes**, and the Wind Chimes sound pack), a Bouzouki that plays a triplet on the beat while a key is held at a session, its paired strings chorused, and harp notes on the keys that ring on under the patterns. 1.9 is 1.8.2 with [SESH](#sesh-a-session-of-fm-1s): FM-1s (and the SMK-37 Elite) that play together as a session band, one leading and the others following its chords and beat as their own instruments; a bodhrán groove (Sequence 2's **Bodh Reel** and **Bodh Jig**); and a softer Fiddle. 1.8.2 is 1.8 with the screen drawn again around a harp: the five layers' meters are its strings, the two sequences are on its neck and pillar, notes rise as it plays, the knobs are torcs, Sequence 2 is purple and the quilt has Irish blocks (see [the screen](#4-the-screen)). Nothing else changed: the sound, the pieces and what is saved are 1.8's. 1.8 is 1.7 with new screens: green, white and orange with dark blue, Fraunces for the big type, a large dial while you turn a knob, the Key and Chords pages on a keyboard, the Sequence pages as step bars (the Repeats page shows where the repeats land), and a patchwork quilt that the Aisling page pieces when it is left alone; and a second [sound pack](#sound-packs), Still Air, eight ambient pieces. The firmware's sound, its own eight pieces and what is saved are 1.7's. 1.7 is 1.6.1 with a [RUN4 mode](#run4): tap OCT− and OCT+ together and the FM-1 controls RUN4 – Tape & Texture Machine on an iPad, while AISLING plays on. 1.6.1 is 1.6 with a richer screen (the panel is started with M-VAVE's own full settings, so black is stronger and the colours are not pale). 1.6 is 1.5 (the journey through the pieces, the day and the weather, PERFORM's 27 effects, a screen you can set dark or light, and [sound packs](#sound-packs) of eight more pieces beside AISLING's own eight) with sounds of your own: a [Patch](#5-the-layers) voice on the Drone, both Sequences and the Lead, which a pack's piece brings with it. It runs
 on the FM-1 (install it from the web installer) and in the browser emulator, from the same code.
 
 ![A drawing of the FM-1 running AISLING, each control labelled with what it does: the Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running AISLING, each control labelled")
@@ -96,7 +96,7 @@ AISLING starts playing as soon as it's on. A few minutes with it:
 6. **Perform.** Tap SEL: every key is an effect while you hold it, several together. Hold some and tap REC and
    they stay on; REC alone lets them go.
 7. **Watch the filters.** On a layer's sound page, a small orange dot on the brightness knob's ring shows where
-   the filter is now, and the screen says how far it has moved ("MOVING DARKER, -1.5 OCT"). Turn the knob:
+   the filter is now, and the screen says how far it has moved ("DARKER -1.5 OCT"). Turn the knob:
    the movement goes on around its new setting.
 8. **Rest.** Press PLAY: the music stops and the echo and reverb ring away. PLAY again and the piece opens
    again from the top.
@@ -202,52 +202,59 @@ A long press says what it did on a card in the middle of the screen.
 
 ## 4. The screen
 
-![Carolan playing: the piece, its key and tempo at the top, EMERGE and its bars on the left over five level meters, the chord DM7 in white in the middle with the harps' notes circling it, CU_STE and, under it, a green triskele and AISLING at the top right, the echo's level on the right, two lanes of steps below, the Aisling page's four knobs at the bottom](img/screen-main.png "The main screen, Carolan")
+![Carolan playing: the piece, its key and tempo at the top, EMERGE and its bars on the left over a harp whose five strings are the layers' meters, their names beside it, the chord DM7 in white on the right with the harps' notes circling it, CU_STE and, under it, a green triskele and AISLING at the top right, the echo's level under the chord, the Aisling page's four knobs at the bottom](img/screen-main.png "The main screen, Carolan")
 
 The screen is black, with a few dim stars drifting slowly left while the music plays.
 
 - **Top:** the piece, its key and mode, the tempo (EXT under MIDI clock). A dot means unsaved changes.
 - **Top left:** the section of the arc (EMERGE, FLOW, SOLO, BRIDGE), with **hold** and **lock** after it in red
-  while they're on, and under it the eight bars of the phrase.
+  while they're on, and under it the eight bars of the phrase as ogham strokes on a stem: short ones under it, and
+  bars 4 and 8 long, across it.
 - **Top right:** "CU_STE", small, and under it the page's name in an uncial hand (with SOLO beside it while a solo
-  is on); on the Aisling page, a small green triskele before it.
-- **Left:** five **meters**, one for each layer in its own colour, with its letter under it: the Drone (green,
-  D), the Sequence (orange, 1), the Lead (white, L), Sequence 2 (blue, 2), the Atmosphere (grey, A). Each rises with what its layer is playing. Across each
-  one, a white **tick** shows where that layer's filter has moved to: above the middle, brighter; below,
-  darker; six pixels for each octave.
-- **Middle:** the chord the Drone plays, its name in white with nothing behind it. Each note of the
-  Sequence sends an orange dot round it on the inner orbit, each note of Sequence 2 a blue one on the outer
+  is on), a small green triskele before it (since 1.8.2 on every page that has its name there).
+- **Left:** a **harp** (since 1.8.2; before it, five meters and two lanes of steps). Its five strings are the
+  layers' **meters**, each in its layer's colour, from the pillar: the Atmosphere (grey), the Sequence (orange),
+  Sequence 2 (purple), the Drone (green), the Lead (white). Their names step down beside the soundbox, each at its
+  string's height: LEAD, DRONE, SEQ 2, SEQ, ATMOS. A string lights from the soundboard up with what its layer is
+  playing. Across each one, a white **tick** shows where that layer's filter has moved to: above the string's
+  middle, brighter; below, darker; a tenth of the string for each octave. A string that has just sounded trembles,
+  and lets go a small note in its colour that rises beside it and fades.
+- **On the harp, the two sequences:** the Sequence is the sixteen beads along the top of the neck (orange for a
+  step that plays, a speck for a rest, a white bead on the step playing now); Sequence 2 is the sixteen studs
+  down the pillar (purple, and a white block on its step). Two sequences of different lengths drift apart and
+  meet again, and you can see them do it. On a layer's page, the other sequence's are greyed.
+- **Right:** the chord the Drone plays, its name in white with nothing behind it. Each note of the
+  Sequence sends an orange dot round it on the inner orbit, each note of Sequence 2 a purple one on the outer
   orbit, fading over a few seconds; the echo's repeats are smaller, dimmer dots with a short trail. **Hold**
   turns the chord and the dots red and says "hold". A new chord comes in big and orange for a moment.
 - **The chord's ring:** round the orbits, a ring of green dots shows how far the chord has gone: it grows
   clockwise from 12 o'clock, bar by bar, and is full when the chord changes, then starts again from 12. In the
   chord's last bar it is brighter, so you can play a phrase into the change. While held (REC) it stays as it
   is, in red; with Drift at Hold (the chord never changes) there is no ring.
-- **Right:** the echo's level (ECHO).
+- **Under the chord:** the echo's level (ECHO), a bar.
 - **Which page:** the line above the knobs ends in a dot for each page of the button you're on, with the page you're
-  on lit. When a button brings a new page, its name shows large over the chord for a moment, in the same uncial hand, with the same dots.
+  on lit. When a button brings a new page, its name shows large over the screen for a moment, in the same uncial hand, with the same dots.
 - **A ring in the middle:** while you turn SELECT on a layer's page, its level as a big knob in its colour, the
   number inside and the layer's name under it (grey and MUTED if it's muted); it fades a moment after.
-- **Below:** two **lanes**, the Sequence (orange, 1) and Sequence 2 (blue, 2), each as long as its sequence: a big dot
-  for each step that plays, a speck for a rest, and a white cursor on the step playing now. Two sequences of
-  different lengths drift apart and meet again, and you can see them do it. On a layer's page, the other
-  lane is greyed.
-- **Bottom:** the page's four knobs and their values, under a rule drawn as a plait. While a knob turns, the rule says what it does;
+- **Bottom:** the page's four knobs and their values, under a rule drawn as a plait. Each knob is a torc (since
+  1.8.2): a twisted ring open at the foot, a ball at each end, lit as far as its value. While a knob turns, the rule says what it does;
   while SELECT turns Energy on the Aisling page, it shows "ENERGY", its value and a bar from the middle.
 
 **The filter motion, shown.** On a layer's *sound* page (the one with its brightness knob), a small orange
 dot sits on that knob's ring where the filter really is now: the knob's own pointer stays where you set it.
-Under the lanes the screen says how far it has moved: "MOVING DARKER, -1.5 OCT" or "MOVING BRIGHTER, +0.8 OCT"
+Under the chord the screen says how far it has moved: "DARKER -1.5 OCT" or "BRIGHTER +0.8 OCT"
 (not shown while it is within a tenth of an octave of the knob). The screen reader says it too ("Cutoff
 moving darker, about -1 octave").
 
-![The Sequence's sound page: Cutoff, Decay, Reverb and Echo, with MOVING DARKER, -0.6 OCT under the lanes](img/screen-seqsound.png "A sound page: the orange dot on Cutoff's ring, and the words under the lanes")
+![The Sequence's sound page: Cutoff, Decay, Reverb and Echo, with DARKER -0.6 OCT under the chord](img/screen-seqsound.png "A sound page: the orange dot on Cutoff's ring, and the words under the chord")
 
-**The launch screen.** Every time the FM-1 starts, a green triskele (the triple spiral, as carved at Newgrange)
-draws itself on black among a few stars, AISLING comes up large under it, then "by CU_STE" in orange and
-www.stephen8n.com, and the version at the foot, for a moment. The music starts as always, under it.
+**The launch screen.** Every time the FM-1 starts, the harp comes up on black among a few stars and its strings
+light one by one from the pillar (since 1.8.2; before it, a large triskele alone), AISLING comes up large under it,
+then "by CU_STE" in orange and www.stephen8n.com, a small green triskele (the triple spiral, as carved at
+Newgrange) draws itself at the foot, and the version shows at the top right, for a moment. The music starts as
+always, under it.
 
-![The launch screen: a green triskele, AISLING, by CU_STE, www.stephen8n.com, and the version](img/screen-launch.png "The launch screen")
+![The launch screen: the harp, AISLING, by CU_STE, www.stephen8n.com, a green triskele, and the version](img/screen-launch.png "The launch screen")
 
 ---
 
@@ -261,7 +268,7 @@ delay line a period long), whose Cutoff is how bright the string is struck and D
 highest octaves, from about C7, a string rings short whatever Decay is set to, as a real one does); or **Bouzouki**,
 picked pairs of strings a hair apart, beating slowly as a course does, darker and shorter than the Harp; or
 **Dulcimer**, hammered pairs, bright, with a short clang at the strike (both ring as the Harp does, Cutoff and Decay
-the same; the lowest notes, under about C2, on one string). The
+the same; the lowest notes, under about C2, on one string); or, after the Patch (1.11), **Tumbi**, the bright single string of Punjabi folk, struck hard and short, picking each accented note three times, TU-tu-tu, as a tumbi player's finger does; or (1.12) **Koto**, the long Japanese zither, whose player's left hand pushes the string down so a ringing note bends up: on the keys a tap is one string; a key held in the first octave is a rolled chord of four low strings, the last plucked softly by the left hand, which ring on under what you play next; a higher key held is one string, wavering until you let go, and pushed up a semitone first where that is the scale's next note, and held for more than a second it plays the koto's own figures, one after another: one full pick and four quick ones fading, three strings falling onto the note, a sweep down ten strings, and the one string struck again and again, faster and faster. Its pattern does the same every two bars or so, and a note left ringing bends or wavers. Or **Shamisen**, the three-stringed lute played with a big plectrum: short and dry, with the plectrum's slap on its skin and a buzz on its low notes; a key held wavers, then plays the same figures, without the sweep. The
 root step is accented and the others quieter (Accent, on the Pattern page). Density decides how many of the steps sound, the least important dropping out first. In Carolan it also drifts, a slow wander about the knob's value, so the harps fill out and thin over a minute or two (Motion sets how far and 0 holds it; so does a knob right up or right down). Now and then
 (Evolve, Motion) a step changes, a note moves, an octave jumps, the sequence comes round early; it follows the Drone's chord
 (Transpose, on the Key page). Its cutoff wanders slowly over minutes, around the Cutoff you set (its Move page, below; its Width is the
@@ -277,7 +284,17 @@ quarter (1/4.), so Repeat A, a dotted eighth, doesn't land on the echo's first r
 8), so the two drift apart and come back together. It has the same voices and **Sub** (a sine and its
 octave below), and **Bodhran**, the frame drum: each note folded down into the drum's tone (65 to 130 Hz, so the line
 plays the drum's patterns), a slap over it (Cutoff 2 how bright), Decay 2 how long the skin sounds; on ALGORITHM,
-Harp, Bouzouki, Dulcimer and Bodhran come after Sub. Chance thins it at random. Its **Intro** (Move page) opens its filter, from closed, over that many bars: in Blasket
+Harp, Bouzouki, Dulcimer and Bodhran come after Sub, and after Patch two more: **Bodh Reel** and **Bodh Jig**, the
+Bodhran playing a groove of its own instead of the pattern. A reel's is a bar of sixteenths, a jig's four beats of
+three (DUM-da-da); each bar is picked afresh, so it never sounds a loop: low strokes on the beat and pushed ahead of
+it, light high ones between, now and then a tap on the frame's edge or a soft swish of the hand across the skin, and
+at the end of a phrase, sometimes, a flourish (a reel's triplet, a jig's roll). It is quiet, well under the tune,
+and tuned to the key. After those come **Darbuka**, the goblet drum of Turkish pop, made from the same drum: a short
+round *dum* in the middle of the skin, a bright *tek* at the rim and a lighter *ka* (on the keys: low keys dum, the
+top few tek, the very top ka), and **D. Düyek** and **D. Sofyan**, the Darbuka playing a groove of its own: Düyek is
+*dum tek . tek dum . tek .* over the bar, Sofyan *dum* held for two beats then *te ke*, once a bar, each bar picked afresh with ka filled in
+between as a player does, and a run into the bar line at a phrase's end. Unlike the Bodhran's it is loud, level with
+the tune. After them (1.11) come **Dhol**, the barrel drum of Punjabi folk and bhangra, its deep bass skin under the bent stick (on the keys: low keys) and its bright treble skin under the cane (the top keys), and **Dh. Chaal**, the Dhol playing the chaal every bar: eight swung strokes, the treble on all eight and the bass on 1, 6 and 7, under what the piece's pattern adds. While the Dhol plays, the screen shows a dhol on its strap in the harp's place. Last (1.12) come **Taiko**, a Japanese festival drum: a deep, round *don* in the middle of the skin (on the keys: low keys) and a dry *ka* of the stick on the rim (the top keys); and **T. Matsuri**, the Taiko playing a festival beat every bar, of a general kind rather than any one festival's, under what the piece's pattern adds. Chance thins it at random. Its **Intro** (Move page) opens its filter, from closed, over that many bars: in Blasket
 it comes out of the drone after the Sequence. Motion changes its steps and octave jumps but never its length:
 an 8 against a 7 stays 8 against 7. And with **Motion**, at a change of section, Sequence 2 may move an octave up
 or down from where its Octave knob is set (at the range's ends, the other way), and back at the next change of
@@ -296,11 +313,12 @@ phaser sweeps it slowly (**Phaser**). The chord walks from degree to degree ever
 (the Aisling page), or follows the eight slots of the Chords page.
 
 **The Lead** (LFO; channel 3) is one voice, gliding: **Odyssey**, **Mini**, **Flute**, **Theremin**, **Synthi**,
-**Chanter**, **Fiddle**, **Voice**. The **Flute** is a soft tone with a little of its second and third harmonics,
+**Chanter**, **Fiddle**, **Voice**, **Slide**, **Patch**, **Shaku**. The **Flute** is a soft tone with a little of its second and third harmonics,
 breath, and a chiff as each note starts; the **Chanter** a nasal reed, bright as each note starts, each note stopped
 and opened again, and let go short; the **Fiddle** a bowed string through its body, the bow's hiss loudest as each
 note starts; the **Voice** a singer's, its vowel easing from note to note (Tone opens it), its resonances climbing
-with the high notes, as a soprano's do. The four are matched in loudness. Skellig, Aran, Carolan, Connemara and Tir na nOg play the Flute, Burren the Fiddle, Blasket and Samhain
+with the high notes, as a soprano's do; **Shaku** the shakuhachi, the Japanese bamboo flute,
+each note slid up into, breathy as it starts, its tone filling out and then wavering as it is held. They are matched in loudness. Skellig, Aran, Carolan, Connemara and Tir na nOg play the Flute, Burren the Fiddle, Blasket and Samhain
 the Voice; the Chanter is there to choose.
 
 Its notes are ornamented, as trad players do. **Ornament** (0–100) is the chance that a note an eighth or longer
@@ -408,7 +426,7 @@ octave either way, whatever its Width.
 The Intro happens once, when the piece starts (PLAY, or the piece changed or set back to its recipe). Turned up
 while the piece plays, it waits for the next start (an open filter is never shut by it); turned down, the filter
 opens sooner. A filter
-at the start of its Intro is closed, so its layer is quiet for a while: the meter's tick sits low, the knob's
+at the start of its Intro is closed, so its layer is quiet for a while: its string's tick sits low, the knob's
 dot sits at the bottom, and the section reads EMERGE.
 
 ### The sections
@@ -444,7 +462,7 @@ Energy does. A new piece, or PLAY from the top, starts the motion from its begin
 
 ### The Arc page
 
-GLO twice. **Lead in** (0–64 bars): how long after the piece starts the Lead may play. **Bridge** (0–100): see
+GLO twice. **Lead in** (0–64 bars): how long after the piece starts the Lead may play (from 1.11, 0: the theme from the first bar). **Bridge** (0–100): see
 above. **Arc** (0–100): the length of the Sequence's slow rise: its filter climbs towards a peak (four fifths
 of the way through) and settles, then does it again, for ever (0: no rise; 1–100: about 130 to 770 bars).
 **Memory** (0–100): how much the Lead keeps its ideas: the chance that, after a few pairs on one motif, it keeps
@@ -543,7 +561,7 @@ Rate and Intro (see [The arc and the filter motion](#6-the-arc-and-the-filter-mo
 opens, a resonant high-pass), Evolve (how often the sequences change
 a step), Motion (how much they change, and how quickly the sections move; 0: Flow for ever), Drift (bars
 per chord: 2–64, or Hold). ALGORITHM: Evolve's timing (see [Nudges](#3-controls)). Leave the page untouched
-for 20 seconds (10 before 1.10) and the screen turns into a quilt (since 1.8): patchwork of six traditional pieces, each piece of
+for 20 seconds (10 before 1.10) and the screen turns into a quilt (since 1.8): patchwork blocks and, since 1.8.2, two Irish ones (a knot's crossing and a ringed cross, about two blocks in three) in green, orange, white and purple, each piece of
 music its own quilt, a block pieced again every 3 seconds and at each chord and the whole stitched again at a new section, greener
 while the Drone leads and more orange while the Sequence does. Any knob, key or button brings the page back and
 still does its job.
@@ -555,7 +573,7 @@ major, Phrygian, Lydian: the most common first; then the two six-note scales, th
 music: **Hicaz**, **Harm min** (the harmonic minor), and **Rast** and **Uşşak**, which have a major's and a minor's
 notes tuned as those makams are: Rast's third and seventh a little low, Uşşak's second well under the piano's, a
 third of a tone below a whole step. Hicaz is tuned only slightly, so its chords stay sweet; every other mode is
-exactly as before), Transpose: how the sequences follow the chord. **Parallel**
+exactly as before; and since 1.12 two five-note scales of Japanese music, **Miyako** (C Db F G Ab) and **Hirajoshi** (C D Eb G Ab)), Transpose: how the sequences follow the chord. **Parallel**
 moves the whole shape by the chord's interval, as an analog sequencer transposed by a keyboard (it may leave
 the scale), **Diatonic** moves it by scale steps (it stays in the scale) and **Bed** doesn't move it (the
 chord changes under it). The screen shows the key large, its notes, and the scale on a keyboard of two octaves from C3: the notes
@@ -578,7 +596,7 @@ Echo. **Its Move page:** Width, Time, Rate, Intro (on Choir they move its vowel)
 **ARP** and **SEQ** show their sequence's sixteen steps (since 1.8): each a bar as tall as its note, the step
 playing lit and underlined, the steps past Length dim, a rest a stub; under them the octave lane (the steps that
 jump an octave) and the note just played. The Sequence's Repeats page shows the same bars with each step's repeats
-outlined where they land, as tall as their level: Repeat A green, Repeat B blue (B only into a rest).
+outlined where they land, as tall as their level: Repeat A green, Repeat B purple (B only into a rest).
 
 **ARP: Sequence:** Density, Octave, Length (3–16), Grid (8ths or 16ths). **Its sound:** Cutoff, Decay,
 Reverb, Echo. **Repeats:** Repeat A, A time, Repeat B, B time (1/8, dotted 1/8, 1/4, dotted 1/4, 1/2, a bar).
@@ -621,7 +639,7 @@ the walk's chords in green letters and yours in white (since 1.8).
 
 ![The effects grid, REC held: four rows of four, a colour a group, Octave held](img/screen-grid.png)
 
-Hold REC: the grid fills the screen, four rows of four, one effect on each white key, a colour for each group (since 1.8: Echo green, Filter blue, Space orange, Moves
+Hold REC: the grid fills the screen, four rows of four, one effect on each white key, a colour for each group (since 1.8: Echo green, Filter blue (purple since 1.8.2), Space orange, Moves
 white). What's held is named over the grid ("REPEAT + LOW"). An effect lasts while
 its key is held; several can be held together. Let go of REC and the keys still held keep theirs until
 they're let go.
@@ -791,9 +809,10 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   own line rests but a hand can still play, so anyone at the table can take a solo. None of the four is saved.
 - **In, the instrument (for playing along):** on any channel, CC 88 sets the Lead's voice, 89 the Sequence's, 90
   Sequence 2's and 92 the Drone's, by its place on the layer's ALGORITHM, counting from 0: the Lead 0 Odyssey,
-  1 Mini, 2 Flute, 3 Theremin, 4 Synthi, 5 Chanter, 6 Fiddle, 7 Voice, 8 Slide, 9 Patch; the Sequence 0 2600,
-  1 Moog, 2 Synthi, 3 Pulse, 4 Glass, 5 Harp, 6 Bouzouki, 7 Dulcimer, 8 Patch; Sequence 2 0 2600, 1 Moog, 2 Synthi,
-  3 Pulse, 4 Glass, 5 Sub, 6 Harp, 7 Bouzouki, 8 Dulcimer, 9 Bodhran, 10 Patch; the Drone 0 Organ, 1 Strings,
+  1 Mini, 2 Flute, 3 Theremin, 4 Synthi, 5 Chanter, 6 Fiddle, 7 Voice, 8 Slide, 9 Patch, 10 Shaku; the Sequence 0 2600,
+  1 Moog, 2 Synthi, 3 Pulse, 4 Glass, 5 Harp, 6 Bouzouki, 7 Dulcimer, 8 Patch, 9 Tumbi, 10 Koto, 11 Shamisen; Sequence 2 0 2600, 1 Moog, 2 Synthi,
+  3 Pulse, 4 Glass, 5 Sub, 6 Harp, 7 Bouzouki, 8 Dulcimer, 9 Bodhran, 10 Patch, 11 Bodh Reel, 12 Bodh Jig, 13 Darbuka, 14 D. Düyek, 15 D. Sofyan, 16 Dhol, 17 Dh. Chaal, 18 Taiko, 19 T. Matsuri; the
+  Drone 0 Organ, 1 Strings,
   2 Pipes, 3 Harmonium, 4 Glass, 5 Choir, 6 Patch. 127 gives the layer back the piece's own voice; any other
   value past the list is ignored. The voice holds through a change of piece, and the piece keeps its own: the
   layer's page still shows the piece's, and nothing is saved. CC 91 chooses what the keys and MIDI notes in play:
@@ -804,11 +823,11 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   let go: a full pick on the beat and two light ones after it. A key pressed on the beat, or a little before or after, is
   that beat's full pick, its two light ones following, so a new note each beat plays the whole figure. A hand's plucks sound from the first bar, before the layer comes in, and at no less
   than 40 of its level, so a piece whose Sequence 2 is silent still has a drum for the keys; a mute silences them.
-  On the Bodhran the key chooses the stroke: the low keys open and deep, the high ones tight, near the rim, a little
-  higher, shorter and brighter, so a run up the keys is a flourish. From 1.11 a key held on the Bodhran or the Darbuka
-  rolls, as a player's fingers do, until it is let go: two strokes a sixteenth (on the Darbuka the key's stroke and the
-  other hand's lighter ka in turn), quietly under the music, swelling a little as it goes, starting after a sixteenth and
-  a half held, so a tap is still one stroke. The keys' hits have two voices of their own and
+  On the Bodhran the key chooses the stroke: the low keys open and deep, getting tighter, higher and brighter up the
+  keys, so a run up them is a flourish; the top few keys tap the frame's edge and the very top one is a swish. From 1.11 a key held on the Bodhran or the Darbuka rolls, as a player's fingers do, until it is let go: two strokes a sixteenth (on the Darbuka the key's stroke and the other hand's lighter ka in turn), quietly under the music, swelling a little as it goes, starting after a sixteenth and a half held, so a tap is still one stroke. CC 93
+  gives Sequence 2's drum its groove (as Bodh Reel, Bodh Jig, D. Düyek and D. Sofyan do on the knob): 0 to 31 none
+  (its pattern), 32 to 63 a jig's, 64 to 79 Düyek's, 80 to 95 Sofyan's, 96 to 107 the chaal, 108 to 111 the matsuri (1.12), 112 and up a reel's (an AISLING before the
+  Darbuka plays a reel for 64 and up; 1.10's for 96 and up, the chaal too); either drum plays any of them; not saved. The keys' hits have two voices of their own and
   never take one of the pattern's; a string (Harp, Bouzouki, Dulcimer) has no spare, so with six notes ringing a
   key's pluck cuts the quietest short, as the pattern's own next note would. From 1.9.1 the patterns take
   their own notes first, so a string played on the keys rings on under them. Not saved.
@@ -1047,7 +1066,7 @@ every piece of a pack first, with no FM-1, on the same code the FM-1 runs.
 - A pack may need a newer AISLING than the FM-1 has: the page says so, and [the installer](#1-install) updates it.
 
 Packs are data, not code: a pack can only ask for voices and scales the firmware already has. To make one, see
-`packs/saints-sinners.json` and `tools/make_pack.py` in the source.
+[Make your own pack](https://aisling.stephen8n.com/packs/make/) (in the source, `docs/PACKS.md`).
 
 **Sounds of your own** (1.6). A pack's piece can carry a [Patch](#5-the-layers) for any of its Drone, Sequence, Lead
 and Sequence 2: sixteen numbers a layer, which travel in the pack with the piece. Such a pack needs AISLING 1.6; one
@@ -1085,6 +1104,19 @@ Since its 1.7 it runs on the same engine as this AISLING (1.6.1) and has the sou
 - **By MIDI channel** (since its 1.3): a DAW clip or [Strudel](https://aisling.stephen8n.com/strudel/) can play the
   Lead on channels 1 and 2 and the two Sequences on 3 and 4 while the piece goes on. That is the VIBE build's own:
   the FM-1's MIDI is as above.
+
+### SESH: a session of FM-1s
+
+AISLING 1.9 can sit at a session. The SESH page (sesh.stephen8n.com, in Chrome or Edge on a computer, with every
+device on USB) seats each FM-1, or an SMK-37 Elite, as a musician in a pub: one leads, and its tune, chords and beat
+are the session's; the others follow it as their own instrument, using the messages above. Fawn plays the harp, Paul
+the bouzouki's chords, Eilish the bodhrán's groove (a reel or a jig, the page's switch), Sean the pipes' drones, Jamie
+the fiddle and Barry the whistle. Each one's other layers rest, and its keys play its instrument, so anyone can take a
+solo: the tune passes to them and back to the lead two bars after they stop. The page needs AISLING 1.9 on every
+device that follows; an older AISLING, or any synth, can still sit in, sent the notes of its part. The page has its
+own how-to pages.
+
+A slip jig (9/8) can't be played: AISLING's bar is always sixteen sixteenths.
 
 ## 12. Saving
 

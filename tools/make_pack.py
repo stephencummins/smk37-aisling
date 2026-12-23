@@ -118,11 +118,18 @@ def build(src):
                   for pc in src["pieces"])
     dhol = any(str(pc["recipe"].get("S2VOICE", "")).lower() in ("dhol", "dh. chaal", "16", "17") or
                str(pc["recipe"].get("SVOICE", "")).lower() in ("tumbi", "9") for pc in src["pieces"])   # (level 7: the Dhol, the Tumbi)
-    need = int(src.get("level", 7 if dhol else 6 if turkish else 5 if barred else 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
+    japan = any(str(pc["recipe"].get("S2VOICE", "")).lower() in ("taiko", "t.matsuri", "18", "19") or
+                str(pc["recipe"].get("SVOICE", "")).lower() in ("koto", "10", "shamisen", "11") or
+                str(pc["recipe"].get("MODE", "")).lower() in ("miyako", "hirajoshi", "15", "16") or
+                str(pc["recipe"].get("LVOICE", "")).lower() in ("shaku", "10")
+                for pc in src["pieces"])   # (level 8: the Koto, the Shamisen, the Taiko, the Shakuhachi, the Japanese modes)
+    need = int(src.get("level", 8 if japan else 7 if dhol else 6 if turkish else 5 if barred else 4 if chimes else 3 if patched else min(level, 2)))   # (2: AISLING 1.5 plays it too)
     if turkish and need < 6:
         sys.exit("a pack with a Turkish mode, the Darbuka or Just is level 6")   # (an older engine would clamp them to the Blues, a jig)
     if dhol and need < 7:
         sys.exit("a pack with the Dhol or the Tumbi is level 7")   # (an older engine would clamp them to a Darbuka's Sofyan, a 2600)
+    if japan and need < 8:
+        sys.exit("a pack with the Koto, the Shamisen, the Taiko, the Shakuhachi, Miyako or Hirajoshi is level 8")   # (an older engine would clamp them to a Tumbi, a chaal, Ussak)
     if patched and need < 3:
         sys.exit("a pack with patches is level 3 (AISLING 1.6)")
     if chimes and need < 4:

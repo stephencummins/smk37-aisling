@@ -13,30 +13,34 @@ expect voice3 1
 midi B0 58 06
 wait 50
 expect voice2 6
-# out of range (the Lead's ten voices: 0 .. 9): ignored, on any channel
-midi B5 58 0A
+# the Shakuhachi (10), the last
+midi B0 58 0A
 wait 50
-expect voice2 6
+expect voice2 10
+# out of range (the Lead's eleven voices: 0 .. 10): ignored, on any channel
+midi B5 58 0B
+wait 50
+expect voice2 10
 # 127: the piece's own again
 midi B0 58 7F
 wait 50
 expect voice2 2
-# the Sequence: 2600 (0); 10 is past its ten (0 .. 8, and 9 the Tumbi); then its own
+# the Sequence: 2600 (0); 12 is past its twelve (0 .. 8, 9 the Tumbi, 10 the Koto, 11 the Shamisen); then its own
 midi B0 59 00
 wait 50
 expect voice1 0
-midi B0 59 0A
+midi B0 59 0C
 wait 50
 expect voice1 0
 midi B0 59 7F
 wait 50
 expect voice1 5
-# Sequence 2: the Bodhran (9); 18 is past its eighteen (11 and 12 the Bodhran's grooves, 13 to 15 the Darbuka and its
-# two, 16 and 17 the Dhol and its chaal)
+# Sequence 2: the Bodhran (9); 20 is past its twenty (11 and 12 the Bodhran's grooves, 13 to 15 the Darbuka and its
+# two, 16 and 17 the Dhol and its chaal, 18 and 19 the Taiko and its matsuri)
 midi B0 5A 09
 wait 50
 expect voice3 9
-midi B0 5A 12
+midi B0 5A 14
 wait 50
 expect voice3 9
 # the Drone: the Choir (5); 7 is past its seven

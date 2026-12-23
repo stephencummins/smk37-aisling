@@ -14,11 +14,11 @@
 (function () {
   "use strict";
   const FORMAT = 1, NPIECES = 8, HEAD = 32, NAME = 20, PNAME = 16, MAX = 3840, PATCH = 16;
-  const LEVEL = 7, NPARAMS = 135;                    // what this page knows of, unless told (5: the Bar; 6: the Turkish modes, the Darbuka, Just; 7: the Dhol and its chaal)
+  const LEVEL = 8, NPARAMS = 135;                    // what this page knows of, unless told (5: the Bar; 6: the Turkish modes, the Darbuka, Just; 7: the Dhol and its chaal; 8: the Koto, the Shamisen, the Taiko, the Shakuhachi, the Japanese modes)
   const P_TEMPO = 18, P_ROOT = 19, P_MODE = 20, P_AIR = 132;
   const DEF = { [P_TEMPO]: 96, [P_ROOT]: 5, [P_MODE]: 1 };
   const KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-  const MODES = ["Major", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Minor", "Pent maj", "Pent min", "Hex maj", "Hex min", "Blues", "Hicaz", "Harm min", "Rast", "Ussak"];
+  const MODES = ["Major", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Minor", "Pent maj", "Pent min", "Hex maj", "Hex min", "Blues", "Hicaz", "Harm min", "Rast", "Ussak", "Miyako", "Hirajoshi"];
   const WHY = ["", "This isn't an AISLING sound pack.", "This pack needs a newer AISLING.", "This pack is damaged: it doesn't read through."];
   const text = (b, at, n) => { let s = ""; for (let i = at; i < at + n && b[i]; i++) s += String.fromCharCode(b[i]); return s; };
   const i16 = (b, at) => { const v = b[at] | b[at + 1] << 8; return v >= 32768 ? v - 65536 : v; };

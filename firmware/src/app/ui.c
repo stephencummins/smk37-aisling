@@ -549,7 +549,8 @@ static const char *mode_name(void)
  * hexatonics last, so the eight keep their places. (The values kept are the engine's, MODE_*) */
 static const uint8_t MODE_ORDER[EN_NMODES] = {MODE_AEOLIAN, MODE_IONIAN, MODE_DORIAN, MODE_MIXOLYDIAN, MODE_PENT_MIN,
                                               MODE_PENT_MAJ, MODE_PHRYGIAN, MODE_LYDIAN, MODE_HEX_MAJ, MODE_HEX_MIN,
-                                              MODE_BLUES, MODE_HICAZ, MODE_HARM_MIN, MODE_RAST, MODE_USSAK};
+                                              MODE_BLUES, MODE_HICAZ, MODE_HARM_MIN, MODE_RAST, MODE_USSAK,
+                                              MODE_MIYAKO, MODE_HIRAJOSHI};
 static int mode_pos(int m)
 {
     int i;
@@ -1714,7 +1715,7 @@ static void cc_in(int n, int v)
         return;
     }
     if (n == CC_GROOVE) {
-        en_groove(v >= 112 ? 1 : v >= 96 ? 5 : v >= 80 ? 4 : v >= 64 ? 3 : v >= 32 ? 2 : 0);
+        en_groove(v >= 112 ? 1 : v >= 108 ? 6 : v >= 96 ? 5 : v >= 80 ? 4 : v >= 64 ? 3 : v >= 32 ? 2 : 0);
         return;
     }
     if (n == CC_TABLE) {
@@ -3416,10 +3417,10 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
     const uint16_t pin = mix(mix(K_BG, K_ACC, 10), K_TEXT, 10);
     const int lay = oct_layer(ui.view);
     int i, l, shaking = 0;
-    if (en_voice_piece(3) >= EN_S2_DHOL)           /* (1.11) the Dhol's pieces: a dhol, its ropes the strings (the piece's
+    if (en_voice_piece(3) >= EN_S2_DHOL && en_voice_piece(3) < EN_S2_TAIKO)           /* (1.11) the Dhol's pieces: a dhol, its ropes the strings (the piece's
                                                   * own drum: at SESH a seat's sounds don't change the picture) */
         dhol_wood(0, 0, 16);
-    else if (en_voice_piece(3) >= EN_S2_DARB)      /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
+    else if (en_voice_piece(3) >= EN_S2_DARB && en_voice_piece(3) < EN_S2_DHOL)      /* (1.11) the Darbuka's pieces: a kanun, its strings the harp's */
         kanun_wood(0, 0, 16);
     else
         harp_wood(0, 0, 16);
@@ -4448,7 +4449,8 @@ static void draw_main(void)
     for (i = 0; i < EN_NDRUM; i++)
         h = hash(h, (uint32_t)q16(en_drum_glow[i]));
     h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_piece(3) >= EN_S2_DARB) << 9 |
-                 (uint32_t)(en_voice_piece(3) >= EN_S2_DHOL) << 10);   /* (1.11: the kanun, the dhol or the harp) */
+                 (uint32_t)(en_voice_piece(3) >= EN_S2_DHOL) << 10 |
+                 (uint32_t)(en_voice_piece(3) >= EN_S2_TAIKO) << 11);   /* (1.11: the kanun, the dhol or the harp) */
     if (parent_of(ui.view) >= 0) {               /* a sound or FM page: redrawn as its values move */
         for (i = 0; i < 4; i++)
             h = hash(h, (uint32_t)(proj.par[VIEW_KNOB[ui.view][i]] + 64));
