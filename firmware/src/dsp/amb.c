@@ -2017,8 +2017,8 @@ static void ks2_strike(pluck_t *v, int16_t *line)
 }
 
 /* (1.12) the left hand on the Koto's and the Shamisen's string: pushed down behind the bridge, the ringing note rises
- * (oshi) and wavers (yuri), always up from its pitch, and comes back as the hand lets go. A push takes ~0.25 s, a
- * whole tone or the scale's next note, as measured on a player's recording (the user's two examples, 22 Dec 2026).
+ * (oshi) and wavers (yuri), always up from its pitch, and comes back as the hand lets go. A push takes ~0.25 s, as
+ * measured on a player's recording (the user's two examples, 22 Dec 2026), a semitone at most (ko_push).
  * The voice's filter fields hold it, a string's unused: the bend now and halfway to it (semitones), where it's going,
  * the waver's depth now and to come, its phase, the delay it has taken off (samples), the seconds to the let-go (0:
  * held) */
@@ -2032,9 +2032,16 @@ static void ks2_strike(pluck_t *v, int16_t *line)
 #define KB_LET c2[3]
 #define KB_TAU 0.055f                            /* (each of the two smoothings, s) */
 #define KB_RATE 5.0f                             /* (the waver's, a second) */
+#ifdef EN_HOST
+float en_ko_to;                                  /* (the tests': the last push asked for, and its note) */
+int en_ko_n;
+#endif
 static void kb_set(int hand, int n, float to, float y, float let)   /* on the string sounding note n */
 {
     int i;
+#ifdef EN_HOST
+    en_ko_to = to, en_ko_n = n;
+#endif
     for (i = 0; i < NPL_KS; i++)
         if (pluck[i].on && SV_JP(pluck[i].voice) && pluck[i].hand == hand && pluck[i].note == n)
             pluck[i].KB_TO = to, pluck[i].KB_YTO = y, pluck[i].KB_LET = let;
@@ -2761,17 +2768,16 @@ static int en_turkish(void)
 #define TR_FROM 0.45f
 #define TR_FADE 0.82f
 #define TR_N 12
-/* (1.12) how far the left hand pushes note n: to the scale's next note, if a semitone or two up, else a whole tone */
+/* (1.12) how far the left hand pushes note n: a semitone, where the scale's next note is one up; else not at all (0),
+ * and the string only wavers. No whole tones: pressed that hard, near its bridge, the string can tip the bridge over (a
+ * koto player's review, 23 Dec 2026) */
 static float ko_push(int n)
 {
-    int i;
-    for (i = 1; i <= 2; i++) {
-        int k;
-        for (k = 0; k < nsteps; k++)
-            if ((steps[k] + par[P_ROOT] - n - i) % 12 == 0)
-                return (float)i;
-    }
-    return 2.0f;
+    int k;
+    for (k = 0; k < nsteps; k++)
+        if ((steps[k] + par[P_ROOT] - n - 1) % 12 == 0)
+            return 1.0f;
+    return 0.0f;
 }
 /* (1.12) the Koto's and the Shamisen's figures, what a player does between a tune's notes: the sweep (sararin: down
  * the strings from JF_TOP over the note, quick and light, onto it), the fall (kororin: three strings down onto the
@@ -2889,7 +2895,7 @@ static void tb_note(int n, int vel, int acc)
         tb_wait = (int32_t)(next * 1.1f) + 1;    /* (just past the next step: only if no note came on it) */
     } else if (SV_JP(sv_of(0, par[P_SVOICE]))) {
         /* (1.12) the Koto's and the Shamisen's: a note left ringing is bent by the left hand, an accented one pushed
-         * up and let back, another only wavering; and on the Koto an accent on the bar line has a low string struck
+         * up and let back (where ko_push has a semitone), another only wavering; and on the Koto an accent on the bar line has a low string struck
          * under it, the root's, left to ring while the melody goes on (as on the user's recording) */
         const float next = step_len * (par[P_SEQGRID] ? 1.0f : 2.0f) * (fxm >> EN_FX_HALF & 1u ? 2.0f : 1.0f);
         tb_n = (int8_t)n, tb_v = (uint8_t)acc, tb_left = 1, tb_kanun = 2;
@@ -2910,10 +2916,10 @@ static void tb_time(int32_t k)
     if (tb_wait > 0 && (tb_wait -= k) <= 0) {
         tb_wait = 0;
         if (tb_left && en_playing && tb_kanun == 2) {
-            const int push = tb_v && par[P_SVOICE] == EN_SV_KOTO;
+            const float to = tb_v && par[P_SVOICE] == EN_SV_KOTO ? ko_push(tb_n) : 0.0f;
             if (!tb_v && !jf_k && jf_dice(12) < 1)   /* (a softer one left ringing: now and then the fall onto it) */
                 jf_go(JF_FALL, 0, tb_n, 80, 0.0f);
-            kb_set(0, tb_n, push ? ko_push(tb_n) : 0.0f, push ? 0.0f : 0.35f, push ? 0.5f : 0.0f);
+            kb_set(0, tb_n, to, to > 0.0f ? 0.0f : 0.35f, to > 0.0f ? 0.5f : 0.0f);
             tb_left = 0;
         } else if (tb_left && en_playing) {
             pluck_voice(0, tb_n, tb_v, 0);
@@ -3443,7 +3449,7 @@ static int kt_n(void)
     return n < 24 ? 24 : n > 108 ? 108 : n;
 }
 /* (1.12) the chord is the low strings', left to ring: the keys' first octave. Over it a held key is the melody's: the
- * string pushed up by the left hand KO_PUSH s in (kb_set), wavering, until the key is let go; held past KF_FROM s, a
+ * string pushed up by the left hand KO_PUSH s in (kb_set; ko_push: a semitone or none), wavering, until the key is let go; held past KF_FROM s, a
  * figure on every beat, in turn (this one, the fall, the sweep, the rush: jf_go), as the Bouzouki's triplet: a full pick, then KF_N quick ones on the same string, two thirds
  * of a sixteenth apart, each KF_FADE of the one before, and the string pushed up under the last as it rings to the
  * next beat (as played on the user's second recording, 22 Dec 2026). The Shamisen the same on every key, its left
@@ -3462,8 +3468,9 @@ static int ko_koto(void) { return keys_l == 1 && par[P_SVOICE] == EN_SV_KOTO && 
 static int ko_melody(void) { return ko_jp() && !ko_koto(); }
 static void ko_hand(void)                        /* the left hand, on the key's string */
 {
-    const int n = kt_n(), koto = par[P_SVOICE] == EN_SV_KOTO;
-    kb_set(1, n, koto ? ko_push(n) : 0.0f, koto ? 0.25f : 0.5f, 0.0f);
+    const int n = kt_n();
+    const float to = par[P_SVOICE] == EN_SV_KOTO ? ko_push(n) : 0.0f;
+    kb_set(1, n, to, to > 0.0f ? 0.25f : 0.5f, 0.0f);
 }
 static void kt_start(int d, int midi_in, int note, int vel)
 {

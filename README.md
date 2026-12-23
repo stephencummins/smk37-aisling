@@ -131,7 +131,7 @@ Installing another firmware may lose what AISLING saved. AISLING uses no samples
 
 **Japanese music beside the Irish, Turkish and Punjabi: a koto, a shamisen and a taiko, two five-note scales, and the Engawa pack.**
 
-- **The Koto.** A new voice for the Sequence, the long Japanese zither. Tap a key for one string; hold a low one for a rolled chord that rings on, or a higher one to push the string up until it wavers. Keep holding and it plays the koto's own figures: fading repeats, falling strings, a long sweep.
+- **The Koto.** A new voice for the Sequence, the long Japanese zither. Tap a key for one string; hold a low one for a rolled chord that rings on, or a higher one to make the string waver, or bend up a semitone where the scale has one. Keep holding and it plays the koto's own figures: fading repeats, falling strings, a long sweep.
 - **The Shamisen.** The three-stringed lute, short and dry, with the slap of its big plectrum.
 - **The Taiko.** Sequence 2's festival drum: a deep *don* on the low keys, a dry *ka* on the rim on the top ones. **T. Matsuri** plays a festival beat every bar.
 - **Two five-note scales.** Miyako and Hirajoshi, on the Key page.

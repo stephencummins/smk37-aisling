@@ -2577,6 +2577,33 @@ static void test_koto_hand(void)
         }
 }
 
+/* (1.12) the Koto's left hand pushes a held string a semitone, onto the scale's next note, or not at all: in D
+ * Hirajoshi (D E F A Bb) E and A, the other three only wavering; in no mode more, and never off the scale */
+extern float en_ko_to;
+extern int en_ko_n;
+static void test_koto_push(void)
+{
+    static const uint8_t UP[5] = {0, 1, 0, 1, 0};
+    int k, n = 0;
+    for (k = 5; k < 15; k++) {
+        fresh();
+        shipped(0);
+        en_set(P_SEQ, 0);
+        en_set(P_SVOICE, EN_SV_KOTO);
+        en_set(P_ROOT, 2), en_set(P_MODE, MODE_HIRAJOSHI), en_pool(0x18Du);
+        en_keys(1);
+        run(0.3f);
+        en_ko_to = -1.0f;
+        en_lead_key(k, 1), run(0.6f);
+        CHECK(en_ko_to == (float)UP[k % 5], "test_koto_push: key %d (note %d) pushed %.2f, not %d", k, en_ko_n,
+              (double)en_ko_to, UP[k % 5]);
+        n += en_ko_to > 0.0f;
+        en_lead_key(k, 0), run(0.1f);
+        en_keys(0);
+    }
+    printf("  koto pushes: %d of 10 keys, a semitone each\n", n);
+}
+
 /* (1.11) the algoza: the Flute with the Dhol on Sequence 2 sounds its second whistle; with the Darbuka, or on the
  * Chanter with the Dhol, never. In bounds. */
 extern uint32_t en_algoza_n;
@@ -4665,6 +4692,7 @@ int main(void)
     test_tumbi_loop();
     test_koto();
     test_koto_hand();
+    test_koto_push();
     test_density_drift();
     {
         uint32_t ons;

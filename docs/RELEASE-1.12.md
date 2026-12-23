@@ -6,8 +6,8 @@ pack of eight pieces, Engawa. For the FM-1 and the SMK-37 Elite.
 ## New
 
 - **The Koto** (the Sequence, after the Tumbi): the long Japanese zither. On the keys a tap is one string. A key held in
-  the first octave is a rolled chord of four low strings that ring on, the last plucked softly by the left hand; a higher key held is one string pushed up to the
-  scale's next note, wavering until it is let go. Held for more than a second, it plays the koto's own figures: a pick
+  the first octave is a rolled chord of four low strings that ring on, the last plucked softly by the left hand; a higher key held is one string,
+  wavering until it is let go, and pushed up a semitone first where that is the scale's next note. Held for more than a second, it plays the koto's own figures: a pick
   and its fading repeats, three strings falling onto the note, a sweep down ten strings, one string struck faster and
   faster. Its pattern plays them too, every two bars or so.
 - **The Shamisen** (the Sequence, after the Koto): the three-stringed lute played with a big plectrum. Short and dry, with
