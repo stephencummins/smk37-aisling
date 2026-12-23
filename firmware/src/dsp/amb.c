@@ -2096,8 +2096,8 @@ static void br_strike(pluck_t *v, int darb)      /* (darb: 1 the Darbuka, its sk
         f *= 0.5f;
     while (f < lo)
         f *= 2.0f;
-    if (darb == 3)                               /* (no taiko is tuned to a key: 72 .. 94 Hz, the key only leaning on it) */
-        f = 72.0f + 0.4f * (f - lo);
+    if (darb == 3)                               /* (no taiko is tuned to a key: 49 .. 65 Hz, the key only leaning on it) */
+        f = 49.0f + 0.3f * (f - lo);
     v->dt = f * (1.0f / EN_SR);
     v->env = 1.0f;
     v->edec = 0.998867f;                         /* (exp(-1 / 20 ms)) */
@@ -2169,15 +2169,15 @@ static void br_stroke(pluck_t *v, float tight, int darb)
         } else {
             const float t = fm_clampf(tight, 0.0f, 1.0f);
             v->dt *= 1.0f + 0.3f * t;
-            v->ks_s = 0.1f;                      /* (a thick skin, tight as it goes: the pitch hardly falls) */
-            v->amp = a * 0.95f;
-            v->adec = 1.0f - (1.0f - v->adec) * (0.14f + 0.8f * t);   /* (open: the longest of the drums) */
-            v->edec = 0.9982f;                   /* (~13 ms: the stick on the hide) */
-            v->ks_g = a * (0.6f + 0.3f * t);
-            v->ks_a2 = 0.24f;                     /* (the next two modes) */
-            v->ks_x1 = 0.62f * (1.0f + 0.4f * t);     /* (the two above) */
-            v->ks_fb2 = 0.99985f;                   /* (~150 ms; the two above half that) */
-            svf_coefs(v->c1, fm_clampf((1.4f + 1.6f * t) * v->cut * fx_swm, 400.0f, 1000.0f), 1.6f);
+            v->ks_s = 0.22f;                     /* (a thick skin, tight as it goes: the pitch hardly falls) */
+            v->amp = a * 0.76f;
+            v->adec = 1.0f - (1.0f - v->adec) * (0.13f + 0.8f * t);   /* (open: the longest of the drums) */
+            v->edec = 0.9994f;                   /* (~38 ms: the thud, noise and so no pitch) */
+            v->ks_g = a * (1.0f + 0.16f * t);
+            v->ks_a2 = 0.6f;                     /* (the next two modes) */
+            v->ks_x1 = 1.15f * (1.0f + 0.4f * t);     /* (the two above: a taut hide's short tok, 260 and 390 Hz) */
+            v->ks_fb2 = 0.99958f;                   /* (~54 ms; the two above half that: longer rings like a kettle drum) */
+            svf_coefs(v->c1, 290.0f * (1.0f + 0.6f * t), 0.9f);
         }
         v->ks_fr = v->amp;                       /* (the strike's level, for the modes over the first) */
         v->ph2 = v->ph3 = v->ks_x2 = v->ks_fr2 = 0.0f;
@@ -7805,7 +7805,7 @@ static void render_taiko(pluck_t *v, uint32_t n, float g, float es, float rv)
     const float adec = v->adec, edec = v->edec, dt = v->dt, sg = v->ks_g * BR_SLAP, bg = g * BR_GAIN, gl = v->gl,
                 gr = v->gr, ar = v->dt2, bend = v->ks_s, mdec = v->ks_fb2, l = v->ks_fr,
                 mg = v->ks_a2 * l, hg = v->ks_x1 * l;
-    static const float R[4] = {1.59f, 2.14f, 2.92f, 4.06f};
+    static const float R[4] = {1.59f, 2.30f, 5.3f, 7.9f};
     float amp = v->amp, env = v->env, att = v->att, me = v->ks_fb, dk = v->ks_dk, y = 0.0f;
     float p[5] = {v->ph, v->ph2, v->ph3, v->ks_x2, v->ks_fr2};
     uint32_t rng = br_rng, j;
