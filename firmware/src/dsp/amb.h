@@ -243,8 +243,9 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 
 /* the voices: each layer's sounds (ALGORITHM on the layer's page) */
 #define EN_NCV 7                         /* (BERLIN) the Drone's voices: Organ, Strings, Horn, Saws, Glass, Choir */
-#define EN_NBV 10                        /* (the Lead's: Odyssey, Mini, Flute, Theremin, Synthi; AISLING appends
-                                         * Chanter, Fiddle, Voice; Saints & Sinners the Slide) */
+#define EN_NBV 11                        /* (the Lead's: Odyssey, Mini, Flute, Theremin, Synthi; AISLING appends
+                                         * Chanter, Fiddle, Voice; Saints & Sinners the Slide; 1.6 the Patch;
+                                         * 1.12 the Shakuhachi) */
 #define EN_NSV 9                        /* (BERLIN) the Sequence's voices: 2600, Moog, Synthi, Pulse, Glass, Harp
                                          * (Pluck), Bouzouki, Dulcimer */
 #define EN_NSK (EN_NSV + 3)             /* (1.11) the Sequence's knob: its voices, then the Tumbi (after the Patch, so
@@ -482,7 +483,7 @@ const char *en_chord_label(int root, int kind, int type, char *buf);   /* "Fm7",
                                                 * family's last voice; 4: the Chimes Atmosphere; 5: the Bar
                                                 * (P_BAR, a bar of nine); 6: the Turkish modes (Hicaz, Harm min, Rast,
                                                 * Ussak), the Darbuka and Just (P_JUST); 7: the Dhol and its chaal;
-                                                * 8: the Koto, the Taiko and its matsuri, the Japanese modes
+                                                * 8: the Koto, the Shakuhachi, the Taiko and its matsuri, the Japanese modes
                                                 * (Miyako, Hirajoshi) */
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);

@@ -1,5 +1,5 @@
 {
- "_note": "Made by an outsider to the music: corrections from Japanese musicians and listeners are welcome. Nobody's songs: every air here is new. The Koto and the Taiko are the firmware's own voices (1.12); the Flute stands in for the shakuhachi (low, sliding) and the shinobue (an octave up), the Tumbi and the Bouzouki for the shamisen, the Fiddle for the kokyu. Level 8.",
+ "_note": "Made by an outsider to the music: corrections from Japanese musicians and listeners are welcome. Nobody's songs: every air here is new. The Koto, the Taiko and the Shakuhachi are the firmware's own voices (1.12); the Shakuhachi plays the shinobue's part too (an octave up), the Tumbi and the Bouzouki for the shamisen, the Fiddle for the kokyu. Level 8.",
  "name": "Engawa",
  "version": 1,
  "needs": "1.12",
@@ -82,7 +82,7 @@
     "CQ0": "Minor",
     "CR1": "Bb",
     "CQ1": "Major",
-    "LVOICE": "Flute"
+    "LVOICE": "Shaku"
    }
   },
   {
@@ -164,7 +164,7 @@
     "CQ0": "Sus4",
     "CR1": "Ab",
     "CQ1": "Major",
-    "LVOICE": "Flute"
+    "LVOICE": "Shaku"
    }
   },
   {
@@ -232,7 +232,7 @@
     "CQ0": "Minor",
     "CR1": "F",
     "CQ1": "Major",
-    "LVOICE": "Flute",
+    "LVOICE": "Shaku",
     "NCHAR": "Chimes",
     "CRACKLE": 22
    }
@@ -319,7 +319,7 @@
     "CQ0": "Minor",
     "CR1": "C",
     "CQ1": "Major",
-    "LVOICE": "Flute"
+    "LVOICE": "Shaku"
    }
   },
   {
@@ -391,7 +391,7 @@
     "CQ0": "Sus4",
     "CR1": "F",
     "CQ1": "Major",
-    "LVOICE": "Flute",
+    "LVOICE": "Shaku",
     "NCHAR": "Rain",
     "CRACKLE": 30
    }
@@ -463,7 +463,7 @@
     "CQ0": "Sus4",
     "CR1": "Eb",
     "CQ1": "Major",
-    "LVOICE": "Flute"
+    "LVOICE": "Shaku"
    }
   },
   {
@@ -618,7 +618,7 @@
     "CQ0": "Minor",
     "CR1": "D",
     "CQ1": "Major",
-    "LVOICE": "Flute"
+    "LVOICE": "Shaku"
    }
   }
  ]

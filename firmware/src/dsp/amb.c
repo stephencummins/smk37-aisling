@@ -272,7 +272,7 @@ const char *const EN_CV_NAME[EN_NCV] = {"Organ", "Strings", "Pipes", "Harmonium"
                                                  * Drone's; the voices batch: Horn was Choir, its place kept; the formant
                                                  * Choir appended; AISLING: Pipes in Horn's place, Harmonium in Saws') */
 const char *const EN_BV_NAME[EN_NBV] = {"Odyssey", "Mini", "Flute", "Theremin", "Synthi", "Chanter", "Fiddle",
-                                        "Voice", "Slide", "Patch"};   /* (BERLIN: the Lead's; AISLING's appended, so the saves and
+                                        "Voice", "Slide", "Patch", "Shaku"};   /* (Shaku: the Shakuhachi, nine letters at most) (BERLIN: the Lead's; AISLING's appended, so the saves and
                                                      * NACHTFAHRT's pieces keep theirs) */
 const char *const EN_CQ_NAME[EN_NCQ] = {"Empty", "Major", "Minor", "Sus2", "Sus4", "Dim", "Aug"};
 const char *const EN_CX_NAME[EN_NCX] = {"Triad", "6", "7", "Maj7", "9", "11", "Add9"};
@@ -4720,7 +4720,8 @@ static void orn_plan(int dg, int dur)
         {40, 10, 20, 30, 0}, {40, 10, 20, 30, 0}, {50, 10, 35, 5, 0}, {0, 0, 0, 100, 0},
         {40, 10, 20, 30, 0}, {45, 15, 40, 0, 0},  {20, 5, 35, 40, 0}, {0, 0, 0, 60, 40},
         {0, 5, 0, 80, 15},                       /* (the Slide: slides, a turn now and then) */
-        {40, 10, 20, 30, 0}};                    /* (Patch: as the synths) */
+        {40, 10, 20, 30, 0},                     /* (Patch: as the synths) */
+        {50, 10, 35, 5, 0}};                     /* (the Shakuhachi: as the Flute) */
     const uint32_t r0 = seq_rand(&or_rng), r1 = seq_rand(&or_rng), r2 = seq_rand(&or_rng);
     const int lv = (unsigned)par[P_LVOICE] < EN_NBV ? par[P_LVOICE] : 0, nt = lead.note;
     const float note = (float)nt, u = (float)(r2 >> 8) * (1.0f / 16777216.0f), nl = (float)dur * step_len;
@@ -8544,13 +8545,18 @@ static void render_drone(uint32_t n)
 
 /* (AISLING) the new voices' levels, each heard as loud as the Flute on the same note (test_lead_voices_level), and
  * their colours */
-static const float LV_GAIN[5] = {0.507f, 0.638f, 1.55f, 0.86f, 1.0f};   /* the Chanter's, the Fiddle's, the Voice's, the
+static const float LV_GAIN[6] = {0.507f, 0.638f, 1.55f, 0.86f, 1.0f, 1.0f};   /* the Chanter's, the Fiddle's, the Voice's, the
                                                   * Slide's */
 #define FIDDLE_SOFT 0.30f                       /* (SESH) the Fiddle's top cut: 1 - exp(-2 pi 2500 / 44100) */
 #define LV_TRIM 0.031f                           /* (the Fiddle's: octaves a semitone over its middle, 66; a saw's low
                                                   * notes, many overtones in the ear's best octaves, heard ~6 dB over
                                                   * its high ones, where the Flute's sine is the other way) */
 #define LV_PATCH 9
+/* (1.12) the Shakuhachi, and up high the shinobue: after seven single notes of a player's, measured (UNSW). The second
+ * and third harmonics near the first's level, growing in as the note settles, a fourth and a fifth well under; a breathy
+ * start; from 20 .. 70 cents flat, up in ~0.3 s; the yuri late, in the tone more than the pitch */
+#define LV_SHAKU 10
+#define SH_REED 0.75f                            /* (its harmonics, low; fewer from note 74, few at 98) */
 #define LV_NOSE 0.5f                             /* (the Chanter's formant, over its reed) */
 static float lv_aw2(float f)                     /* (A-weighting's power at f, a product of ratios: f^8 overflows) */
 {
@@ -8609,6 +8615,12 @@ uint32_t en_algoza_n;                            /* (the tests: the samples the 
 float en_algoza_note;                            /* (the tests: the note it plays) */
 int en_lead_note(void) { return lead.note; }
 #endif
+static float sh_under(float vt, float n)         /* (the Shakuhachi's slide up into a note, in semitones under it, eased
+                                                  * in: no step off a glide) */
+{
+    return (0.35f + 0.5f * fm_clampf((84.0f - n) * (1.0f / 24.0f), 0.0f, 1.0f)) * fm_clampf(vt * 40.0f, 0.0f, 1.0f) *
+           fm_expf(-vt * 7.5f);
+}
 static void render_lead(uint32_t n)
 {
     const int lv = (unsigned)par[P_LVOICE] < EN_NBV ? par[P_LVOICE] : 0;
@@ -8621,7 +8633,7 @@ static void render_lead(uint32_t n)
                 rel = lv == 5 ? 0.0009f : 0.00008f;   /* (~300 ms out; the Chanter stopped in ~25 ms) */
     uint32_t j;
     float dt = 0.0f, h2 = 0.0f, h3 = 0.0f, br = 0.0f, ck = 0.0f, stop = 1.0f, trim = 1.0f, vdg = 0.0f, pd = 0.0f,
-          rc[3][3] = {{0.0f}}, tg = orn.n ? orn.tg : (float)lead.note, gk = orn.n ? orn.gk : ld_gk;
+          h4 = 0.0f, h5 = 0.0f, jn = 1.0f, rc[3][3] = {{0.0f}}, tg = orn.n ? orn.tg : (float)lead.note, gk = orn.n ? orn.gk : ld_gk;
     if (!lead.on && lead.env < 1e-5f) {
         en_bass_level = 0.0f;                    /* (the meter, at rest) */
         return;
@@ -8668,7 +8680,8 @@ static void render_lead(uint32_t n)
         if (!(j & 15u)) {                        /* the glide, the vibrato, the filter: every 16 */
             const float vd = vib * fm_clampf((lead.vt - 0.4f) * 2.5f, 0.0f, 1.0f),
                         f = mtof(lead.cur + vd * sine(lead.vph) - (lv == 8 ? 2.0f * lead.fenv * lead.fenv : 0.0f) -
-                                 (ld_key >= 0 && ld_bend ? ld_bend_at(lead.vt) : 0.0f));
+                                 (ld_key >= 0 && ld_bend ? ld_bend_at(lead.vt) : 0.0f) -
+                                 (lv == LV_SHAKU ? sh_under(lead.vt, lead.cur) : 0.0f));
 #ifdef EN_HOST
             en_bend_now = ld_key >= 0 && ld_bend ? ld_bend_at(lead.vt) : 0.0f;
 #endif
@@ -8711,6 +8724,19 @@ static void render_lead(uint32_t n)
                 h2 = (0.08f + 0.14f * reg) * tb + 0.3f * ch;
                 h3 = (0.02f + 0.06f * reg) * tb + 0.1f * ch;
                 br = 0.5f + 0.4f * reg + 4.0f * ch;
+                svf_coefs(lead.c1, f * 2.0f * tb, 1.0f);
+            } else if (lv == LV_SHAKU) {
+                const float rs = fm_clampf((98.0f - lead.cur) * (1.0f / 24.0f), 0.0f, 1.0f),
+                            yu = fm_clampf((lead.vt - 0.6f) * 1.2f, 0.0f, 1.0f) * sine(lead.vph),
+                            m = (0.4f + 0.6f * fm_clampf(lead.vt * 1.8f, 0.0f, 1.0f)) * (1.0f + 0.3f * yu) * tb,
+                            ch = lead.fenv * lead.fenv;
+                h2 = (0.30f + SH_REED * rs) * m + 0.2f * ch;
+                h3 = (0.08f + 0.6f * SH_REED * rs) * m;
+                h4 = (0.02f + 0.16f * SH_REED * rs) * m;
+                h5 = 0.07f * SH_REED * rs * m;
+                br = 0.45f + 0.25f * rs + 5.0f * ch + 0.5f * lead.fenv;
+                jn = 1.02f / fm_sqrtf(1.0f + h2 * h2 + h3 * h3 + h4 * h4) *   /* (as loud, however many; and low, where */
+                     (lead.cur < 74.0f ? fm_expf((lead.cur - 74.0f) * 0.0184f) : 1.0f);   /* the ear hears them more than the first) */
                 svf_coefs(lead.c1, f * 2.0f * tb, 1.0f);
             }
             ck = lead.fenv * lead.fenv;          /* (AISLING: ~12 ms, the new voices' starts) */
@@ -8768,6 +8794,11 @@ static void render_lead(uint32_t n)
                                                   * click, the glass on the string after it */
             x = 0.7f * blep_saw(lead.ph, dt) + 0.5f * blep_pulse(lead.ph, dt, 0.18f) + (0.015f + 0.5f * ck) * lv_noise();
             break;
+        case LV_SHAKU:                           /* (its breath as the Flute's) */
+            svf_lp(lead.c1, lead.s1, frand() - 0.5f, &bp);
+            x = jn * (sine(lead.ph) + h2 * sine(2.0f * lead.ph) + h3 * sine(3.0f * lead.ph) + br * bp +
+                      h4 * sine(4.0f * lead.ph) + h5 * sine(5.0f * lead.ph));
+            break;
         case LV_PATCH:
             x = pt_mix(p, lead.ph, lead.ph2, lead.ph3, dt, fm_minf(dt * p->ratio, 0.45f), pd, p->nz * (0.15f + ck));
             break;
@@ -8791,7 +8822,7 @@ static void render_lead(uint32_t n)
             if (lead.ph3 >= 1.0f)
                 lead.ph3 -= 1.0f;
         }
-        if (lv != 2 && lv != 3 && lv != 7) {
+        if (lv != 2 && lv != 3 && lv != 7 && lv != LV_SHAKU) {
             x = svf_lp(lead.c1, lead.s1, x, &bp);
             x = svf_lp(lead.c2, lead.s2, x, &bp);
         }

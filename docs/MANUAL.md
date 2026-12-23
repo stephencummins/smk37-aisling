@@ -313,11 +313,12 @@ phaser sweeps it slowly (**Phaser**). The chord walks from degree to degree ever
 (the Aisling page), or follows the eight slots of the Chords page.
 
 **The Lead** (LFO; channel 3) is one voice, gliding: **Odyssey**, **Mini**, **Flute**, **Theremin**, **Synthi**,
-**Chanter**, **Fiddle**, **Voice**. The **Flute** is a soft tone with a little of its second and third harmonics,
+**Chanter**, **Fiddle**, **Voice**, **Slide**, **Patch**, **Shaku**. The **Flute** is a soft tone with a little of its second and third harmonics,
 breath, and a chiff as each note starts; the **Chanter** a nasal reed, bright as each note starts, each note stopped
 and opened again, and let go short; the **Fiddle** a bowed string through its body, the bow's hiss loudest as each
 note starts; the **Voice** a singer's, its vowel easing from note to note (Tone opens it), its resonances climbing
-with the high notes, as a soprano's do. The four are matched in loudness. Skellig, Aran, Carolan, Connemara and Tir na nOg play the Flute, Burren the Fiddle, Blasket and Samhain
+with the high notes, as a soprano's do; **Shaku** the shakuhachi, the Japanese bamboo flute,
+each note slid up into, breathy as it starts, its tone filling out and then wavering as it is held. They are matched in loudness. Skellig, Aran, Carolan, Connemara and Tir na nOg play the Flute, Burren the Fiddle, Blasket and Samhain
 the Voice; the Chanter is there to choose.
 
 Its notes are ornamented, as trad players do. **Ornament** (0–100) is the chance that a note an eighth or longer
@@ -808,7 +809,7 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   own line rests but a hand can still play, so anyone at the table can take a solo. None of the four is saved.
 - **In, the instrument (for playing along):** on any channel, CC 88 sets the Lead's voice, 89 the Sequence's, 90
   Sequence 2's and 92 the Drone's, by its place on the layer's ALGORITHM, counting from 0: the Lead 0 Odyssey,
-  1 Mini, 2 Flute, 3 Theremin, 4 Synthi, 5 Chanter, 6 Fiddle, 7 Voice, 8 Slide, 9 Patch; the Sequence 0 2600,
+  1 Mini, 2 Flute, 3 Theremin, 4 Synthi, 5 Chanter, 6 Fiddle, 7 Voice, 8 Slide, 9 Patch, 10 Shaku; the Sequence 0 2600,
   1 Moog, 2 Synthi, 3 Pulse, 4 Glass, 5 Harp, 6 Bouzouki, 7 Dulcimer, 8 Patch, 9 Tumbi, 10 Koto, 11 Shamisen; Sequence 2 0 2600, 1 Moog, 2 Synthi,
   3 Pulse, 4 Glass, 5 Sub, 6 Harp, 7 Bouzouki, 8 Dulcimer, 9 Bodhran, 10 Patch, 11 Bodh Reel, 12 Bodh Jig, 13 Darbuka, 14 D. Düyek, 15 D. Sofyan, 16 Dhol, 17 Dh. Chaal, 18 Taiko, 19 T. Matsuri; the
   Drone 0 Organ, 1 Strings,

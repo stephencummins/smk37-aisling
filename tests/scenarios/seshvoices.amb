@@ -13,10 +13,14 @@ expect voice3 1
 midi B0 58 06
 wait 50
 expect voice2 6
-# out of range (the Lead's ten voices: 0 .. 9): ignored, on any channel
-midi B5 58 0A
+# the Shakuhachi (10), the last
+midi B0 58 0A
 wait 50
-expect voice2 6
+expect voice2 10
+# out of range (the Lead's eleven voices: 0 .. 10): ignored, on any channel
+midi B5 58 0B
+wait 50
+expect voice2 10
 # 127: the piece's own again
 midi B0 58 7F
 wait 50

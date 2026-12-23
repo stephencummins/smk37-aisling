@@ -3021,6 +3021,8 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: drone voice 6 %s (Patch)", t);
             en_param_text(P_LVOICE, 9, t);
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
+            en_param_text(P_LVOICE, 10, t);
+            CHECK(!strcmp(t, "Shaku"), "test_voices_listed: lead voice 10 %s (Shaku)", t);
             CHECK(en_param_info(P_SVOICE)->hi == EN_SV_SHAM && en_param_info(P_S2VOICE)->hi == 19,   /* (SESH: the two grooves
                                                   * after Sequence 2's Patch; then the Darbuka and its two; the
                                                   * Dhol and its chaal) */
@@ -3046,8 +3048,8 @@ int main(void)
                 CHECK(!strcmp(t, L[i]), "test_voices_listed: lead voice %d %s (%s)", 4 + i, t, L[i]);
             }
             en_param_text(P_LVOICE, 2, t);
-            CHECK(!strcmp(t, "Flute") && en_param_info(P_LVOICE)->hi == 9,
-                  "test_voices_listed: lead voice 2 %s (Flute, kept), hi %d (9)", t, en_param_info(P_LVOICE)->hi);
+            CHECK(!strcmp(t, "Flute") && en_param_info(P_LVOICE)->hi == 10,
+                  "test_voices_listed: lead voice 2 %s (Flute, kept), hi %d (10)", t, en_param_info(P_LVOICE)->hi);
         }
         en_param_text(P_CATT, 40, t);
         CHECK(!strcmp(t, "40"), "attack 40, unsigned: %s", t);
@@ -4324,15 +4326,16 @@ int main(void)
     {
         static float x[2 * 44100];
         static const int OCT[7] = {-1, -1, 0, 0, 1, 1, 1}, DEG[7] = {0, 4, 0, 4, 0, 4, 7};
-        static const int PC[5] = {1, 2, 4, 5, 6}, PV[5] = {6, 5, 7, 7, 6};
-        static const char *const VN[9] = {"", "", "Flute", "", "", "Chanter", "Fiddle", "Voice", "Slide"};
-        static const char *const PN[5] = {"Burren", "Aran", "Blasket", "Samhain", "Connemara"};
-        double lv[7][5], a[2];
+        static const int PC[6] = {1, 2, 4, 5, 6, 1}, PV[6] = {6, 5, 7, 7, 6, 10};
+        static const char *const VN[11] = {"", "", "Flute", "", "", "Chanter", "Fiddle", "Voice", "Slide",
+                                           "Patch", "Shaku"};
+        static const char *const PN[6] = {"Burren", "Aran", "Blasket", "Samhain", "Connemara", "Burren"};
+        double lv[7][6], a[2];
         int k, v, w, n, nt[7];
         for (k = 0; k < 7; k++)
-            for (w = 0; w < 5; w++)              /* (Saints & Sinners: the Slide, the fifth) */
+            for (w = 0; w < 6; w++)              /* (Saints & Sinners: the Slide, the fifth; the Shakuhachi) */
                 for (v = !w; v < 2; v++) {      /* (v 0, the pitch: the new voices'; 1, the level: the Flute's too) */
-                    const int vv = w ? 4 + w : 2;
+                    const int vv = w == 5 ? 10 : w ? 4 + w : 2;
                     float f, p, c;
                     at_solo(-1, 0, 0, 1);
                     en_set(P_LEAD, en_param_info(P_LEAD)->def);
@@ -4366,13 +4369,13 @@ int main(void)
                     en_lead_key(DEG[k], 0);
                 }
         for (k = 0; k < 6; k++) {
-            printf("  lead: note %d held: Flute %.1f dB(A), Chanter %+.1f, Fiddle %+.1f, Voice %+.1f, Slide %+.1f\n", nt[k], lv[k][0], lv[k][1] - lv[k][0], lv[k][2] - lv[k][0],
-                   lv[k][3] - lv[k][0], lv[k][4] - lv[k][0]);
-            for (w = 1; w < 5; w++)
+            printf("  lead: note %d held: Flute %.1f dB(A), Chanter %+.1f, Fiddle %+.1f, Voice %+.1f, Slide %+.1f, Shakuhachi %+.1f\n", nt[k], lv[k][0], lv[k][1] - lv[k][0], lv[k][2] - lv[k][0],
+                   lv[k][3] - lv[k][0], lv[k][4] - lv[k][0], lv[k][5] - lv[k][0]);
+            for (w = 1; w < 6; w++)
                 CHECK(fabs(lv[k][w] - lv[k][0]) < 2.0, "test_lead_voices_level: note %d %s %.1f dB(A), the Flute %.1f",
-                      nt[k], VN[4 + w], lv[k][w], lv[k][0]);
+                      nt[k], VN[w == 5 ? 10 : 4 + w], lv[k][w], lv[k][0]);
         }
-        for (k = 0; k < 5; k++) {
+        for (k = 0; k < 6; k++) {
             for (v = 0; v < 2; v++) {            /* (iii) */
                 int16_t pp[P_NPARAMS];
                 uint16_t pl;
