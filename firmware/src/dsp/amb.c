@@ -2148,7 +2148,12 @@ static void db_metal(pluck_t *v, float shell, float ring, float modes, float hol
  * short, no skin; BR_SWISH's the same, lighter. A Japanese listener heard the first one as a rock band's kick drum
  * (December 2026). A recorded taiko group has the skin near 75 Hz with overtones and the stick from 120 to 600 Hz; let
  * ring, those sounded like a kettle drum. So, by ear: the skin lower, 49 Hz and up, long; a thud of noise; a taut
- * hide's tok, gone in some 60 ms. Its own loop (render_taiko): five modes, not harmonics, the higher the shorter */
+ * hide's tok, gone in some 60 ms. Its own loop (render_taiko): five modes, not harmonics, the higher the shorter; the
+ * first one twice, TK_SKIN2 apart and TK_SKIN2_G as loud, for the skin on the far end: two skins on one body split the
+ * lowest tone (8.6 % on a measured drum: Suzuki & Hwang, 2008), and the boom throbs slowly */
+#define TK_SKIN2 1.086f
+#define TK_SKIN2_G 0.5f
+#define TK_SKINS_G 0.75f                         /* (the pair's level, for the one's) */
 #define TK_WOOD (1050.0f / EN_SR)                /* (the rim's own pitch, whatever the key) */
 static void br_stroke(pluck_t *v, float tight, int darb)
 {
@@ -7798,7 +7803,8 @@ static void render_bodhran(pluck_t *v, uint32_t n, float g, float es, float rv)
     }
 }
 
-/* (1.12) the Taiko's n samples (br_stroke): the skin's five modes, the first on amp (Decay's), two on me, two on me
+/* (1.12) the Taiko's n samples (br_stroke): the skin's five modes, the first on amp (Decay's) with the far skin's
+ * beside it (its phase in ks_a1, which br_strike clears), two on me, two on me
  * squared; the stick, the noise through the band-pass, env cubed */
 static void render_taiko(pluck_t *v, uint32_t n, float g, float es, float rv)
 {
@@ -7806,7 +7812,7 @@ static void render_taiko(pluck_t *v, uint32_t n, float g, float es, float rv)
                 gr = v->gr, ar = v->dt2, bend = v->ks_s, mdec = v->ks_fb2, l = v->ks_fr,
                 mg = v->ks_a2 * l, hg = v->ks_x1 * l;
     static const float R[4] = {1.59f, 2.30f, 5.3f, 7.9f};
-    float amp = v->amp, env = v->env, att = v->att, me = v->ks_fb, dk = v->ks_dk, y = 0.0f;
+    float amp = v->amp, env = v->env, att = v->att, me = v->ks_fb, dk = v->ks_dk, q = v->ks_a1, y = 0.0f;
     float p[5] = {v->ph, v->ph2, v->ph3, v->ks_x2, v->ks_fr2};
     uint32_t rng = br_rng, j;
     int i;
@@ -7815,13 +7821,16 @@ static void render_taiko(pluck_t *v, uint32_t n, float g, float es, float rv)
         float bp;
         rng = rng * 1664525u + 1013904223u;
         (void)svf_lp(v->c1, v->s1, (float)(int32_t)rng * (1.0f / 2147483648.0f), &bp);
-        y = amp * sine(p[0]) + sg * e2 * env * bp + me * (mg * (sine(p[1]) + 0.9f * sine(p[2])) + hg * me * (sine(p[3]) + sine(p[4])));
+        y = amp * TK_SKINS_G * (sine(p[0]) + TK_SKIN2_G * sine(q)) + sg * e2 * env * bp + me * (mg * (sine(p[1]) + 0.9f * sine(p[2])) + hg * me * (sine(p[3]) + sine(p[4])));
         y = y * bg * att + dk;
         dk *= 0.98f;
 #ifdef EN_HOST
         if (!j && v->tk && fm_fabsf(y - v->ks_dk) > en_pl_steal)
             en_pl_steal = fm_fabsf(y - v->ks_dk);
 #endif
+        q += d * TK_SKIN2;
+        if (q >= 1.0f)
+            q -= 1.0f;
         p[0] += d;
         for (i = 0; i < 4; i++)
             p[i + 1] += d * R[i];
@@ -7838,7 +7847,7 @@ static void render_taiko(pluck_t *v, uint32_t n, float g, float es, float rv)
         att += (1.0f - att) * ar;
     }
     br_rng = rng;
-    v->amp = amp, v->att = att, v->ks_fb = me, v->last = y;
+    v->amp = amp, v->att = att, v->ks_fb = me, v->ks_a1 = q, v->last = y;
     v->ph = p[0], v->ph2 = p[1], v->ph3 = p[2], v->ks_x2 = p[3], v->ks_fr2 = p[4];
     v->env = env < 1e-6f ? 0.0f : env;
     v->ks_dk = fm_fabsf(dk) < 1e-6f ? 0.0f : dk, v->tk = 0;
