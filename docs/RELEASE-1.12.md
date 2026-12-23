@@ -15,7 +15,7 @@ pack of eight pieces, Engawa. For the FM-1 and the SMK-37 Elite.
 - **The Taiko** (Sequence 2, after the Dhol): the festival drum, a deep round *don* on the low keys and a dry *ka* on the
   rim on the top ones. **T. Matsuri** plays a festival beat every bar, of a general kind rather than any one festival's.
 - **Two five-note scales** on the Key page: **Miyako** (C Db F G Ab) and **Hirajoshi** (C D Eb G Ab).
-- **The Engawa pack**: eight pieces through a year, Asagiri, Hanami, Furin, Matsuri, Yudachi, Tsukimi, Kitakaze and Yuki.
+- **The Engawa pack**: eight pieces through a year, Asagiri, Hanami, Fūrin, Matsuri, Yūdachi, Tsukimi, Kitakaze and Yuki.
   Every tune is new. The Flute stands in for the bamboo flutes and the Fiddle for the bowed kokyu. It needs 1.12; an
   older AISLING refuses it.
 - **A new Packs page**: a crate of records to flick through, each pack in its own colours and frame, with a picture for
