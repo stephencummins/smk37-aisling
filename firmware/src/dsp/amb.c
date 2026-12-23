@@ -2145,10 +2145,10 @@ static void db_metal(pluck_t *v, float shell, float ring, float modes, float hol
  * ring and a bright crack; BR_SWISH's its ka, the other hand's lighter, drier tek */
 /* (1.12) the Taiko's, a barrel drum of one hollowed trunk with a thick cowhide tacked on each end, played with two
  * heavy sticks: the tones its don, the middle of the skin; BR_EDGE's place its ka, a stick on the rim: wood on wood,
- * short, no skin; BR_SWISH's the same, lighter. Measured from a recorded taiko group (December 2026: a Japanese
- * listener had heard a rock band's kick drum): the skin at 72 .. 80 Hz and hardly falling, only about six tenths of the
- * sound; the rest its overtones, from 120 to 600 Hz, and the stick on the hide; 20 dB down after a quarter to four
- * tenths of a second. So its own loop (render_taiko): five of a skin's modes, not harmonics, the higher the shorter */
+ * short, no skin; BR_SWISH's the same, lighter. A Japanese listener heard the first one as a rock band's kick drum
+ * (December 2026). A recorded taiko group has the skin near 75 Hz with overtones and the stick from 120 to 600 Hz; let
+ * ring, those sounded like a kettle drum. So, by ear: the skin lower, 49 Hz and up, long; a thud of noise; a taut
+ * hide's tok, gone in some 60 ms. Its own loop (render_taiko): five modes, not harmonics, the higher the shorter */
 #define TK_WOOD (1050.0f / EN_SR)                /* (the rim's own pitch, whatever the key) */
 static void br_stroke(pluck_t *v, float tight, int darb)
 {
