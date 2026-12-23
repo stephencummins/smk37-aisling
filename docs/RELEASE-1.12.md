@@ -30,6 +30,11 @@ pack of eight pieces, Engawa. For the FM-1 and the SMK-37 Elite.
 At SESH there is a new room for it, [the Japanese pavilion](https://sesh.stephen8n.com/?room=japanese), and every room has
 Play, Stop and Record. That is on the web page, not in the firmware.
 
+## With thanks
+
+To **Hiromi Ienaga**, koto player and pupil of **Masawamichi Hisamatsu**, who listened to Engawa before its release and
+explained what to put right.
+
 ## Corrections welcome
 
 Engawa was made by an outsider to the music, from listening and reading. Corrections from Japanese musicians and
