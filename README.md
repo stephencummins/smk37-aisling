@@ -2,7 +2,7 @@
 
 <img src="docs/card-smk37.png" width="240" height="240" alt="AISLING on the SMK-37: a gold 8-bit harp on green, with 37">
 
-**[Download 1.11.1](https://github.com/stephencummins/smk37-aisling/releases/latest)** ·
+**[Download 1.12](https://github.com/stephencummins/smk37-aisling/releases/latest)** ·
 **[Installing](docs/SMK37.md#11-installing-and-going-back)** ·
 **[Controls](https://aisling.stephen8n.com/smk37/controls/)** ·
 **[Manual](https://aisling.stephen8n.com/smk37/manual/)** ·
@@ -22,7 +22,7 @@ held, and its 4 faders set the mix.
 
 It is for the **SMK-37 Elite** only: not the SMK-37 Pro, and not the MKE-P37.
 
-**Status: 1.11.1.** It is 1.11 with the kanun's tremolo under a held key and a hand on a Sequence in front of its pattern ([the notes](docs/RELEASE-1.11.1.md)). 1.11 is the FM-1's 1.11 on the Elite: three traditions, AISLING's Irish music now with Turkish and Punjabi. Turkish music, with the Darbuka (Sequence 2's goblet drum, its Düyek and Sofyan grooves, and a kanun on the screen in the harp's place), four Turkish modes (Hicaz, the harmonic minor, and Rast and Uşşak tuned as the makams are), a bar of nine and just intonation on a new Bar & Just page (HOME a third time), rolls on a held drum key, ş and ü on the screen, and the Bosphorus pack of eight pieces, which needs 1.11. Punjabi music, with the Dhol (Sequence 2's barrel drum, playing bhangra's swung chaal, and a dhol on the screen), the Tumbi (a bright one-string voice for the Sequence, picking its notes three times), Lead in 0 (the tune from the first bar), and the Mela pack of eight pieces, which needs 1.11; it was made by an outsider to the music, and corrections are very welcome. Saved pieces from 1.10 come forward as they were. Thanks to the Turkish musicians and listeners who checked it: kingstannis, and hrs and their musician friend. Under it is 1.10. 1.10 is 1.9.1 with the Elite as a session's mixer: when it leads at SESH its four faders are the other musicians' volumes and K1 is its own, each one a pint on the page; and the quilt comes up after twenty seconds untouched, where it was ten. It was installed on one Elite on 18 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_3531100`. Under it is 1.9.1, the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_353191`. Under it is 1.9: SESH, devices that play together as a session band from [the SESH page](https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
+**Status: 1.12.** It is the FM-1's 1.12 on the Elite: Japanese music beside the Irish, Turkish and Punjabi, with the Koto and the Shamisen (the Sequence's voices), the Taiko (Sequence 2's festival drum, with its matsuri beat), two five-note scales, Miyako and Hirajoshi, and the Engawa pack of eight pieces, which needs 1.12 ([the notes](docs/RELEASE-1.12.md)). A test build of it was installed on one Elite with the Engawa pack on 23 December 2026, and played with no dropouts. Under it is 1.11.1: 1.11 with the kanun's tremolo under a held key and a hand on a Sequence in front of its pattern ([the notes](docs/RELEASE-1.11.1.md)). 1.11 is the FM-1's 1.11 on the Elite: three traditions, AISLING's Irish music now with Turkish and Punjabi. Turkish music, with the Darbuka (Sequence 2's goblet drum, its Düyek and Sofyan grooves, and a kanun on the screen in the harp's place), four Turkish modes (Hicaz, the harmonic minor, and Rast and Uşşak tuned as the makams are), a bar of nine and just intonation on a new Bar & Just page (HOME a third time), rolls on a held drum key, ş and ü on the screen, and the Bosphorus pack of eight pieces, which needs 1.11. Punjabi music, with the Dhol (Sequence 2's barrel drum, playing bhangra's swung chaal, and a dhol on the screen), the Tumbi (a bright one-string voice for the Sequence, picking its notes three times), Lead in 0 (the tune from the first bar), and the Mela pack of eight pieces, which needs 1.11; it was made by an outsider to the music, and corrections are very welcome. Saved pieces from 1.10 come forward as they were. Thanks to the Turkish musicians and listeners who checked it: kingstannis, and hrs and their musician friend. Under it is 1.10. 1.10 is 1.9.1 with the Elite as a session's mixer: when it leads at SESH its four faders are the other musicians' volumes and K1 is its own, each one a pint on the page; and the quilt comes up after twenty seconds untouched, where it was ten. It was installed on one Elite on 18 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_3531100`. Under it is 1.9.1, the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_353191`. Under it is 1.9: SESH, devices that play together as a session band from [the SESH page](https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
 
 1.8.2 is the FM-1's 1.8.2 look on the Elite's screen: the main screen drawn around a harp whose five strings are the layers' meters, torcs for the knobs, a triskele before every page's name, purple for Sequence 2 and a more Celtic quilt. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at. Its identity was `SMK-37 Elite_353182`. Under it is 1.8.1:
 
@@ -38,9 +38,9 @@ AISLING's web installer hasn't been tried on an Elite yet, so install from a com
 
 1. **First, a backup of the whole flash** ([section 11](docs/SMK37.md#11-installing-and-going-back)). It holds that
    unit's velocity calibration and its stock presets, and nothing else can bring those back.
-2. `python3 tools/fm1_install.py aisling-smk37-elite-1.11.1.fwsc --port "SMK-37 Elite"`, with the package from the
-   [release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.11.1). Its identity is
-   `SMK-37 Elite_3531100`; the installers refuse a package made for the other model.
+2. `python3 tools/fm1_install.py aisling-smk37-elite-1.12.fwsc --port "SMK-37 Elite"`, with the package from the
+   [release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.12). Its identity is
+   `SMK-37 Elite_3531120`; the installers refuse a package made for the other model.
 
 **Going back:** the same command with M-VAVE's own `SMK-37 Elite_016.fwsc`. The Elite then runs V016 again.
 
@@ -57,6 +57,8 @@ says about AISLING itself holds on the Elite; [docs/SMK37.md](docs/SMK37.md) has
 
 # AISLING for the M-VAVE FM-1
 
+<img src="docs/card.png" width="240" height="240" alt="AISLING: a gold 8-bit harp on green">
+
 **[Install](https://aisling.stephen8n.com/install/)** (Chrome or Edge on a computer, the FM-1 on USB;
 Android and Chromebooks not tried yet) · **[Try it in the browser](https://aisling.stephen8n.com/emu/)** ·
 **[Manual](https://aisling.stephen8n.com/manual/)** ·
@@ -65,8 +67,6 @@ Android and Chromebooks not tried yet) · **[Try it in the browser](https://aisl
 **[Website](https://aisling.stephen8n.com/)**
 
 By CU_STE · [www.stephen8n.com](https://www.stephen8n.com)
-
-The same source also builds for the M-VAVE SMK-37 Elite, and runs on one: see [docs/SMK37.md](docs/SMK37.md).
 
 ## What?
 
@@ -93,9 +93,9 @@ remembers and answers) and changes what it plays:
 - **eight pieces** named for places in the west and for a harper;
 - three of the black keys' effects named in Irish: **Ceo** (KYOH, fog), **Macalla** (MOCK-al-a, an echo) and
   **Fras** (FRASS, a burst of rain);
-- a green triskele on the launch screen and the main page.
+- a harp on the main screen and the launch screen, its strings the layers' meters, and a green triskele before each page's name.
 
-**Status: 1.8** (see [the releases](https://github.com/stephencummins/fm1-aisling/releases)).
+**Status: 1.12** (a koto, a shamisen, a taiko and the Engawa pack: [the notes](docs/RELEASE-1.12.md); see [the releases](https://github.com/stephencummins/fm1-aisling/releases)).
 It runs on the FM-1, installed from the [web installer](https://aisling.stephen8n.com/install/), and
 in the [browser emulator](https://aisling.stephen8n.com/emu/), from the same code.
 
@@ -127,10 +127,99 @@ AMB-1. It doesn't read what they saved (it starts with its own eight recipes), a
 after you change something, replaces theirs; they ignore AISLING's in the same way and replace it when they save.
 Installing another firmware may lose what AISLING saved. AISLING uses no samples.
 
+## What's new in 1.12
+
+**Japanese music beside the Irish, Turkish and Punjabi: a koto, a shamisen and a taiko, two five-note scales, and the Engawa pack.**
+
+- **The Koto.** A new voice for the Sequence, the long Japanese zither. Tap a key for one string; hold a low one for a rolled chord that rings on, or a higher one to push the string up until it wavers. Keep holding and it plays the koto's own figures: fading repeats, falling strings, a long sweep.
+- **The Shamisen.** The three-stringed lute, short and dry, with the slap of its big plectrum.
+- **The Taiko.** Sequence 2's festival drum: a deep *don* on the low keys, a dry *ka* on the rim on the top ones. **T. Matsuri** plays a festival beat every bar.
+- **Two five-note scales.** Miyako and Hirajoshi, on the Key page.
+- **The Engawa pack.** Eight pieces through a year, from morning mist (Asagiri) to snow at night (Yuki), on the [Packs page](https://aisling.stephen8n.com/packs/). It needs 1.12.
+- **A crate of records.** The Packs page has a new look: flick through the packs like records, each in its own colours, with a picture for every piece.
+
+Your saved pieces and your pack stay. [SESH](https://sesh.stephen8n.com/?room=japanese) has a Japanese pavilion for it, and Play, Stop and Record in every room. Engawa was made by an outsider to the music: corrections from Japanese musicians and listeners are very welcome. [The notes](docs/RELEASE-1.12.md).
+
+## What's new in 1.11.1
+
+**The kanun better to play by hand at a session.**
+
+- **A key held on the kanun trembles.** In a Turkish piece, a key held on the Dulcimer (the kanun's stand-in) is picked again and again, about thirteen times a second, as a kanun player's fingers do on a long note, until it is let go. A quick tap is one pick. With the keys on a Sequence, as the SESH page sets them.
+- **A hand on the Sequence is in front of its pattern.** Notes played on the keys are about 4 dB louder than the pattern on the same voice, so a lead that is its own instrument at a session (the harp, the tumbi, the kanun) is heard over its own accompaniment.
+
+Nothing saved changes. Tried on an SMK-37 Elite leading a session in SESH's tea house on 21 December 2026; [the notes](docs/RELEASE-1.11.1.md).
+
+## What's new in 1.11
+
+**Three traditions: AISLING's Irish music, now with Turkish and Punjabi. A darbuka and the makams, a dhol and a tumbi, a bar of nine, and two new packs, Bosphorus and Mela.**
+
+- **The Darbuka.** Sequence 2's new drum, the goblet drum of Turkish pop: a round *dum*, a bright *tek* at the rim and a light *ka*, with the thin metal ring of a real one. It plays the Düyek and Sofyan grooves (D. Düyek, D. Sofyan on the knob), and when it plays, a kanun stands on the screen in the harp's place.
+- **Four Turkish modes.** Hicaz, the harmonic minor, and Rast and Uşşak tuned as the makams are (from the Turkish 53-comma system: Rast's third and seventh a little low, Uşşak's second well under the piano's). Hicaz is tuned only slightly, so its chords stay sweet.
+- **A bar of nine.** HOME a third time opens a new page, Bar & Just. Bar: 4/4 as before, a slip jig (nine in threes) or Aksak, the Turkish limping bar (two, two, two and three), with the Darbuka's own aksak.
+- **Just intonation.** On the same page, Just tunes every note to the drone by simple ratios, so it rings still instead of beating. Off by default; saved with each piece.
+- **Rolls.** Hold a key on the Darbuka or the Bodhran and it rolls quietly under the music, as a player's fingers do, until you let go.
+- **The Bosphorus pack.** Eight pieces of Turkish dance-pop: Galata, Taksim, Bebek, Moda, Balat, Pera, Cihangir and Marmara. Needs 1.11.
+- **Ş and ü on the screen**, so Uşşak and Düyek are spelled as they should be.
+- **The Dhol.** Sequence 2's other new drum, the barrel drum of Punjabi folk and bhangra: a deep bass skin under the bent stick and a bright treble one under the cane. **Dh. Chaal** plays the chaal, bhangra's swung beat of eight strokes, and a dhol takes the harp's place on the screen.
+- **The Tumbi.** A new voice for the Sequence, the bright single-string tumbi, picking its accented notes three times, TU-tu-tu.
+- **Lead in 0.** The tune from the first bar, with no breath before it.
+- **The Mela pack.** Eight pieces inspired by Punjabi folk and bhangra: Mela, Akhara, Pind, Saun, Lohri, Mahiya, Chann and Supna. Needs 1.11. Made by an outsider to the music: corrections from Punjabi musicians and listeners are very welcome.
+- **A picture for each pack piece** on the Packs page.
+
+Your saved pieces and your pack stay: older saves come forward as they were, with 4/4 and Just off. AISLING's own eight pieces sound as in 1.10. At [SESH](https://sesh.stephen8n.com/) there is a tea house by the Bosphorus to play in, and a rooftop in Punjab.
+
+Thanks to the Turkish musicians and listeners who checked the draft and made it sound right: kingstannis, and hrs and their musician friend.
+
+## What's new in 1.10
+
+**The SMK-37 Elite mixes the session, and the quilt waits a little longer.**
+
+- **The quilt comes up after twenty seconds.** Left alone, the Aisling page used to turn into its quilt after ten. Twenty gives you time to look at the page first.
+- **On the SMK-37 Elite, the faders are the session's volumes.** When an Elite leads at [SESH](https://sesh.stephen8n.com/), its faders set how loud the other musicians play and K1 sets its own level, with a pint for each on the page. That is in [the Elite's 1.10](https://github.com/stephencummins/smk37-aisling/releases); the FM-1 has no faders.
+
+Nothing else changes on the FM-1: the sound, the pieces and what is saved are as in 1.9.1.
+
+## What's new in 1.9.1
+
+**A wind chime, and strings that are better to play at a session.**
+
+- **Chimes, a tenth Atmosphere.** A wind chime on the gable: five tubes tuned to the piece's scale, struck as the wind gusts. Ring sets how long they ring, Colour how bright they are, Density how hard it blows and Drift how quickly the gusts come and go.
+- **Wind Chimes, a sound pack.** Eight sparse pieces built on it, from short wooden knocks to long temple rings, and from a still evening to a storm coming in. Hear it and install it on the [Packs page](https://aisling.stephen8n.com/packs/). It needs 1.9.1.
+- **The Bouzouki plays a triplet.** At [a session](https://sesh.stephen8n.com/), hold a key on the Bouzouki and it plays TU-tu-tu on every beat, in time with the lead. A key pressed on the beat starts the figure itself; a quick tap is one note. Its paired strings now chorus as a real one's do, so Aran sounds a little different.
+- **Harp notes ring on.** A note held on the keys was cut short when the pattern needed a voice; now the pattern takes its own first. The same goes for the Bouzouki and the Dulcimer.
+
+Saved pieces and packs stay. The SMK-37 Elite's 1.9.1 is [its own release](https://github.com/stephencummins/smk37-aisling/releases).
+
+## What's new in 1.9
+
+**SESH: FM-1s that play together, like musicians at a session.** Plug two or more FM-1s, or an FM-1 and an SMK-37 Elite, into one computer and open [the SESH page](https://sesh.stephen8n.com/) in Chrome or Edge. Seat each one as a musician in a pub. One leads and plays its piece; the others follow its chords and beat, each as its own instrument.
+
+- **Six musicians, five seats.** Fawn's harp, Jamie's fiddle, Paul's bouzouki chords, Eilish's bodhrán, Sean's pipes (drones and bass) and Barry's whistle (a harmony). Whoever leads plays the tune; the rest take their part.
+- **Solos.** Play a follower's keys and the tune is theirs; the lead takes it back two bars after they stop.
+- **The bodhrán's groove.** A frame drum that plays like a person: low strokes on and ahead of the beat, light ones between, a tap on the rim, a swish of the hand, a flourish at the end of a phrase. A reel's (4/4) or a jig's (6/8), quiet under the tune. On one FM-1 with no page: Sequence 2's ALGORITHM, past Patch, **Bodh Reel** and **Bodh Jig**.
+- **A softer Fiddle.** Less bow hiss and bridge, a gentle top cut.
+- **MIDI in for playing along:** CC 7 volume, 85 a leader's chord, 86 layers out, 87 the Lead for the keys alone, 88 to 92 a layer's voice and what the keys play, 93 the bodhrán's groove. While following, the screen shows SESH under the chord. The [manual](docs/MANUAL.md#sesh-a-session-of-fm-1s) has the details.
+
+Tried with two FM-1s and an SMK-37 Elite together, each leading in turn. The SMK-37 Elite's 1.9 is [its own release](https://github.com/stephencummins/smk37-aisling/releases). In 1.9 a bar was always sixteen sixteenths, so slip jigs (9/8) waited for 1.11.
+
+## What's new in 1.8.2
+
+The screen drawn again around a harp. Only the look changed: the sound, the pieces and what is saved are 1.8's. (There is no FM-1 1.8.1: that number is the SMK-37 Elite's, for its pads' lights, so 1.8.2 is the same look on both.)
+
+- **A harp on the main screen.** Its five strings are the layers' meters (from the pillar: Atmosphere, Sequence, Sequence 2, Drone, Lead), each lit from the soundboard up, with its filter's tick across it and its name beside the soundbox. The Sequence's steps are beads along the neck and Sequence 2's are studs down the pillar (they were two lanes under the chord). The chord, its orbits and its ring are to the right, with ECHO under them.
+- **Notes as it plays.** A string that has just sounded trembles and lets go a small note in its colour.
+- **Knobs as torcs.** Each of the four knobs is a twisted ring with a ball at each end. The large dial is one too.
+- **Ogham bars.** The phrase's eight bars are strokes on a stem, bars 4 and 8 across it.
+- **A triskele before every page's name**, not only the Aisling page's.
+- **Purple for Sequence 2** (it was blue): its string, steps, bars and orbit, the echo's bar, and the grid's filter row.
+- **A more Celtic quilt.** Two new blocks, a knot's crossing and a ringed cross, among the patchwork, with purple among the fabrics.
+- **The launch screen** shows the harp, its strings lighting one by one, over AISLING and a small triskele.
+
 ## What's new in 1.8
 
-On the Elite, 1.7 and 1.8 arrive together, its first release since 1.6; 1.8.1 is the Elite's own, the pads' lights in the screen's four colours. RUN4's mode (below, under 1.7) is OCTAVE− and OCTAVE+ tapped together, and has not been tried with RUN4 from an Elite. The Elite's screen starts as it has since 1.3.1: FM-1 1.6.1's screen start-up is not on the Elite. ([docs/SMK37.md](docs/SMK37.md#what-17-and-18-added-on-the-elite))
+New screens, and a second sound pack.
 
+- **Still Air, a sound pack.** Eight ambient pieces to sit beside AISLING's own eight. Day: First Light (choir, swelling pad, glassy notes, wind), Two Loops (16- and 11-step loops, dulcimer and harp, soft flute), Pond Rings (pentatonic pings into long echoes), Slow Decay (one string phrase on a worn tape loop). Night: Under the Ice (string drone, a waterphone-like bowed lead), Rain Window (pipes, harp, rain, a low humming voice), Polar Night (a wide chord of pure tones, a sub, space), Harbour Lights (slow synth arpeggio, harmonium, surf). It needs 1.6 or later (its pieces use Patch voices); install it from the Packs page. [Make your own pack](https://github.com/stephencummins/fm1-aisling/blob/main/docs/PACKS.md) says how a pack is made.
 - **New screens.** The FM-1's screen in green, white and orange with dark blue, and Fraunces, a softer, older-looking face, for the big type (labels stay Barlow, names stay uncial).
 - **A dial while you turn.** Turning a knob shows its value large, as a dial, with its help line under it, until a second and a half after you stop.
 - **The Key and Chords pages on a keyboard.** Two octaves: the scale's notes lit, the root marked, the drone's notes under them. The Chords page shows the slot's chord large, its notes as voiced, and the eight slots below.
@@ -139,7 +228,7 @@ On the Elite, 1.7 and 1.8 arrive together, its first release since 1.6; 1.8.1 is
 - **A quilt.** Left alone for twenty seconds (ten before 1.10), the Aisling page becomes a patchwork quilt, its own for each piece, a block pieced again every three seconds and at each chord, and stitched afresh at a new section. Touch anything and the page is back (and the touch still acts).
 - **AISLING's own eight are dark** under Auto (they were light in 1.6 and 1.7).
 - The large page name flashes only on the pages that don't show it already.
-- Nothing else is changed: the sound, the pieces and what is saved are 1.7's.
+- The firmware's sound, its own eight pieces and what is saved are 1.7's.
 
 ## What's new in 1.7
 
@@ -152,10 +241,6 @@ On the Elite, 1.7 and 1.8 arrive together, its first release since 1.6; 1.8.1 is
 - **A richer screen.** At start-up AISLING now gives the screen M-VAVE's own full settings (its voltages and its gamma), not the short start-up it had from Felucca. On the two FM-1s it was tried on, one with each flash chip, black is stronger and the colours richer; on the newer one the screen had been pale. Those were development builds; the released package has since been installed on the older of the two, and its screen looks the same good way. Nothing else is changed: the sound, the pieces and what is saved are 1.6's.
 
 ## What's new in 1.6
-
-On the Elite, 1.5 and 1.6 arrive together, its first release since 1.4.1. The sound packs (below, under 1.5) and the
-Patch voices are the FM-1's, on K4 and the Elite's knobs. The update screen is the FM-1's only: the Elite's screen stays
-as it is while an update is written. FM-1 1.6.1's screen start-up change is not in this release. ([docs/SMK37.md](docs/SMK37.md#what-15-and-16-added-on-the-elite))
 
 - **Sounds of your own.** Each of the Drone, both Sequences and the Lead has one more voice, **Patch**: a sound made of sixteen numbers (two oscillators, FM, a sub, noise, the filter, the attack). A sound pack's piece brings its own, so a pack can have sounds the firmware doesn't. A pack with a patch needs 1.6; the others stay 1.5 packs.
 - **AISLING as a plugin.** The FM-1's engine, the same C, as a VST3, an Audio Unit and an app: load a pack, shape a piece's patches by ear in a DAW, and save them into the pack. With an FM-1 on USB it plays each patch on the FM-1 as you shape it. It is built from source ([plugin/](plugin/README.md)); there is no download yet.
@@ -177,29 +262,12 @@ as it is while an update is written. FM-1 1.6.1's screen start-up change is not 
 - **The screen, dark or light.** KNOB 3 on the Journey page (GLO, three times), **Screen**, sets the whole screen: Dark, the colours on black, as it was; or Light, the same colours deeper, on white, for a bright room or daylight. It's saved with the pieces, and changes nothing in the sound.
 - **The main page says more.** The five meters have their layers' letters under them (D 1 L 2 A), the two sequences' lanes are numbered, the chord's count sits clear of the orbits, and the dividers between the knobs start under their names.
 - Nothing else changed: the sound, the pieces and what you saved are 1.4's.
-- **On the Elite:** 1.4 and 1.4.1 together, its first since 1.3.1 (1.3.2 was a pre-release, never on an Elite). Screen is on Setup's
-  fourth knob as well (K8), where 1.3.2 put it; the pads, faders and K2 work the journey as the keys and SELECT do
-  ([docs/SMK37.md](docs/SMK37.md#what-14-and-141-added-on-the-elite)). The identity is `SMK-37 Elite_353141`.
-  **Played and checked on one Elite:** 1.4.1 passes the simulator's tests and was installed on one Elite on 16 November 2026, over 1.3.1, from a computer: it started, reported its identity and played, and the saved pieces were the same bytes before and after. It was then played and checked by hand on that Elite. 1.3.1,
-  which was, stays on [its release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.3.1).
 
 ## What's new in 1.4
 
 - **The journey.** Left alone, AISLING walks through its pieces. SELECT on GLO's Setup page sets a stay (5, 10, 20 or 40 minutes a piece); then the piece glides into the next over sixteen bars, layer by layer, the tempo moving across under the Drone, with nothing stopped. A touch starts the stay again. GLO a third time is the **Journey** page: which pieces are in the set.
 - **The day and the weather.** KNOB 4 on the Journey page lays a slow day over whatever plays, a whole one in 20 minutes, 1 hour or 3 hours: brighter and wider by day, darker and closer at night, the Atmosphere rising with three fronts of weather and a light shower in the worst of the evening's. A sun or a moon crosses the top of the Aisling page. It moves none of the piece's values and saves nothing.
 - **An effect's CC is its amount.** From 64 to 127 the value is how much of the effect there is (127 all of it, as its key gives), so a fader or a pedal fades an effect in. PERFORM's flash shows an amount under full as a bar.
-
-## What was in 1.3.2
-
-1.3.2 was put out for the Elite as a pre-release and never installed on one; 1.4.1 has all of it.
-
-- **A light screen.** Setup's KNOB 4 is **Screen**: Dark, the colours on black, or Light, the same colours deeper, on
-  white. It is saved. It takes the place of Setup's Save knob; SAVE or GLO held half a second still saves. Set it
-  between pieces: the turn redraws the whole screen at once.
-- **The screen, tidied:** a letter under each of the five meters (D, 1, L, 2, A) and a 1 and a 2 on the lanes; the
-  count under the chord clear of the orbits; the knob strip's dividers start under the names.
-- **A shorter identity**, `SMK-37 Elite_353132`: 19 characters in 20 marker blocks, as M-VAVE's own Elite package has.
-  1.3.1's (22 characters in 36 blocks) was cut short by tools that read 20, The Firmware Hub's check among them.
 
 ## What's new in 1.3.1
 
@@ -291,7 +359,7 @@ The eight are listed in the manual's [The pieces](docs/MANUAL.md#7-the-pieces).
 | SEQ | Sequence 2 (Chance, Octave, Length, Level); again, its sound; again, the Pattern page (write the steps on the keys); again, its Move page |
 | SAVE | The Atmosphere (Density, Width, Drift, Air); again, its sound (Colour, Ring, Reverb, Echo); again, its Move page. Held: save |
 | FX | Space (Echo, Echo time, Feedback, Reverb); again, the Echo page (Blur, Tone, Width, Size) |
-| GLO | Setup (Tune, MIDI out, Lights, Screen; ALGORITHM, the sleep timer); again, the Arc (Lead in, Bridge, Arc, Memory); again, the Journey (Piece, In set, Screen, Day; SELECT, the stay on each piece). Held: save; held on: the piece back to its recipe |
+| GLO | Setup (Tune, MIDI out, Lights, Save; ALGORITHM, the sleep timer); again, the Arc (Lead in, Bridge, Arc, Memory); again, the Journey (Piece, In set, Screen, Day; SELECT, the stay on each piece). Held: save; held on: the piece back to its recipe |
 | ALGORITHM | On a layer's page, its voice (the Atmosphere: its character); on the Aisling page, Evolve's timing; on the Setup page, the sleep timer |
 | PRESETS | The piece |
 | SELECT | On a layer's pages, its level; on the Aisling page, Energy (elsewhere nothing) |
@@ -339,7 +407,7 @@ note, two delays), which AISLING's harps keep, owes much to Synth Seeker's video
 platform (hardware layer, USB, update loader, storage, installer) is [Felucca](https://github.com/hugelton/Felucca)'s
 by Leo Kuroshita (Hügelton Instruments), by way of [X0X](https://github.com/charlesvestal/fm1-x0x), FoMni-1, AMB-1,
 DUB-1 and NACHTFAHRT. The idea of running FM-1 firmware in the browser comes from
-[Groove OS](https://www.groove-os.com/). The sleep timer is an idea from [ZEN-1](https://github.com/aceyprime/zen-1)
+[Groove OS](https://www.groove-os.com/). The site's 3D FM-1 is drawn with [three.js](https://threejs.org) (MIT). The sleep timer is an idea from [ZEN-1](https://github.com/aceyprime/zen-1)
 (aceyprime) and [Penumbra](https://github.com/MadMooneyham/Penumbra) (Lunar Eclipse Forge), and program change for
 the pieces and MIDI CCs for the knobs from Penumbra; Evolve on the bar line is an idea from Unholy Union (actuallysparky), Bunker Evolved (Kid Bunka) and Tessera (Theo Dainis), FM-1 firmwares listed on [the Firmware Hub](https://thefirmwarehub.com/); the flash chip's ID in the identity follows the layout Sven proposed in
 [Felucca's issue #320](https://github.com/hugelton/Felucca/issues/320), as
