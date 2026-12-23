@@ -2507,8 +2507,8 @@ static void test_tumbi_loop(void)
     printf("  tumbi loop: %u plucks in 4 s held on the Bouzouki, %u on the Tumbi\n", n[0], n[1]);
 }
 
-/* (koto) the Koto: the knob's name; stopped or playing, a tap one string, a key held the five of its chord, and no
- * more; let go in the roll, it stops there. In bounds */
+/* (koto) the Koto: the knob's name; stopped or playing, a tap one string, a key held the four of its chord (a
+ * player's most), and no more; let go in the roll, it stops there. In bounds */
 static void test_koto(void)
 {
     char nm[16];
@@ -2528,11 +2528,11 @@ static void test_koto(void)
         en_ks_struck = 0;
         en_lead_key(0, 1), run(0.08f), en_lead_key(0, 0), run(1.0f);
         tap = en_ks_struck, en_ks_struck = 0;
-        en_lead_key(0, 1), run(0.27f), en_lead_key(0, 0), run(1.0f);
+        en_lead_key(0, 1), run(0.32f), en_lead_key(0, 0), run(1.0f);
         part = en_ks_struck, en_ks_struck = 0;
         en_lead_key(0, 1), run(3.0f), en_lead_key(0, 0), run(1.0f);
         held = en_ks_struck;
-        CHECK(tap == 1u && part == 3u && held == 5u, "test_koto: %s, %u strings a tap, %u let go in the roll, %u held",
+        CHECK(tap == 1u && part == 3u && held == 4u, "test_koto: %s, %u strings a tap, %u let go in the roll, %u held",
               k ? "playing" : "stopped", tap, part, held);
         CHECK(!bad && peak < 1.0f && peak > 0.02f, "test_koto: %d out of bounds (peak %.3f, %d bad)", k, (double)peak, bad);
         printf("  koto %s: %u, %u, %u strings, peak %.2f\n", k ? "playing" : "stopped", tap, part, held, (double)peak);

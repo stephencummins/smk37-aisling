@@ -1671,7 +1671,8 @@ static pluck_t pluck[NPLUCK];
 /* each pluck's MIDI channel (the status's low nibble): the Sequence's 2, Sequence 2's 4; (SESH) the keys' over them 5
  * and 6, so whoever listens can tell a hand from the pattern */
 #define PL_CH(v) ((v)->hand ? 4u + (v)->layer : (v)->layer ? 3u : 1u)
-#define PL_HAND_KOTO 5                           /* (koto) the Koto's: its chord's five strings, one left the pattern */
+#define PL_HAND_KOTO 5                           /* (koto) the Koto's: its chord's four strings and the tune's
+                                                  * over them, one left the pattern */
 #define PL_HAND_MAX 3                            /* (SESH) the keys' plucks in the pattern's voices at once, at most */
 
 /* (the voices batch, item 2) Pluck: a plucked string, Karplus-Strong. After fm1_open's third_party/synth/pluck.c
@@ -1957,16 +1958,21 @@ static void ks2_fill(int16_t *top, int nb, float b, int hammer)
                                                   * times: the darkest, as the Harp's darkest, dark) */
     ks_rng = r;
 }
+/* (1.12) the Koto's next string plucked by the left hand, which wears no pick: a finger's pad, round and dark, no click
+ * (a Japanese player's review, 23 Dec 2026). Set round the one strike */
+#define KO_PAD_CUT 5.0f
+static uint8_t ko_pad;
 static void ks2_strike(pluck_t *v, int16_t *line)
 {
-    const int k = SV_JP(v->voice) ? v->voice - SV_KOTO + 2 : v->voice - SV_BOUZ, h = KS_N / 2, ham = k == 1 ? 1 : k ? 2 : 0;
+    const int k = SV_JP(v->voice) ? v->voice - SV_KOTO + 2 : v->voice - SV_BOUZ, h = KS_N / 2, pad = k == 2 && ko_pad,
+              ham = k == 1 ? 1 : k && !pad ? 2 : 0;
     /* (1.9.1) the Bouzouki's course: its two strings as far apart as beat KS2_BEAT times a second, as a player's pair
      * does (a chorus of its own), at most 6 cents either side (a low note) and at least its old 2 (a high one); the
      * Dulcimer's unisons as they were */
     const float s = KS2_S[k],
                 c = k ? fm_exp2f(KS2_CENTS[k] * (1.0f / 1200.0f))
                       : fm_clampf(fm_sqrtf(1.0f + KS2_BEAT / (v->dt * EN_SR)), 1.0011559f, 1.0034717f),
-                b = 1.0f - fm_expf(-FM_TWO_PI * fm_minf(v->cut * (k >= 2 ? 22.0f : 11.3137085f) * fx_swm, 0.45f * EN_SR) * (1.0f / EN_SR)),
+                b = 1.0f - fm_expf(-FM_TWO_PI * fm_minf(v->cut * (pad ? KO_PAD_CUT : k >= 2 ? 22.0f : 11.3137085f) * fx_swm, 0.45f * EN_SR) * (1.0f / EN_SR)),
                 ring = KS2_RING[k] * fm_exp2f(fm_clampf(48.0f - (float)v->note, -36.0f, 24.0f) * (1.0f / 24.0f));
     const int two = c / v->dt < (float)(h - 3);  /* (the lower string's period in a half) */
     float lad;
@@ -1992,7 +1998,7 @@ static void ks2_strike(pluck_t *v, int16_t *line)
     v->ks_x1 = v->ks_a1 + v->ks_fr * ((float)line[v->ks_r - 2] - v->ks_a1);
     v->ks_g = v->amp * (KS2_GAIN[k] / KS_Q) * (two ? 1.0f : KS2_ONE[k]) *
               fm_exp2f(KS2_TILT[k] * fm_clampf((float)v->note - 48.0f, -12.0f, 24.0f) * (1.0f / 72.2472f));
-    v->env = k ? (k == 1 ? KS2_CLANG : k == 2 ? KO_CLICK : SH_SLAP) * KS_Q * fm_clampf(v->cut * fx_swm * (1.0f / 1200.0f), 0.25f, 1.5f) : 0.0f;
+    v->env = k && !pad ? (k == 1 ? KS2_CLANG : k == 2 ? KO_CLICK : SH_SLAP) * KS_Q * fm_clampf(v->cut * fx_swm * (1.0f / 1200.0f), 0.25f, 1.5f) : 0.0f;
     v->edec = 0.9981f;                           /* (the clang's ~12 ms) */
     v->ph = v->ph2 = 0.0f;
     v->dt2 = fm_minf(5.4f * v->dt, 0.45f);
@@ -2798,10 +2804,42 @@ static int jf_up(int n, int d)                   /* the string d of the scale's 
     }
     return n;
 }
+/* (1.12) one player's hands on the Koto's pattern (the same review): a string more than KO_SPAN semitones from the last
+ * is out of the hand's reach, so it comes no sooner than KO_FAR s after it, and KO_FARTHER s more for each semitone
+ * beyond. Sooner than that a plain note is left out, the gap a rest; an accented one (the root, the bar's) is played on
+ * its string an octave or two nearer. A repeat (rep) is the same player's: only where the hands are free. ko_last: the
+ * right hand's last string (0: none); ko_ago: the samples since. Back: the note to play, or -1 */
+#define KO_SPAN 12
+#define KO_FAR 0.35f
+#define KO_FARTHER 0.012f
+static uint8_t ko_last;
+static int32_t ko_ago;
+static float ko_need(int n)                      /* the s the hand needs, to string n */
+{
+    const int d = !ko_last ? 0 : n > ko_last ? n - ko_last : ko_last - n;
+    return d > KO_SPAN ? KO_FAR + KO_FARTHER * (float)(d - KO_SPAN) : 0.0f;
+}
+static int ko_reach(int n, int acc, int rep)
+{
+    if (rep && (jf_k || ko_ago < (int32_t)(0.03f * EN_SR)))
+        return -1;
+    if ((float)ko_ago < ko_need(n) * EN_SR) {
+        if (!acc || rep)
+            return -1;
+        while (n > ko_last + KO_SPAN)
+            n -= 12;
+        while (n < ko_last - KO_SPAN)
+            n += 12;
+    }
+    return n;
+}
+static void ko_struck(int n) { ko_last = (uint8_t)n, ko_ago = 0; }
 static void jf_stop(int hand) { if (jf_hand == hand) jf_k = 0, jf_wait = 0; }
 static void jf_go(int kind, int hand, int n, int vel, float in)   /* (in: s to its first string) */
 {
     jf_k = (uint8_t)kind, jf_hand = (uint8_t)hand, jf_i = 0, jf_n = (uint8_t)n, jf_v = (uint8_t)vel;
+    if (!hand && kind == JF_SWEEP && par[P_SVOICE] == EN_SV_KOTO)   /* (the hand's way up to the top string) */
+        in = fm_maxf(in, ko_need(jf_up(n, JF_TOP)));
     jf_gap = 0.36f, jf_wait = (int32_t)(in * EN_SR) + 1;
 }
 static void jf_time(int32_t k)
@@ -2828,6 +2866,8 @@ static void jf_time(int32_t k)
     }
     vel = (int)((float)jf_v * v + 0.5f);
     pluck_start(0, n, vel < 1 ? 1 : vel, 0, jf_hand, 0.0f);
+    if (!jf_hand)
+        ko_struck(n);
     jf_i++;
     if (gap > 0.0f)
         jf_wait = (int32_t)(gap * EN_SR) + 1;
@@ -2855,7 +2895,7 @@ static void tb_note(int n, int vel, int acc)
         tb_n = (int8_t)n, tb_v = (uint8_t)acc, tb_left = 1, tb_kanun = 2;
         tb_wait = (int32_t)(next * 1.1f) + 1;
         if (acc && !bar_at && par[P_SVOICE] == EN_SV_KOTO && n > 48)
-            pluck_voice(0, 36 + par[P_ROOT] % 12, vel * 3 / 4, 0);
+            ko_pad = 1, pluck_voice(0, 36 + par[P_ROOT] % 12, vel * 7 / 8, 0), ko_pad = 0;   /* (the left hand's) */
         if (acc && !jf_k && jf_bar >= 2) {       /* (a figure every two bars or more, from an accent) */
             const int d = jf_dice(10), koto = par[P_SVOICE] == EN_SV_KOTO;
             jf_bar = 0, tb_left = 0;
@@ -2865,6 +2905,8 @@ static void tb_note(int n, int vel, int acc)
 }
 static void tb_time(int32_t k)
 {
+    if (ko_ago < 1 << 28)
+        ko_ago += k;
     if (tb_wait > 0 && (tb_wait -= k) <= 0) {
         tb_wait = 0;
         if (tb_left && en_playing && tb_kanun == 2) {
@@ -2883,6 +2925,14 @@ static void tb_time(int32_t k)
     }
 }
 
+static void ko_rep(int n, int vel, int koto)     /* the Sequence's repeat; the Koto's only where its hands are free */
+{
+    if (koto && (n = ko_reach(n, 0, 1)) < 0)
+        return;
+    pluck_voice(0, n, vel, 1);
+    if (koto)
+        ko_struck(n);
+}
 static void seq_tick(void)                       /* a sixteenth: the sequences' steps, the repeats */
 {
     static const uint8_t DT[6] = {2, 3, 4, 6, 8, 16};   /* the repeats' times (the echo's), in sixteenths */
@@ -2890,7 +2940,7 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
     const int on_grid = (par[P_SEQGRID] || !(sixteenth & 1u)) &&
                         !(fxm >> EN_FX_HALF & 1u && sixteenth & (par[P_SEQGRID] ? 1u : 3u));
     const int roll = (int)(fxm >> EN_FX_ROLL & 1u);
-    int l;
+    int l, koto = par[P_SVOICE] == EN_SV_KOTO;   /* (its pattern within a player's reach: ko_reach) */
     if (!bar_at) {
         ar_tick_bar();
         seq_publish();
@@ -2942,10 +2992,15 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
                 else
 #endif
                 {
-                    if (l || !jf_k || jf_hand)   /* (1.12: a figure of the Koto's: its notes instead) */
+                    if (!l && koto && !(jf_k && !jf_hand)) {
+                        const int m = ko_reach(played, q.acc >> st & 1u, 0);
+                        if (m >= 0)
+                            pluck_voice(0, m, vel, 0), ko_struck(m);
+                        played = m;
+                    } else if (l || !jf_k || jf_hand)   /* (1.12: a figure of the Koto's: its notes instead) */
                         pluck_voice(l, played, vel, 0);
                     roll_n[l] = (int8_t)played, roll_v[l] = (uint8_t)vel;
-                    if (!l && !(jf_k && !jf_hand))
+                    if (!l && played >= 0 && !(jf_k && !jf_hand))
                         tb_note(played, vel, q.acc >> st & 1u);
                 }
             }
@@ -2958,9 +3013,9 @@ static void seq_tick(void)                       /* a sixteenth: the sequences' 
         }
         if (!l) {                                /* the repeats: A always, B only into a rest */
             if (pe(P_TAPA) && (n = seq_tap(&sq_hist[0], DT[par[P_TAPAT] % 6], &v)) >= 0)
-                pluck_voice(0, n, v * pe(P_TAPA) / 100, 1);   /* (pe: PERFORM's Energy moves them too) */
+                ko_rep(n, v * pe(P_TAPA) / 100, koto);   /* (pe: PERFORM's Energy moves them too) */
             if (pe(P_TAPB) && (!on_grid || played < 0) && (n = seq_tap(&sq_hist[0], DT[par[P_TAPBT] % 6], &v)) >= 0)
-                pluck_voice(0, n, v * pe(P_TAPB) / 100, 1);
+                ko_rep(n, v * pe(P_TAPB) / 100, koto);
         }
         if (roll && played < 0 && roll_n[l] >= 0)   /* (1.3) Roll: its last note again on every sixteenth it rests */
             pluck_voice(l, roll_n[l], roll_v[l] * 5 / 8, 0);
@@ -3369,14 +3424,15 @@ static void kr_hit(void)
 static int32_t kn_wait;
 static float kn_v;
 static int kn_kanun(void) { return keys_l == 1 && sv_of(0, par[P_SVOICE]) == SV_DULC && en_turkish(); }
-/* (koto) the Koto's chord: a key held past KO_HOLD s rolls the chord over its note, up the scale in thirds (KO_N more
- * strings, KO_GAP s apart, each a little softer, the last let sing); let go sooner, the one string. On F in F major,
- * F A C E G: Fmaj9. Let go in the roll: it stops there. ko_i: the strings rolled so far; ko_wait: the samples to the
+/* (koto) the Koto's chord: a key held past KO_HOLD s rolls the chord over its note, up the scale in thirds, the fifth
+ * left out (KO_N more
+ * strings: four in all, a player's most; KO_GAPS s apart, slower as they add up, the last the left hand's, by a finger's
+ * pad); let go sooner, the one string. On F in F major, F A E G: Fmaj9. Let go in the roll: it stops there. ko_i: the strings rolled so far; ko_wait: the samples to the
  * next (0: none due) */
-#define KO_N 4
+#define KO_N 3
 #define KO_HOLD 0.13f
-#define KO_GAP 0.095f
-static const float KO_VEL[KO_N] = {0.84f, 0.8f, 0.78f, 0.88f};
+static const uint8_t KO_DEG[KO_N] = {2, 6, 8};
+static const float KO_GAPS[KO_N] = {0.0f, 0.15f, 0.2f}, KO_VEL[KO_N] = {0.84f, 0.8f, 0.95f};   /* (the first: KO_HOLD) */
 static uint8_t ko_i;
 static int32_t ko_wait;
 /* the note a key plays, as keys_hit has it */
@@ -3489,9 +3545,11 @@ static void kt_time(int32_t k)                   /* (the samples just rendered: 
         ko_wait = 0;
         if (kt_deg >= 0 && ko_koto()) {
             const int vel = (int)((float)kt_vel * KO_VEL[ko_i] + 0.5f);
-            keys_pluck(kt_deg + 2 * (ko_i + 1), kt_midi, vel < 1 ? 1 : vel);
+            ko_pad = ko_i == KO_N - 1;
+            keys_pluck(kt_deg + KO_DEG[ko_i], kt_midi, vel < 1 ? 1 : vel);
+            ko_pad = 0;
             if (++ko_i < KO_N)
-                ko_wait = (int32_t)(KO_GAP * EN_SR) + 1;
+                ko_wait = (int32_t)(KO_GAPS[ko_i] * EN_SR) + 1;
         }
     }
     if (kt_deg >= 0 && ko_held < 1 << 28) {      /* (the left hand's first push) */

@@ -252,7 +252,7 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
                                          * one-string lute, an accented note picked three times (TU-tu-tu) */
 #define EN_SV_TUMBI EN_NSV
 #define EN_SV_KOTO (EN_NSV + 1)         /* (koto) then the Koto, after it: a tap one string, a key held the chord of
-                                         * the scale's thirds on it, rolled (on F in F major: F A C E G);
+                                         * the scale's thirds on it, rolled (on F in F major: F A E G);
                                          * over the first octave, the string pushed up by the left hand */
 #define EN_SV_SHAM (EN_NSV + 2)         /* (1.12) then the Shamisen: the plectrum's slap, a short string that buzzes */
 #define EN_NS2V 11                      /* Sequence 2's: the same five, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the
