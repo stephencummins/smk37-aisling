@@ -35,7 +35,7 @@ Play, Stop and Record. That is on the web page, not in the firmware.
 
 ## With thanks
 
-To **Hiromi Ienaga**, koto player and pupil of **Masawamichi Hisamatsu**, who listened to Engawa before its release and
+To **家長裕美**, koto player and pupil of **久松雅和陸**, who listened to Engawa before its release and
 explained what to put right.
 
 ## Corrections welcome
