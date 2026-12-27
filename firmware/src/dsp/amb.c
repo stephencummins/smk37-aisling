@@ -22,14 +22,17 @@ const char *const EN_MODE_NAME[EN_NMODES] = {"Major", "Dorian", "Phrygian", "Lyd
                                              "Pent maj", "Pent min", "Hex maj", "Hex min", "Blues",   /* (Saints & Sinners: the
                                                   * minor pentatonic and its flat fifth, the blue note) */
                                              "Hicaz", "Harm min", "Rast", "U\376\376ak",   /* (Uşşak: ISO 8859-9, the font's) */
-                                             "Miyako", "Hirajoshi"};   /* (1.12: the Japanese two, five notes each) */
+                                             "Miyako", "Hirajoshi",   /* (1.12: the Japanese two, five notes each) */
+                                             "Bati", "Anchihoye"};   /* (ethio: two of the qenet, the Amhara modes; of the
+                                                  * other two, Tizita is Pent maj's notes and Ambassel Miyako's) */
 #define B(a, b, c, d, e, f, g) (1u << (a) | 1u << (b) | 1u << (c) | 1u << (d) | 1u << (e) | 1u << (f) | 1u << (g))
 const uint16_t EN_MODE_POOL[EN_NMODES] = {
     B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 9, 10), B(0, 1, 3, 5, 7, 8, 10), B(0, 2, 4, 6, 7, 9, 11),
     B(0, 2, 4, 5, 7, 9, 10), B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 4, 7, 9, 9, 9),  B(0, 3, 5, 7, 10, 10, 10),
     B(0, 2, 4, 5, 7, 9, 9),  B(0, 2, 3, 5, 7, 10, 10), B(0, 3, 5, 6, 7, 10, 10),
     B(0, 1, 4, 5, 7, 8, 10), B(0, 2, 3, 5, 7, 8, 11), B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 8, 10),
-    B(0, 1, 5, 7, 8, 8, 8),  B(0, 2, 3, 7, 8, 8, 8)};
+    B(0, 1, 5, 7, 8, 8, 8),  B(0, 2, 3, 7, 8, 8, 8),
+    B(0, 4, 5, 7, 11, 11, 11), B(0, 1, 5, 6, 9, 9, 9)};
 #undef B
 /* The makams' tuning, in cents off equal temperament for each semitone over the root (a note the scale has not: 0).
  * From the 53-comma theory's steps (Rast 0 204 385 498 702 906 1087, Ussak 0 181 294 498 702 792 996, Hicaz 0 113 385
@@ -272,7 +275,7 @@ const char *const EN_CV_NAME[EN_NCV] = {"Organ", "Strings", "Pipes", "Harmonium"
                                                  * Drone's; the voices batch: Horn was Choir, its place kept; the formant
                                                  * Choir appended; AISLING: Pipes in Horn's place, Harmonium in Saws') */
 const char *const EN_BV_NAME[EN_NBV] = {"Odyssey", "Mini", "Flute", "Theremin", "Synthi", "Chanter", "Fiddle",
-                                        "Voice", "Slide", "Patch", "Shaku"};   /* (Shaku: the Shakuhachi, nine letters at most) (BERLIN: the Lead's; AISLING's appended, so the saves and
+                                        "Voice", "Slide", "Patch", "Shaku", "Vibes"};   /* (Shaku: the Shakuhachi, nine letters at most) (BERLIN: the Lead's; AISLING's appended, so the saves and
                                                      * NACHTFAHRT's pieces keep theirs) */
 const char *const EN_CQ_NAME[EN_NCQ] = {"Empty", "Major", "Minor", "Sus2", "Sus4", "Dim", "Aug"};
 const char *const EN_CX_NAME[EN_NCX] = {"Triad", "6", "7", "Maj7", "9", "11", "Add9"};
@@ -310,16 +313,17 @@ static char *itoa_s(int v, char *b)
 #define SV_BODH 9
 #define SV_PATCH 10                              /* (1.6) the player's own: an oscillator voice, after the strings */
 #define SV_KOTO 11                               /* (koto) a string, after the Tumbi on the Sequence's knob */
-#define SV_SHAM 12                               /* (1.12) the Shamisen, the knob's last */
-#define SV_JP(v) ((v) >= SV_KOTO)                /* (the two whose strings the left hand bends: kb_set) */
-#define SV_STRUNG(v) ((v) >= SV_PLUCK && (v) != SV_PATCH)   /* (a string or the drum) */
+#define SV_SHAM 12                               /* (1.12) the Shamisen */
+#define SV_VIBE 13                               /* (ethio) the Vibes, the knob's last: an oscillator voice, no string */
+#define SV_JP(v) ((v) == SV_KOTO || (v) == SV_SHAM)                /* (the two whose strings the left hand bends: kb_set) */
+#define SV_STRUNG(v) ((v) >= SV_PLUCK && (v) != SV_PATCH && (v) != SV_VIBE)   /* (a string or the drum) */
 #define SV_LINE(v) (SV_STRUNG(v) && (v) != SV_BODH)              /* (a string: ks_line) */
 static int sv_of(int l, int v)
 {
     if (l)
         return (unsigned)v < EN_NS2V ? v : v < EN_NS2K ? SV_BODH : 0;   /* (SESH: the grooves the Bodhran) */
     return (unsigned)v < EN_NSV ? (v == EN_NSV - 1 ? SV_PATCH : v >= 5 ? v + 1 : v) : v == EN_SV_TUMBI ? SV_BOUZ :
-           v == EN_SV_KOTO ? SV_KOTO : v == EN_SV_SHAM ? SV_SHAM : 0;
+           v == EN_SV_KOTO ? SV_KOTO : v == EN_SV_SHAM ? SV_SHAM : v == EN_SV_VIBE ? SV_VIBE : 0;
 }
 
 void en_param_text(int i, int v, char *b)
@@ -333,13 +337,14 @@ void en_param_text(int i, int v, char *b)
     else if (i == P_CVOICE)
         s = EN_CV_NAME[(unsigned)v < EN_NCV ? v : 0];
     else if (i == P_SVOICE)
-        s = v == EN_SV_TUMBI ? "Tumbi" : v == EN_SV_KOTO ? "Koto" : v == EN_SV_SHAM ? "Shamisen" : EN_SV_NAME[sv_of(0, v)];
+        s = v == EN_SV_TUMBI ? "Tumbi" : v == EN_SV_KOTO ? "Koto" : v == EN_SV_SHAM ? "Shamisen" : v == EN_SV_VIBE ? "Vibes" :
+            EN_SV_NAME[sv_of(0, v)];
     else if (i == P_LVOICE)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_S2VOICE)
         s = v == EN_NS2V ? "Bodh Reel" : v == EN_NS2V + 1 ? "Bodh Jig" : v == EN_S2_DARB ? "Darbuka" :
             v == EN_S2_DARB + 1 ? "D. D\374yek" /* Düyek */ : v == EN_S2_DARB + 2 ? "D. Sofyan" : v == EN_S2_DHOL ? "Dhol" :
-            v == EN_S2_DHOL + 1 ? "Dh. Chaal" : v == EN_S2_TAIKO ? "Taiko" : v == EN_S2_TAIKO + 1 ? "T.Matsuri" : EN_SV_NAME[sv_of(1, v)];
+            v == EN_S2_DHOL + 1 ? "Dh. Chaal" : v == EN_S2_TAIKO ? "Taiko" : v == EN_S2_TAIKO + 1 ? "T.Matsuri" : v == EN_S2_TUMB ? "Tumbao" : EN_SV_NAME[sv_of(1, v)];
     else if (i >= P_CR0 && i <= P_CR7)
         s = EN_NOTE_NAME[(unsigned)v < 12u ? v : 0];
     else if (i >= P_CQ0 && i <= P_CQ7)
@@ -2084,13 +2089,14 @@ static uint32_t br_rng = 0x41C64E6Du;            /* (its own dice: the voice cha
 static int s2_drum(void)
 {
     const int d = par[P_S2VOICE];
-    return d >= EN_S2_TAIKO ? 3 : d >= EN_S2_DHOL ? 2 : d >= EN_S2_DARB;
+    return d >= EN_S2_TUMB ? 0 : d >= EN_S2_TAIKO ? 3 : d >= EN_S2_DHOL ? 2 : d >= EN_S2_DARB;
 }
 static void br_strike(pluck_t *v, int darb)      /* (darb: 1 the Darbuka, its skin an octave less a fourth higher; 2 the
                                                   * Dhol, its bass skin a little under the Bodhran's; 3 the Taiko,
                                                   * the biggest and lowest) */
 {
-    const float lo = darb == 3 ? 54.5f : darb == 2 ? 55.0f : darb ? 98.0f : 65.0f;
+    const int conga = !darb && par[P_S2VOICE] == EN_S2_TUMB;   /* (ethio) a taut skin, tuned up: 150 .. 300 Hz */
+    const float lo = conga ? 150.0f : darb == 3 ? 54.5f : darb == 2 ? 55.0f : darb ? 98.0f : 65.0f;
     float f = v->dt * EN_SR;
     while (f >= 2.0f * lo)
         f *= 0.5f;
@@ -2104,7 +2110,7 @@ static void br_strike(pluck_t *v, int darb)      /* (darb: 1 the Darbuka, its sk
     v->ks_g = v->amp;                            /* (the strike's level: the slap's) */
     v->dt2 = 0.03f;                              /* (SESH) how fast it comes in: a strike at once, a swish slowly */
     svf_coefs(v->c1, fm_clampf(3.0f * v->cut * fx_swm, 300.0f, 5000.0f), 1.2f);
-    v->ks_s = 0.7f;                              /* (how far the skin's pitch falls: the Bodhran's loose goatskin) */
+    v->ks_s = conga ? 0.1f : 0.7f;               /* (how far the skin's pitch falls: the Bodhran's loose goatskin) */
     v->ks_a1 = v->ks_a2 = 0.0f;                  /* (the Darbuka's metal: br_stroke; none on the Bodhran) */
     v->ks_h = darb == 3;                         /* (the Taiko: its own loop, render_taiko) */
 }
@@ -2276,9 +2282,22 @@ static void br_stroke(pluck_t *v, float tight, int darb)
     }
 }
 
+/* (ethio) a bar struck (render_vibe): Decay's 120 .. 375 ms made a bar's 1.5 .. 5 s, the high bars shorter */
+static void vb_strike(pluck_t *v)
+{
+    const float hard = fm_clampf(v->cut * (1.0f / 2500.0f), 0.0f, 1.0f);
+    v->dt2 = fm_minf(4.0f * v->dt, 0.45f);
+    v->adec = 1.0f - (1.0f - v->adec) * (0.05f + 3.0f * v->dt);
+    v->edec = 1.0f - (1.0f - v->adec) * 3.0f;    /* (the second mode dies sooner) */
+    v->ks_a1 = (0.08f + 0.3f * hard) * (0.4f + 0.6f * v->amp);
+    v->ks_a2 = (0.05f + 0.25f * hard) * v->amp;
+    v->ks_fb = 1.0f;
+}
+
 #ifdef EN_HOST
 static uint32_t sq_hand;                         /* (the plugin: en_hand) */
 #endif
+static uint8_t cg_bass;                          /* (ethio) that stroke is the tumbao's bass, a Sub, not a drum */
 static uint8_t br_now;                           /* (SESH) a stroke of the groove's being started (br_hit) */
 static uint8_t ld_hands, keys_l;                 /* (SESH) the Lead for the keys alone; the layer the keys play (0 the Lead,
                                                   * 1 the Sequence, 2 Sequence 2) */
@@ -2301,7 +2320,7 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
     pluck_t *v;
     if (!(hand || br_now ? sq_hand_vol(l) > 0.0f : sq_audible(l)) || vel <= 0)
         return;
-    sv = sv_of(l, par[l ? P_S2VOICE : P_SVOICE]);
+    sv = cg_bass ? 5 : sv_of(l, par[l ? P_S2VOICE : P_SVOICE]);
     hm = SV_JP(sv) ? PL_HAND_KOTO : PL_HAND_MAX;
     top = hand && !SV_LINE(sv) ? NPLUCK : NPL_KS;
     if (hand)
@@ -2347,7 +2366,7 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
 #ifdef EN_HOST
         if (!hand && v->hand && SV_LINE(v->voice))
             en_pl_took_key++;
-        if (!SV_STRUNG(sv) && fm_fabsf(v->last) > en_pl_steal)    /* (the step a take leaves: an oscillator's
+        if (!SV_STRUNG(sv) && sv != SV_VIBE && fm_fabsf(v->last) > en_pl_steal)    /* (the step a take leaves: an oscillator's
                                                                    * last sample; a string's or the drum's,
                                                                    * render_ks's) */
             en_pl_steal = fm_fabsf(v->last);
@@ -2355,7 +2374,7 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
     }
     /* (Harp) a string rings long, so it is often taken while still heard: what was sounding fades out under it
      * (render_ks: ~2 ms from its last sample), no step; (step 4) the other strings and the drum the same */
-    v->ks_dk = v->on && SV_STRUNG(sv) ? v->last : 0.0f;
+    v->ks_dk = v->on && (SV_STRUNG(sv) || sv == SV_VIBE || cg_bass) ? v->last : 0.0f;
     v->tk = (uint8_t)(v->on && SV_STRUNG(sv));
     v->on = 1;
     v->hand = (uint8_t)(hand != 0);
@@ -2371,16 +2390,20 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
     v->ph = v->ph2 = v->ph3 = 0.0f;
     v->amp = (float)vel * (1.0f / 127.0f);
     v->att = 0.0f;
-    v->env = 1.0f;
+    v->env = cg_bass ? 0.5f : 1.0f;
     v->adec = l ? sq2_adec : sq_adec;
     v->edec = l ? sq2_edec : sq_edec;
     v->cut = l ? sq2_cut * fo_mul(FO_SEQ2) : sq_cut * fo_mul(FO_SEQ) * (perf & EN_PF_SWEEP ? 4.0f : 1.0f);   /* (the knob's,
                                                   * moved by the filter motion; PERFORM's Sweep held: the Sequence's two
                                                   * octaves open) */
+    if (cg_bass)                                 /* (a plucked bass: round, its own ring, ~0.4 s; no knob's) */
+        v->cut = 260.0f, v->adec = 0.99975f, v->edec = 0.9994f;
     en_pluck_cut[l] = v->cut;
     v->s1[0] = v->s1[1] = v->s2[0] = v->s2[1] = 0.0f;
     v->last = 0.0f;
-    if (v->voice == SV_PLUCK)
+    if (v->voice == SV_VIBE)
+        vb_strike(v);
+    else if (v->voice == SV_PLUCK)
         ks_strike(v, ks_line[best]);
     else if (v->voice == SV_BODH) {
         const int darb = !l ? 0 : s2_drum();
@@ -2392,6 +2415,10 @@ static void pluck_start(int l, int n, int vel, int rep, int hand, float tight)
             br_stroke(v, tight >= 0.95f ? BR_SWISH : tight >= 0.75f ? BR_EDGE : tight * (1.0f / 0.75f), darb);
         else if (tight > 0.0f || darb)           /* (SESH) the groove's tones; the Darbuka's pattern: a dum each */
             br_stroke(v, tight, darb);
+        if (l && !darb && par[P_S2VOICE] == EN_S2_TUMB) {   /* (ethio) a palm, not a tipper: less of a crack, and duller */
+            v->ks_g *= 0.45f;
+            svf_coefs(v->c1, tight >= 1.5f ? 2200.0f : 1300.0f, 1.2f);
+        }
     }
     else if (SV_STRUNG(v->voice))
         ks2_strike(v, ks_line[best]);
@@ -2652,6 +2679,22 @@ static const char TK_BREAK[][17] = {
 };
 #define TK_NBREAK (sizeof TK_BREAK / sizeof TK_BREAK[0])
 #define TK_GROOVE_VEL 0.9f
+/* (ethio) the congas' tumbao, eight eighths a bar: heel and toe (h), a slap on two (e), and two open tones on four, the
+ * low drum's in some bars (L open, l its softer one, H the high drum). The common pattern, nobody's */
+static const char CG_TUMBAO[][17] = {
+    "h.h.e.h.h.h.L.L.",
+    "h.h.e.h.h.h.L.L.",
+    "h.h.e.hhh.h.L.L.",
+    "h.h.e.l.l.h.L.L.",
+    "h.h.e.h.h.hhL.L.",
+};
+#define CG_NTUMBAO (sizeof CG_TUMBAO / sizeof CG_TUMBAO[0])
+static const char CG_BREAK[][17] = {
+    "h.h.e.h.HHe.L.L.",
+    "h.H.e.H.e.HhL.LL",
+};
+#define CG_NBREAK (sizeof CG_BREAK / sizeof CG_BREAK[0])
+#define CG_GROOVE_VEL 0.6f
 #define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
 static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's,
                                                   * 5 the chaal, 6 the matsuri) */
@@ -2686,9 +2729,25 @@ static void br_hit(char c)
     if (!c || !K[i])
         return;
     br_now = 1;
-    pluck_start(1, 36 + par[P_ROOT] % 12, (int)((float)V[darb][i] * G[darb] + 0.5f), 0, 0,
+    pluck_start(1, 36 + par[P_ROOT] % 12, (int)((float)V[darb][i] * (par[P_S2VOICE] == EN_S2_TUMB ? CG_GROOVE_VEL : G[darb]) + 0.5f), 0, 0,
                 T[darb][i]);
     br_now = 0;
+}
+/* (ethio) the bass under the congas, two bars round and round (an ostinato), on the chord's root (R), its fifth over
+ * (5) and under (u) and its octave (8): the Drone has no bass and the congas have Sequence 2's place */
+static void cg_bass_step(int st)
+{
+    static const char B[2][17] = {"R.....5.8..5..u.", "R..R..5.....u.8."};
+    const char c = B[bar & 1u][st];
+    int n = 36 + en_chord_root % 12;
+    if (c == '.')
+        return;
+    if (n < 40)                                  /* (a bass's lowest is E; the Sub sounds an octave under too) */
+        n += 12;
+    n += c == '5' ? 7 : c == '8' ? 12 : c == 'u' ? -5 : 0;
+    br_now = cg_bass = 1;
+    pluck_start(1, n, st ? 84 : 100, 0, 0, 0.0f);
+    br_now = cg_bass = 0;
 }
 static void br_groove_step(int feel)
 {
@@ -2701,13 +2760,18 @@ static void br_groove_step(int feel)
         return;
     }
     if (!st) {
-        br_bar = (uint8_t)gr_rand(feel == 6 ? 15 : feel == 5 ? 12 : feel == 3 ? (int)DB_NDUYEK : feel == 4 ? (int)DB_NSOFYAN : jig ? (int)BR_NJIG : (int)BR_NBARS);
+        br_bar = (uint8_t)gr_rand(feel == 7 ? 10 : feel == 6 ? 15 : feel == 5 ? 12 : feel == 3 ? (int)DB_NDUYEK : feel == 4 ? (int)DB_NSOFYAN : jig ? (int)BR_NJIG : (int)BR_NBARS);
         br_trip = (uint8_t)((bar & 3u) == 3u ? gr_rand(10) < 4 : gr_rand(10) < 1);   /* (a phrase's end: 4 in 10) */
         if (feel >= 5)                           /* (chaal, the matsuri: a break at most phrases' ends, never mid-phrase) */
             br_trip = (uint8_t)((bar & 3u) == 3u && gr_rand(10) < 7);
     }
     if (feel == 5) {                             /* chaal: its bar, or at a phrase's end a break */
         br_hit((br_trip ? DH_BREAK[br_bar % DH_NBREAK] : DH_CHAAL[br_bar % DH_NCHAAL])[st]);
+        return;
+    }
+    if (feel == 7) {                             /* (ethio) the congas', the same way */
+        cg_bass_step(st);
+        br_hit((br_trip ? CG_BREAK[br_bar % CG_NBREAK] : CG_TUMBAO[br_bar % CG_NTUMBAO])[st]);
         return;
     }
     if (feel == 6) {                             /* (1.12) the Taiko's, the same way */
@@ -2755,10 +2819,10 @@ static void br_trip_hit(void)                  /* the next waiting stroke (a tri
 
 static int s2_feel(void)                         /* the groove Sequence 2's knob asks for (0: none, its pattern) */
 {
-    static const uint8_t F[9] = {1, 2, 0, 3, 4, 0, 5, 0, 6}; /* (Bodh Reel, Bodh Jig, Darbuka, its Duyek, its Sofyan, Dhol,
+    static const uint8_t F[10] = {1, 2, 0, 3, 4, 0, 5, 0, 6, 7}; /* (Bodh Reel, Bodh Jig, Darbuka, its Duyek, its Sofyan, Dhol,
                                                   * its chaal, Taiko, its matsuri) */
     const int k = par[P_S2VOICE] - EN_NS2V;
-    return k >= 0 && k < 9 ? F[k] : 0;
+    return k >= 0 && k < 10 ? F[k] : 0;
 }
 /* (1.11) the Tumbi's triple: the Sequence on the Tumbi picks an accented note three times, TU-tu-tu, the two light ones
  * two thirds of a sixteenth apart (the Bouzouki's own figure under a held key: kt_tutu), as a tumbi player's finger
@@ -3322,6 +3386,7 @@ int en_lead_idea(int8_t *off, uint8_t *dur)
 }
 #endif
 
+static void vl_off(void);
 static int ld_audible(void) { return lead_vol > 0.0f && !(mutes & EN_M_BASS); }
 
 static void lead_off(void)                       /* the note let go (a grace sounding: the note's pitch again) */
@@ -3329,6 +3394,7 @@ static void lead_off(void)                       /* the note let go (a grace sou
     if (orn.n && orn.tg != (float)lead.note)
         lead.cur = (float)lead.note;
     orn.n = 0;
+    vl_off();
     if (lead.on) {
         lead.on = 0;
         midi(0x82, lead.note, 0);
@@ -4679,6 +4745,46 @@ static int ld_take(void)
     return c >= 3;
 }
 
+/* (ethio) the Lead's Vibes: bars of its own, struck, not one voice gliding. A note rings on under the next, the pedal
+ * half down (VL_OFF), so a line stays clear where the scale has semitones; the same bar struck again is one bar */
+#define LV_VIBE 11
+#define NVL 4
+#define VL_OFF (1.0f / (0.65f * EN_SR))          /* (let go: ~0.65 s; 0.3 rang too short, the user, 26 Dec 2026) */
+typedef struct {
+    float ph, ph2, ph3, dt, amp, dec, env, env0, hit, k2, k3, dk, last;
+    uint8_t note, held;
+} vlbar_t;
+static vlbar_t vl[NVL] EN_POOL;                  /* (the RAM region is nearly full) */
+static float vl_tone(void);
+static void vl_off(void)
+{
+    int i;
+    for (i = 0; i < NVL; i++)
+        vl[i].held = 0;
+}
+static void vl_strike(int n)
+{
+    const float u = lv_noise() + 0.5f, vel = 0.72f + 0.28f * u, hard = vl_tone();
+    vlbar_t *b = &vl[0];
+    int i;
+    for (i = 0; i < NVL; i++)                    /* (its own bar if it rings still, else the quietest) */
+        if (vl[i].amp > 0.0f && vl[i].note == n) {
+            b = &vl[i];
+            break;
+        } else if (vl[i].amp < b->amp)
+            b = &vl[i];
+    b->dk = b->amp > 0.0f ? b->last : 0.0f;      /* (what it sounded, faded out: no step) */
+    b->ph = b->ph2 = b->ph3 = 0.0f;
+    b->note = (uint8_t)n;
+    b->held = 1;
+    b->dt = fm_minf(mtof((float)n) * (1.0f / EN_SR), 0.45f);
+    b->amp = vel;
+    b->dec = 1.0f / (fm_clampf(3.4f - (float)(n - 60) * 0.05f, 1.4f, 4.2f) * EN_SR);   /* (a high bar's ring is shorter) */
+    b->env = b->env0 = b->hit = 1.0f;            /* (env0: the attack, ~1 ms) */
+    b->k2 = (0.1f + 0.22f * hard) * vel;
+    b->k3 = (0.05f + 0.16f * hard) * vel;
+}
+
 static void lead_note(int n)                     /* the next note: legato (it glides there), or from silence */
 {
     const int legato = lead.on;
@@ -4689,6 +4795,8 @@ static void lead_note(int n)                     /* the next note: legato (it gl
         lead.cur = (float)n;                     /* (from silence: no glide) */
     lead.note = (uint8_t)n;
     lead.on = 1;
+    if (par[P_LVOICE] == LV_VIBE)
+        vl_strike(n);
     lead.vt = 0.0f;
     lead.fenv = 1.0f;
     lead.vwt = fm_clampf(0.3f + 1.6f * (lv_noise() + 0.5f) + (float)(n - 66) * (1.0f / 24.0f), 0.0f, 3.0f);   /* (AISLING:
@@ -4721,7 +4829,8 @@ static void orn_plan(int dg, int dur)
         {40, 10, 20, 30, 0}, {45, 15, 40, 0, 0},  {20, 5, 35, 40, 0}, {0, 0, 0, 60, 40},
         {0, 5, 0, 80, 15},                       /* (the Slide: slides, a turn now and then) */
         {40, 10, 20, 30, 0},                     /* (Patch: as the synths) */
-        {50, 10, 35, 5, 0}};                     /* (the Shakuhachi: as the Flute) */
+        {50, 10, 35, 5, 0},                      /* (the Shakuhachi: as the Flute) */
+        {0, 0, 0, 0, 0}};                        /* (ethio: the Vibes, none: a bar can't slide) */
     const uint32_t r0 = seq_rand(&or_rng), r1 = seq_rand(&or_rng), r2 = seq_rand(&or_rng);
     const int lv = (unsigned)par[P_LVOICE] < EN_NBV ? par[P_LVOICE] : 0, nt = lead.note;
     const float note = (float)nt, u = (float)(r2 >> 8) * (1.0f / 16777216.0f), nl = (float)dur * step_len;
@@ -4732,7 +4841,7 @@ static void orn_plan(int dg, int dur)
     orn.n = orn.i = 0;
     orn.t = 0;
     orn.tg = note, orn.gk = ld_gk;
-    if (!lead.on || r0 % 100u >= (uint32_t)par[P_ORN] || ld_deg_raw(dg) != nt)
+    if (!lead.on || lv == LV_VIBE || r0 % 100u >= (uint32_t)par[P_ORN] || ld_deg_raw(dg) != nt)
         return;                                  /* (none; nor on a note held in the range from off it) */
     while (kind < 4 && c >= W[lv][kind])         /* (0 cut, 1 tap, 2 roll, 3 slide, 4 turn; 5 cran) */
         c -= W[lv][kind++];
@@ -5708,6 +5817,7 @@ static void quiet(void)
     dr_lvl[0] = dr_lvl[1] = 0.0f;
     lead_off();
     lead.env = 0.0f;
+    memset(vl, 0, sizeof vl);
     ld_key = -1;                                 /* (BERLIN) a key held on the Lead let go too: its phrases again */
     if (ld_cap & CP_ANS)                         /* (the keys' answer not begun: dropped) */
         ld_due = 0;
@@ -7989,9 +8099,66 @@ static void render_pt_pluck(pluck_t *v, uint32_t n, float g, float es, float rv)
         midi(0x80u | PL_CH(v), v->note, 0);
     }
 }
+/* (ethio) the Vibes: a vibraphone's bar is cut so its second mode is two octaves over its first (1 and 4), a third near
+ * 10 heard only as the mallet lands. The low bars ring for seconds, the pedal down; the fans in the tubes, on one
+ * motor, sway the level slowly. Decay is how long it rings, Cutoff and the velocity how hard the mallet is */
+#define VB_RATE (4.6f / EN_SR)                   /* (the motor) */
+#define VB_DEPTH 0.2f                            /* (the level sways between 1 and 1 - 2 x this) */
+static float vb_mot;
+static void render_vibe(pluck_t *v, uint32_t n, float g, float es, float rv)
+{
+    float amp = v->amp, env = v->env, att = v->att, hit_ = v->ks_fb, dk = v->ks_dk, ph = v->ph, ph2 = v->ph2,
+          ph3 = v->ph3, m = vb_mot, y = 0.0f;
+    const float dt = v->dt, dt2 = v->dt2, dt3 = fm_minf(9.9f * dt, 0.45f), k2 = v->ks_a1, k3 = v->ks_a2;
+    uint32_t j;
+    for (j = 0; j < n; j++) {
+        float x = sine(ph) + k2 * env * sine(ph2) + k3 * hit_ * sine(ph3);
+        x *= amp * att * g * (1.0f - VB_DEPTH * (1.0f + sine(m)));
+        y = x += dk;                             /* (what it took over, fading out: no step) */
+        dk *= 0.97f;
+        mixl[j] += x * v->gl;
+        mixr[j] += x * v->gr;
+        rsend[j] += x * rv;
+        esend[j] += x * es;
+        ph += dt, ph2 += dt2, ph3 += dt3, m += VB_RATE;
+        if (ph >= 1.0f)
+            ph -= 1.0f;
+        if (ph2 >= 1.0f)
+            ph2 -= 1.0f;
+        if (ph3 >= 1.0f)
+            ph3 -= 1.0f;
+        if (m >= 1.0f)
+            m -= 1.0f;
+        amp *= v->adec;
+        env *= v->edec;
+        hit_ *= 0.9988f;                         /* (~19 ms) */
+        att += (1.0f - att) * 0.03f;
+    }
+    v->amp = amp, v->env = env, v->att = att, v->ks_fb = hit_ < 1e-6f ? 0.0f : hit_, v->tk = 0;
+    v->ks_dk = fm_fabsf(dk) < 1e-6f ? 0.0f : dk;
+    v->ph = ph, v->ph2 = ph2, v->ph3 = ph3, v->last = y;
+    if (amp < 0.0008f) {
+        v->on = 0;
+        midi(0x80u | PL_CH(v), v->note, 0);
+    }
+}
+/* (ethio) the Sequence's Vibes step back while the Lead's Vibes have the tune, VB_BACK of their level, and forward again
+ * once it has rested ~1.5 s: one player coming forward, not two in one register */
+#define VB_BACK 0.4f
+static float vb_duck = 1.0f, vb_wait;
+static void vb_step(uint32_t n)
+{
+    const float d = (float)n * (1.0f / EN_SR);
+    if (par[P_LVOICE] == LV_VIBE && lead.on && ld_audible())
+        vb_wait = 1.5f;
+    else
+        vb_wait = fm_maxf(vb_wait - d, 0.0f);
+    vb_duck += ((vb_wait > 0.0f ? VB_BACK : 1.0f) - vb_duck) * fm_minf(d * 2.5f, 1.0f);
+}
 static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_ks) */
 {
     int i;
+    vb_step(n);
     /* (1.11.1) a hand on the Sequence while its own pattern plays is in front of it, HAND_OVER louder, as a player
      * over an accompaniment is (the lead's keys were lost under its own pattern: the user, 21 Dec 2026); never past a
      * full level's */
@@ -8004,12 +8171,14 @@ static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_
                     /* (x2 since the echo report: the Sequences' repeats were barely heard against their dry) */
                     es = 1.2f * (sq_echo[v->layer] + fx_rep * (2.5f - sq_echo[v->layer]));   /* (Repeat: thrown in) */
         uint32_t j;
-        float y = 0.0f;
+        float y = 0.0f, dk = v->ks_dk;           /* (dk: 0 but for the tumbao's bass, over the note it took) */
         if (!v->on)
             continue;
         if (v->voice >= SV_PLUCK) {              /* (a string or the drum: no oscillator, not these filters; Patch:
                                                   * its own) */
-            if (v->voice == SV_PATCH)
+            if (v->voice == SV_VIBE)
+                render_vibe(v, n, v->hand ? g : g * vb_duck, es, 0.35f * sq_rev[v->layer]);
+            else if (v->voice == SV_PATCH)
                 render_pt_pluck(v, n, g, es, 0.35f * sq_rev[v->layer]);
             else if (v->voice == SV_PLUCK)
                 render_ks(v, ks_line[i], n, g, es, 0.35f * sq_rev[v->layer]);
@@ -8045,7 +8214,9 @@ static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_
                 ph2 -= 1.0f;
             x = svf_lp(v->c1, v->s1, x, &bp);
             x = svf_lp(v->c2, v->s2, x, &bp);
-            y = x *= amp * att * g;
+            x *= amp * att * g;
+            y = x += dk;
+            dk *= 0.97f;
             mixl[j] += x * v->gl;
             mixr[j] += x * v->gr;
             rsend[j] += x * 0.35f * sq_rev[v->layer];
@@ -8055,11 +8226,13 @@ static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_
             att += (1.0f - att) * 0.03f;
         }
         v->amp = amp, v->env = env, v->att = att, v->ph = ph, v->ph2 = ph2, v->last = y;
+        v->ks_dk = fm_fabsf(dk) < 1e-6f ? 0.0f : dk;
         if (amp < 0.0008f) {
             v->on = 0;
             midi(0x80u | PL_CH(v), v->note, 0);
         }
     }
+    vb_mot = frac1(vb_mot + (float)n * VB_RATE);   /* (one motor for every bar) */
 }
 
 /* (BERLIN) the Drone's sound: its two banks, each voice low-passed (Colour), into a bus; Strings through the
@@ -8152,6 +8325,10 @@ int en_ld_ok(void)                               /* (host tests, AISLING) the Le
     for (i = 0; i < OR_MAX; i++)                 /* (the ornament's events: a pitch, or -1 for "from where it is") */
         ok &= ks_fine(orn.cu[i]) & ks_fine(orn.to[i]) & ks_fine(orn.k[i]);
     ok &= (lead.aph >= 0.0f && lead.aph < 1.0f);
+    for (i = 0; i < NVL; i++)                    /* (ethio: the Vibes' bars) */
+        ok &= ks_fine(vl[i].amp) & ks_fine(vl[i].env) & ks_fine(vl[i].env0) & ks_fine(vl[i].hit) & ks_fine(vl[i].dk) &
+              (vl[i].ph >= 0.0f && vl[i].ph < 1.0f) & (vl[i].ph2 >= 0.0f && vl[i].ph2 < 1.0f) &
+              (vl[i].ph3 >= 0.0f && vl[i].ph3 < 1.0f);
     ok &= (lead.ph >= 0.0f && lead.ph < 1.0f) & (lead.ph2 >= 0.0f && lead.ph2 < 1.0f) &
           (lead.ph3 >= 0.0f && lead.ph3 < 1.0f) & (lead.vph >= 0.0f && lead.vph < 1.0f) & ks_fine(lead.soft);
     for (i = 0; i < 2; i++) {
@@ -8545,7 +8722,7 @@ static void render_drone(uint32_t n)
 
 /* (AISLING) the new voices' levels, each heard as loud as the Flute on the same note (test_lead_voices_level), and
  * their colours */
-static const float LV_GAIN[6] = {0.507f, 0.638f, 1.55f, 0.86f, 1.0f, 1.0f};   /* the Chanter's, the Fiddle's, the Voice's, the
+static const float LV_GAIN[7] = {0.507f, 0.638f, 1.55f, 0.86f, 1.0f, 1.0f, 1.0f};   /* the Chanter's, the Fiddle's, the Voice's, the
                                                   * Slide's */
 #define FIDDLE_SOFT 0.30f                       /* (SESH) the Fiddle's top cut: 1 - exp(-2 pi 2500 / 44100) */
 #define LV_TRIM 0.031f                           /* (the Fiddle's: octaves a semitone over its middle, 66; a saw's low
@@ -8621,6 +8798,65 @@ static float sh_under(float vt, float n)         /* (the Shakuhachi's slide up i
     return (0.35f + 0.5f * fm_clampf((84.0f - n) * (1.0f / 24.0f), 0.0f, 1.0f)) * fm_clampf(vt * 40.0f, 0.0f, 1.0f) *
            fm_expf(-vt * 7.5f);
 }
+static float vl_tone(void)                       /* how hard the Lead's mallet is, 0..1: Tone, moved by the filter motion */
+{
+    return fm_clampf(0.5f * ld_tone * fo_mul(FO_LEAD), 0.0f, 1.0f);
+}
+#define VL_GAIN 1.5f                             /* (a struck note falls away: as loud over a line as the Flute) */
+static void render_vlead(uint32_t n)             /* (ethio) the bars still ringing, whatever the voice is now */
+{
+    const float g = lead_vol * 0.45f * VL_GAIN, rv = 0.45f * ld_rev, es = 0.6f * ld_echo;
+    float top = 0.0f;
+    int i;
+    uint32_t j;
+    for (i = 0; i < NVL; i++) {
+        vlbar_t *b = &vl[i];
+        const float dt = b->dt, dt2 = fm_minf(4.0f * dt, 0.45f), dt3 = fm_minf(9.9f * dt, 0.45f),
+                    dec = 1.0f - (b->held && par[P_LVOICE] == LV_VIBE ? b->dec : VL_OFF), edec = 1.0f - 3.0f * b->dec;
+        float m = vb_mot, y = 0.0f;
+        if (b->amp <= 0.0f)
+            continue;
+        for (j = 0; j < n; j++) {
+            const float x = b->amp * (sine(b->ph) + b->k2 * b->env * sine(b->ph2) + b->k3 * b->hit * sine(b->ph3)) *
+                            (1.0f - VB_DEPTH * (1.0f + sine(m)));
+            float a;
+            y = x * (1.0f - b->env0) + b->dk;
+            a = y * g;
+            mixl[j] += a * 1.08f;                /* (a little left, the Sequence's bars the other way) */
+            mixr[j] += a * 0.84f;
+            rsend[j] += a * rv;
+            esend[j] += a * es;
+            b->dk *= 0.97f;
+            b->env0 *= 0.97f;
+            b->ph += dt, b->ph2 += dt2, b->ph3 += dt3, m += VB_RATE;
+            if (b->ph >= 1.0f)
+                b->ph -= 1.0f;
+            if (b->ph2 >= 1.0f)
+                b->ph2 -= 1.0f;
+            if (b->ph3 >= 1.0f)
+                b->ph3 -= 1.0f;
+            if (m >= 1.0f)
+                m -= 1.0f;
+            b->amp *= dec;
+            b->env *= edec;
+            b->hit *= 0.9988f;
+        }
+        b->last = y;
+        if (fm_fabsf(b->dk) < 1e-6f)
+            b->dk = 0.0f;
+        if (b->env0 < 1e-6f)
+            b->env0 = 0.0f;
+        if (b->hit < 1e-6f)
+            b->hit = 0.0f;
+        if (b->env < 1e-6f)
+            b->env = 0.0f;
+        if (b->amp < 0.0005f)
+            b->amp = 0.0f;
+        top = fm_maxf(top, b->amp);
+    }
+    if (par[P_LVOICE] == LV_VIBE)
+        lead.env = en_bass_level = top;          /* (the meter) */
+}
 static void render_lead(uint32_t n)
 {
     const int lv = (unsigned)par[P_LVOICE] < EN_NBV ? par[P_LVOICE] : 0;
@@ -8634,6 +8870,9 @@ static void render_lead(uint32_t n)
     uint32_t j;
     float dt = 0.0f, h2 = 0.0f, h3 = 0.0f, br = 0.0f, ck = 0.0f, stop = 1.0f, trim = 1.0f, vdg = 0.0f, pd = 0.0f,
           h4 = 0.0f, h5 = 0.0f, jn = 1.0f, rc[3][3] = {{0.0f}}, tg = orn.n ? orn.tg : (float)lead.note, gk = orn.n ? orn.gk : ld_gk;
+    render_vlead(n);
+    if (lv == LV_VIBE)
+        return;
     if (!lead.on && lead.env < 1e-5f) {
         en_bass_level = 0.0f;                    /* (the meter, at rest) */
         return;

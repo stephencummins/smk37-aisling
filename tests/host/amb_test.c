@@ -3023,10 +3023,16 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
             en_param_text(P_LVOICE, 10, t);
             CHECK(!strcmp(t, "Shaku"), "test_voices_listed: lead voice 10 %s (Shaku)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == EN_SV_SHAM && en_param_info(P_S2VOICE)->hi == 19,   /* (SESH: the two grooves
+            en_param_text(P_LVOICE, 11, t);
+            CHECK(!strcmp(t, "Vibes") && en_param_info(P_LVOICE)->hi == 11, "test_voices_listed: lead voice 11 %s (Vibes, the last)", t);
+            CHECK(en_param_info(P_SVOICE)->hi == EN_SV_VIBE && en_param_info(P_S2VOICE)->hi == EN_S2_TUMB,   /* (SESH: the two grooves
                                                   * after Sequence 2's Patch; then the Darbuka and its two; the
                                                   * Dhol and its chaal) */
-                  "test_voices_listed: hi %d, %d (10, 19)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+                  "test_voices_listed: hi %d, %d (12, 20)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            en_param_text(P_SVOICE, EN_SV_VIBE, t);
+            CHECK(!strcmp(t, "Vibes"), "test_voices_listed: seq voice %d %s (Vibes)", EN_SV_VIBE, t);
+            en_param_text(P_S2VOICE, EN_S2_TUMB, t);
+            CHECK(!strcmp(t, "Tumbao"), "test_voices_listed: seq2 voice %d %s (Tumbao)", EN_S2_TUMB, t);
             en_param_text(P_S2VOICE, EN_S2_DHOL, t);
             CHECK(!strcmp(t, "Dhol"), "test_voices_listed: seq2 voice %d %s (Dhol)", EN_S2_DHOL, t);
             en_param_text(P_S2VOICE, EN_S2_DHOL + 1, t);
@@ -3048,8 +3054,8 @@ int main(void)
                 CHECK(!strcmp(t, L[i]), "test_voices_listed: lead voice %d %s (%s)", 4 + i, t, L[i]);
             }
             en_param_text(P_LVOICE, 2, t);
-            CHECK(!strcmp(t, "Flute") && en_param_info(P_LVOICE)->hi == 10,
-                  "test_voices_listed: lead voice 2 %s (Flute, kept), hi %d (10)", t, en_param_info(P_LVOICE)->hi);
+            CHECK(!strcmp(t, "Flute") && en_param_info(P_LVOICE)->hi == 11,
+                  "test_voices_listed: lead voice 2 %s (Flute, kept), hi %d (11)", t, en_param_info(P_LVOICE)->hi);
         }
         en_param_text(P_CATT, 40, t);
         CHECK(!strcmp(t, "40"), "attack 40, unsigned: %s", t);
@@ -4326,10 +4332,10 @@ int main(void)
     {
         static float x[2 * 44100];
         static const int OCT[7] = {-1, -1, 0, 0, 1, 1, 1}, DEG[7] = {0, 4, 0, 4, 0, 4, 7};
-        static const int PC[6] = {1, 2, 4, 5, 6, 1}, PV[6] = {6, 5, 7, 7, 6, 10};
-        static const char *const VN[11] = {"", "", "Flute", "", "", "Chanter", "Fiddle", "Voice", "Slide",
-                                           "Patch", "Shaku"};
-        static const char *const PN[6] = {"Burren", "Aran", "Blasket", "Samhain", "Connemara", "Burren"};
+        static const int PC[7] = {1, 2, 4, 5, 6, 1, 1}, PV[7] = {6, 5, 7, 7, 6, 10, 11};
+        static const char *const VN[12] = {"", "", "Flute", "", "", "Chanter", "Fiddle", "Voice", "Slide",
+                                           "Patch", "Shaku", "Vibes"};
+        static const char *const PN[7] = {"Burren", "Aran", "Blasket", "Samhain", "Connemara", "Burren", "Burren"};
         double lv[7][6], a[2];
         int k, v, w, n, nt[7];
         for (k = 0; k < 7; k++)
@@ -4375,7 +4381,7 @@ int main(void)
                 CHECK(fabs(lv[k][w] - lv[k][0]) < 2.0, "test_lead_voices_level: note %d %s %.1f dB(A), the Flute %.1f",
                       nt[k], VN[w == 5 ? 10 : 4 + w], lv[k][w], lv[k][0]);
         }
-        for (k = 0; k < 6; k++) {
+        for (k = 0; k < 7; k++) {                /* (the Vibes here, by the line: a held note of theirs dies away) */
             for (v = 0; v < 2; v++) {            /* (iii) */
                 int16_t pp[P_NPARAMS];
                 uint16_t pl;
