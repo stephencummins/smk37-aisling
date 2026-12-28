@@ -56,9 +56,8 @@ static void palette_set(uint32_t i)
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
 
-static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
+static void cv_open(uint32_t w, uint32_t h)
 {
-    uint32_t i, n;
     if (w * h > CV_MAX)
         h = CV_MAX / w;
     lcd_sync();                     /* the last blit may still read cv_px */
@@ -66,9 +65,65 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
     cv_h = h;
     cv_oy = cv_y0 = 0;
     cv_y1 = (int32_t)h;
-    n = w * h;
+}
+static int32_t cv_wx = -1, cv_wy;                /* (1.14) where this canvas goes on the wall; -1: a plain one */
+static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
+{
+    uint32_t i, n;
+    cv_open(w, h);
+    cv_wx = -1;
+    n = cv_w * cv_h;
     for (i = 0; i < n; i++)
         cv_px[i] = swap16(bg);
+}
+
+/* (1.14) the wall: the site's bit-art (web/brand/wall.js) behind the pages, 16 x 16 squares of 15 pixels. ui.c's
+ * wall_sync grows it and picks its colours; painted here in the one pass that clears the canvas. */
+#define WALL_PX 15u
+static uint16_t wall_row[16], wall_col[16];      /* bit x: square x lit; a column's colour, byte-swapped */
+static void cv_begin_wall(uint32_t w, uint32_t h, uint16_t bg, uint32_t sx, uint32_t sy)   /* sx, sy: where it goes on the screen */
+{
+    const uint16_t sbg = swap16(bg);
+    uint32_t y, x, i;
+    uint16_t *q = cv_px;
+    cv_open(w, h);
+    cv_wx = (int32_t)sx, cv_wy = (int32_t)sy;
+    for (y = 0; y < cv_h; y++) {
+        const uint32_t row = wall_row[(sy + y) / WALL_PX & 15u];
+        for (x = 0; x < cv_w;) {
+            const uint32_t c = (sx + x) / WALL_PX & 15u;
+            const uint16_t v = row >> c & 1u ? wall_col[c] : sbg;
+            uint32_t n = WALL_PX - (sx + x) % WALL_PX;
+            if (n > cv_w - x)
+                n = cv_w - x;
+            for (i = 0; i < n; i++)
+                *q++ = v;
+            x += n;
+        }
+    }
+}
+
+/* clear a part of the canvas back to what is behind it: the wall, or bg on a plain canvas */
+static void cv_clear(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t bg)
+{
+    const uint16_t sbg = swap16(bg);
+    int32_t x1 = x + w, y1 = y + h + cv_oy, i;
+    y += cv_oy;
+    if (x < 0)
+        x = 0;
+    if (y < cv_y0)
+        y = cv_y0;
+    if (x1 > (int32_t)cv_w)
+        x1 = (int32_t)cv_w;
+    if (y1 > cv_y1)
+        y1 = cv_y1;
+    for (; y < y1; y++) {
+        const uint32_t row = cv_wx < 0 ? 0u : wall_row[(uint32_t)(cv_wy + y) / WALL_PX & 15u];
+        for (i = x; i < x1; i++) {
+            const uint32_t c = (uint32_t)(cv_wx + i) / WALL_PX & 15u;
+            cv_px[(uint32_t)y * cv_w + (uint32_t)i] = row >> c & 1u ? wall_col[c] : sbg;
+        }
+    }
 }
 
 /* X0X: draw the next things as if the canvas were rows y0 .. y0+h-1 alone (one band of a
