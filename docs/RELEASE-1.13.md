@@ -1,0 +1,43 @@
+# AISLING 1.13
+
+A microphone, music from Addis Ababa, and gnomes in the quilt: on the FM-1, a voice or an instrument over the piece; a vibraphone, congas with a bass under them, two Ethiopian scales, and a new
+pack of eight pieces, Addis. For the FM-1 and the SMK-37 Elite.
+
+## New
+
+- **A microphone** (the FM-1 only). Sing or play over the piece: a microphone goes into a USB sound card, the card into the
+  FM-1, and the sound comes out of the FM-1 with the piece, through its echo and reverb. HOME a third time has two new knobs, **Mic**
+  and **Level**. The FM-1 gives the card no power, so it needs a USB-C charge splitter and a charger, or a powered hub. While Mic
+  is on, the FM-1 is not on USB to a computer: no USB MIDI, clock or recording, and no SESH. It is off at every start.
+  With a Teenage Engineering fx-mic, [Mic Gnome](https://gnomes.stephen8n.com/mic/) makes the microphone's own effects in the browser.
+- **The Vibes** (the Lead, after Shaku; the Sequence, after the Shamisen): a vibraphone. Its bars are struck, not blown or
+  bowed, so notes ring on over each other, up to four at once on the Lead, with the slow sway of the motor. When both layers play it, the
+  Sequence's steps back while the Lead has the tune.
+- **The Tumbao** (Sequence 2, after T. Matsuri): a pair of congas playing the pattern of that name, with a break at some phrases'
+  ends, and a plucked bass going round under them on the chord's root.
+- **A xylophone on the screen** in place of the harp while the Tumbao plays: five wooden bars, one for each layer, that fill
+  and jump as the layers play.
+- **Two Ethiopian scales** on the Key page: **Bati** (C E F G B) and **Anchihoye** (C Db F Gb A). Two others were here already
+  under other names: Tizita has the major pentatonic's notes, and Ambassel has Miyako's.
+- **The Addis pack**: eight pieces, by day (Rain on Tin, Buna, Adey Abeba, Merkato) and by night (Entoto, Abay, Last Taxi
+  and "Piassa, Late"). Its starting point is the jazz made in Addis Ababa since the late 1960s; every tune is new. The Harp stands in for the krar, the
+  Ethiopian lyre, in Adey Abeba and Abay. It needs 1.13; an older AISLING refuses it.
+- **Gnomes in the quilt.** Leave the Aisling page alone for 20 seconds and about half the quilt's blocks are now gnomes, among
+  the knots and the patchwork. Each piece still has a quilt of its own.
+
+## Changed
+
+- Saved pieces and an installed pack stay as they are.
+
+## Corrections welcome
+
+Addis was made by an outsider to the music, from listening and reading, and the notes of its scales came at second hand. Players
+tune these scales by ear and vary them; the ones here are the nearest notes of a piano. Corrections from Ethiopian musicians and listeners are very welcome, and will
+go into the next version.
+
+## Tried
+
+Test builds were installed on 27 December 2026 on one FM-1 (its build had the microphone input) and on one
+SMK-37 Elite, each with the Addis pack. The FM-1 played all eight pieces for a few seconds each and the Elite one piece for half a
+minute, with no dropouts, and the saved pieces came through both updates unchanged. An earlier build with the same microphone input, on 1.12, played a microphone through one USB sound card on that FM-1. The rest was tested in the simulator. A session of several
+instruments has not been tried with 1.13.

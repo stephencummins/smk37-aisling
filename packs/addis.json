@@ -11,6 +11,7 @@
  "pieces": [
   {
    "name": "Rain on Tin",
+    "picture": "addis/rain-on-tin.webp",
    "side": "light",
    "about": "Rain on a tin roof. C Anchihoye, slow: vibes over jazz chords on the organ, congas and bass.",
    "air": {
@@ -111,6 +112,7 @@
   },
   {
    "name": "Buna",
+    "picture": "addis/buna.webp",
    "side": "light",
    "about": "Coffee, taken slowly. D Tizita: vibes over a warm organ, congas played softly.",
    "air": {
@@ -205,6 +207,7 @@
   },
   {
    "name": "Adey Abeba",
+    "picture": "addis/adey-abeba.webp",
    "side": "light",
    "about": "The yellow daisies of the September new year. E flat Tizita, bright and walking.",
    "air": {
@@ -301,6 +304,7 @@
   },
   {
    "name": "Merkato",
+    "picture": "addis/merkato.webp",
    "side": "light",
    "about": "The big market at noon. D Bati, quick: congas out in front, everyone talking at once.",
    "air": {
@@ -397,6 +401,7 @@
   },
   {
    "name": "Piassa, Late",
+    "picture": "addis/piassa-late.webp",
    "side": "dark",
    "about": "An old quarter of Addis Ababa, after hours. C Bati, quick: congas, bass and vibes over a minor vamp.",
    "air": {
@@ -499,6 +504,7 @@
   },
   {
    "name": "Entoto",
+    "picture": "addis/entoto.webp",
    "side": "dark",
    "about": "The hills above the city, before light. E Ambassel, no drums: vibes, strings and a lot of room.",
    "air": {
@@ -589,6 +595,7 @@
   },
   {
    "name": "Abay",
+    "picture": "addis/abay.webp",
    "side": "dark",
    "about": "The Blue Nile at night. E flat Ambassel, rolling: a plucked line under the vibes.",
    "air": {
@@ -687,6 +694,7 @@
   },
   {
    "name": "Last Taxi",
+    "picture": "addis/last-taxi.webp",
    "side": "dark",
    "about": "Home at three in the morning, too fast. C sharp Anchihoye, the quickest here.",
    "air": {
