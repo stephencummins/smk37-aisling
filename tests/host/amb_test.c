@@ -2395,6 +2395,60 @@ static void test_taiko(void)
     printf("  taiko: 0.15 s after a low key %.4f, the Bodhran %.4f\n", (double)late[1], (double)late[0]);
 }
 
+/* (1.13) the congas' tumbao, from the knob and from the page (en_groove 7), told by its steps: the open tones on 13 and
+ * 15, nothing on 2, 6 or 14, and the bass's own on 4 every other bar */
+static int tumbao_heard(float secs, uint32_t *bars, uint32_t *strokes)
+{
+    uint16_t got[16] = {0};
+    uint32_t i, last = 0, b, miss = 0, bass = 0;
+    s2e_n = 0;
+    peak = 0.0f, bad = 0;
+    run(secs);
+    for (i = *strokes = 0; i < s2e_n; i++)
+        if (s2e[i] >> 8 & 1u) {
+            b = (s2e[i] >> 16) / 16u;
+            if (b > last)
+                last = b;
+            if (b < 16u)
+                got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            ++*strokes;
+        }
+    if (last > 15u)
+        last = 15u;
+    for (b = 1; b < last; b++) {
+        miss += !(got[b] >> 12 & 1u) || !(got[b] >> 14 & 1u) || (got[b] & 0x2022u);
+        bass += got[b] >> 3 & 1u;
+    }
+    *bars = last ? last - 1u : 0;
+    return last >= 6u && !miss && bass * 2u + 1u >= *bars && bass * 2u <= *bars + 1u;
+}
+static void test_tumbao(void)
+{
+    int k;
+    for (k = 0; k < 4; k++) {                    /* 0 the knob; 1 the page's on it; 2 the page's on a Bodhran; 3 a number too far: a reel */
+        uint32_t bars, strokes;
+        int heard;
+        fresh();
+        shipped(6);
+        en_groove(0);
+        en_set(P_S2VOICE, k < 2 ? EN_S2_TUMB : 9);
+        en_play(1);
+        if (k)
+            en_groove(k == 3 ? 8 : 7);
+        run(0.3f);
+        heard = tumbao_heard(24.0f, &bars, &strokes);
+        CHECK(!bad && peak < 1.0f, "test_tumbao: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        CHECK(heard == (k < 3), "test_tumbao: %d: heard %d (%u strokes in %u bars)", k, heard, strokes, bars);
+        printf("  tumbao %d: heard %d, %u strokes in %u bars, peak %.2f\n", k, heard, strokes, bars, (double)peak);
+        if (k == 2) {                            /* let go: the pattern again, on the same drum */
+            en_groove(0);
+            run(0.3f);
+            CHECK(!tumbao_heard(24.0f, &bars, &strokes), "test_tumbao: let go, it plays on");
+        }
+    }
+    en_groove(0);
+}
+
 /* The Tumbi (the Sequence's knob, after its Patch): the Bouzouki's string, an accented note picked three times. So the
  * same line strikes more often on it than on the Bouzouki, and stays in bounds */
 static void test_tumbi(void)
@@ -4695,6 +4749,7 @@ int main(void)
     test_darbuka_aksak();
     test_dhol();
     test_taiko();
+    test_tumbao();
     test_tumbi();
     test_kanun();
     test_algoza();
