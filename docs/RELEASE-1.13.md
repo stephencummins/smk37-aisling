@@ -37,7 +37,9 @@ go into the next version.
 
 ## Tried
 
-Test builds were installed on 27 December 2026 on one FM-1 (its build had the microphone input) and on one
-SMK-37 Elite, each with the Addis pack. The FM-1 played all eight pieces for a few seconds each and the Elite one piece for half a
-minute, with no dropouts, and the saved pieces came through both updates unchanged. An earlier build with the same microphone input, on 1.12, played a microphone through one USB sound card on that FM-1. The rest was tested in the simulator. A session of several
-instruments has not been tried with 1.13.
+The release files were installed on 28 December 2026 on one FM-1 and one SMK-37 Elite, each with the Addis pack. Each played
+one piece for about half a minute with no dropouts; on the Elite the processor touched 100% once. The saved pieces came
+through both updates unchanged. Test builds the day before played all eight Addis pieces on the FM-1, for a few seconds each.
+The microphone works on the FM-1 through one USB sound card, with no crackles, tried on a test build of the same code; other
+sound cards have not been tried, and the delay on the voice has not been measured. The rest was tested in the simulator. A
+session of several instruments has not been tried with 1.13.
