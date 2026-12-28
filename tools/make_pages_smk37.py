@@ -205,7 +205,7 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <main class="bench">
 <div class="strip">
 <p class="lab"><b>aisling</b> · Irish ambient for the M-VAVE SMK-37 Elite</p>
-<p class="lab">v1.12 · __BY__</p>
+<p class="lab">v1.13 · __BY__</p>
 </div>
 
 <div class="mg-cover">
@@ -269,10 +269,13 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <li><b>The way back</b> to M-VAVE's firmware is proven: off, and on again.</li>
 </ol>
 <p class="mg-go"><a class="btn go big" href="manual/#s11">How to install</a></p>
-<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.12</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
+<p class="mg-small"><a href="__REPO__/releases/latest">Download 1.13</a> · <a href="manual/">The manual</a> · <a href="__REPO__">Source</a> · <a href="__FM1__">The FM-1 version</a></p>
 </section>
 
 <section class="mg-fold" aria-label="More about AISLING on the Elite">
+<details><summary>1.13 <small>a vibraphone, congas, gnomes</small></summary><div class="mg-in">
+<p><strong>1.13 is the FM-1's 1.13 on the Elite:</strong> music from Addis Ababa, with a vibraphone, congas with a bass under them, a xylophone on the screen while they play, two Ethiopian five-note scales, Bati and Anchihoye, and <a href="../packs/#addis">the Addis pack</a>, eight pieces by day and by night. And about half the quilt's blocks are now gnomes. A test build of it was installed on one Elite with the Addis pack on 27 December 2026, and played one piece for half a minute with no dropouts. Addis was made by an outsider to the music, and its scales came at second hand: corrections from Ethiopian musicians and listeners are very welcome.</p>
+</div></details>
 <details><summary>1.12 <small>a koto, a shamisen, a taiko</small></summary><div class="mg-in">
 <p><strong>1.12 is the FM-1's 1.12 on the Elite:</strong> Japanese music beside the Irish, Turkish and Punjabi, with a koto, a shamisen and a taiko, two five-note scales, Miyako and Hirajoshi, and <a href="../packs/#engawa">the Engawa pack</a>, eight pieces through a year. A test build of it was installed on one Elite with the Engawa pack on 23 December 2026, and played with no dropouts. Engawa was made by an outsider to the music: corrections are very welcome.</p>
 <p>Under it is 1.11.1, which is installed on one Elite. It is 1.11 with the kanun better to play by hand at a session: a key held on it trembles, and a hand on the Sequence is in front of its pattern.</p>

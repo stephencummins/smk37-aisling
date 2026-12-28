@@ -2395,6 +2395,60 @@ static void test_taiko(void)
     printf("  taiko: 0.15 s after a low key %.4f, the Bodhran %.4f\n", (double)late[1], (double)late[0]);
 }
 
+/* (1.13) the congas' tumbao, from the knob and from the page (en_groove 7), told by its steps: the open tones on 13 and
+ * 15, nothing on 2, 6 or 14, and the bass's own on 4 every other bar */
+static int tumbao_heard(float secs, uint32_t *bars, uint32_t *strokes)
+{
+    uint16_t got[16] = {0};
+    uint32_t i, last = 0, b, miss = 0, bass = 0;
+    s2e_n = 0;
+    peak = 0.0f, bad = 0;
+    run(secs);
+    for (i = *strokes = 0; i < s2e_n; i++)
+        if (s2e[i] >> 8 & 1u) {
+            b = (s2e[i] >> 16) / 16u;
+            if (b > last)
+                last = b;
+            if (b < 16u)
+                got[b] |= (uint16_t)(1u << (s2e[i] >> 16 & 15u));
+            ++*strokes;
+        }
+    if (last > 15u)
+        last = 15u;
+    for (b = 1; b < last; b++) {
+        miss += !(got[b] >> 12 & 1u) || !(got[b] >> 14 & 1u) || (got[b] & 0x2022u);
+        bass += got[b] >> 3 & 1u;
+    }
+    *bars = last ? last - 1u : 0;
+    return last >= 6u && !miss && bass * 2u + 1u >= *bars && bass * 2u <= *bars + 1u;
+}
+static void test_tumbao(void)
+{
+    int k;
+    for (k = 0; k < 4; k++) {                    /* 0 the knob; 1 the page's on it; 2 the page's on a Bodhran; 3 a number too far: a reel */
+        uint32_t bars, strokes;
+        int heard;
+        fresh();
+        shipped(6);
+        en_groove(0);
+        en_set(P_S2VOICE, k < 2 ? EN_S2_TUMB : 9);
+        en_play(1);
+        if (k)
+            en_groove(k == 3 ? 8 : 7);
+        run(0.3f);
+        heard = tumbao_heard(24.0f, &bars, &strokes);
+        CHECK(!bad && peak < 1.0f, "test_tumbao: %d out of bounds (peak %.2f, %d bad)", k, (double)peak, bad);
+        CHECK(heard == (k < 3), "test_tumbao: %d: heard %d (%u strokes in %u bars)", k, heard, strokes, bars);
+        printf("  tumbao %d: heard %d, %u strokes in %u bars, peak %.2f\n", k, heard, strokes, bars, (double)peak);
+        if (k == 2) {                            /* let go: the pattern again, on the same drum */
+            en_groove(0);
+            run(0.3f);
+            CHECK(!tumbao_heard(24.0f, &bars, &strokes), "test_tumbao: let go, it plays on");
+        }
+    }
+    en_groove(0);
+}
+
 /* The Tumbi (the Sequence's knob, after its Patch): the Bouzouki's string, an accented note picked three times. So the
  * same line strikes more often on it than on the Bouzouki, and stays in bounds */
 static void test_tumbi(void)
@@ -3023,10 +3077,16 @@ int main(void)
             CHECK(!strcmp(t, "Patch"), "test_voices_listed: lead voice 9 %s (Patch)", t);
             en_param_text(P_LVOICE, 10, t);
             CHECK(!strcmp(t, "Shaku"), "test_voices_listed: lead voice 10 %s (Shaku)", t);
-            CHECK(en_param_info(P_SVOICE)->hi == EN_SV_SHAM && en_param_info(P_S2VOICE)->hi == 19,   /* (SESH: the two grooves
+            en_param_text(P_LVOICE, 11, t);
+            CHECK(!strcmp(t, "Vibes") && en_param_info(P_LVOICE)->hi == 11, "test_voices_listed: lead voice 11 %s (Vibes, the last)", t);
+            CHECK(en_param_info(P_SVOICE)->hi == EN_SV_VIBE && en_param_info(P_S2VOICE)->hi == EN_S2_TUMB,   /* (SESH: the two grooves
                                                   * after Sequence 2's Patch; then the Darbuka and its two; the
                                                   * Dhol and its chaal) */
-                  "test_voices_listed: hi %d, %d (10, 19)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+                  "test_voices_listed: hi %d, %d (12, 20)", en_param_info(P_SVOICE)->hi, en_param_info(P_S2VOICE)->hi);
+            en_param_text(P_SVOICE, EN_SV_VIBE, t);
+            CHECK(!strcmp(t, "Vibes"), "test_voices_listed: seq voice %d %s (Vibes)", EN_SV_VIBE, t);
+            en_param_text(P_S2VOICE, EN_S2_TUMB, t);
+            CHECK(!strcmp(t, "Tumbao"), "test_voices_listed: seq2 voice %d %s (Tumbao)", EN_S2_TUMB, t);
             en_param_text(P_S2VOICE, EN_S2_DHOL, t);
             CHECK(!strcmp(t, "Dhol"), "test_voices_listed: seq2 voice %d %s (Dhol)", EN_S2_DHOL, t);
             en_param_text(P_S2VOICE, EN_S2_DHOL + 1, t);
@@ -3048,8 +3108,8 @@ int main(void)
                 CHECK(!strcmp(t, L[i]), "test_voices_listed: lead voice %d %s (%s)", 4 + i, t, L[i]);
             }
             en_param_text(P_LVOICE, 2, t);
-            CHECK(!strcmp(t, "Flute") && en_param_info(P_LVOICE)->hi == 10,
-                  "test_voices_listed: lead voice 2 %s (Flute, kept), hi %d (10)", t, en_param_info(P_LVOICE)->hi);
+            CHECK(!strcmp(t, "Flute") && en_param_info(P_LVOICE)->hi == 11,
+                  "test_voices_listed: lead voice 2 %s (Flute, kept), hi %d (11)", t, en_param_info(P_LVOICE)->hi);
         }
         en_param_text(P_CATT, 40, t);
         CHECK(!strcmp(t, "40"), "attack 40, unsigned: %s", t);
@@ -4326,10 +4386,10 @@ int main(void)
     {
         static float x[2 * 44100];
         static const int OCT[7] = {-1, -1, 0, 0, 1, 1, 1}, DEG[7] = {0, 4, 0, 4, 0, 4, 7};
-        static const int PC[6] = {1, 2, 4, 5, 6, 1}, PV[6] = {6, 5, 7, 7, 6, 10};
-        static const char *const VN[11] = {"", "", "Flute", "", "", "Chanter", "Fiddle", "Voice", "Slide",
-                                           "Patch", "Shaku"};
-        static const char *const PN[6] = {"Burren", "Aran", "Blasket", "Samhain", "Connemara", "Burren"};
+        static const int PC[7] = {1, 2, 4, 5, 6, 1, 1}, PV[7] = {6, 5, 7, 7, 6, 10, 11};
+        static const char *const VN[12] = {"", "", "Flute", "", "", "Chanter", "Fiddle", "Voice", "Slide",
+                                           "Patch", "Shaku", "Vibes"};
+        static const char *const PN[7] = {"Burren", "Aran", "Blasket", "Samhain", "Connemara", "Burren", "Burren"};
         double lv[7][6], a[2];
         int k, v, w, n, nt[7];
         for (k = 0; k < 7; k++)
@@ -4375,7 +4435,7 @@ int main(void)
                 CHECK(fabs(lv[k][w] - lv[k][0]) < 2.0, "test_lead_voices_level: note %d %s %.1f dB(A), the Flute %.1f",
                       nt[k], VN[w == 5 ? 10 : 4 + w], lv[k][w], lv[k][0]);
         }
-        for (k = 0; k < 6; k++) {
+        for (k = 0; k < 7; k++) {                /* (the Vibes here, by the line: a held note of theirs dies away) */
             for (v = 0; v < 2; v++) {            /* (iii) */
                 int16_t pp[P_NPARAMS];
                 uint16_t pl;
@@ -4689,6 +4749,7 @@ int main(void)
     test_darbuka_aksak();
     test_dhol();
     test_taiko();
+    test_tumbao();
     test_tumbi();
     test_kanun();
     test_algoza();
