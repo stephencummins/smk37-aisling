@@ -4824,6 +4824,10 @@ static void draw_knobs(void)
             }
         }
         knob_text(k, t);
+        if (k == K_JRP && text_w(&FONT_B, t) > 56) {     /* (1.13) a long name: small, and never off the edge */
+            const int32_t x = cx - text_w(&FONT_XS, t) / 2;
+            cv_text(x < 2 ? 2 : x, 50, &FONT_XS, t, hot ? K_ACC : K_TEXT);
+        } else
         text_c(cx, 50, &FONT_B, t + (t[0] == '+'), moff ? K_DIM : hot ? K_ACC : K_TEXT);   /* (the user: no plus, "1";
                                                   * the font's thin plus read as a minus; the reader still says it) */
     }

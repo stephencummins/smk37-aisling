@@ -28,6 +28,7 @@ pack of eight pieces, Addis. For the FM-1 and the SMK-37 Elite.
 ## Changed
 
 - Saved pieces and an installed pack stay as they are.
+- On the Set list page a long piece name under the first knob is drawn smaller, so it is no longer cut off at the left edge.
 
 ## Corrections welcome
 
@@ -37,7 +38,8 @@ go into the next version.
 
 ## Tried
 
-The release files were installed on 28 December 2026 on one FM-1 and one SMK-37 Elite, each with the Addis pack. Each played
+A build from earlier on 28 December 2026 was installed on one FM-1 and one SMK-37 Elite, each with the Addis pack. The release
+files differ from it only in the size of a long piece name on the Set list page, and have been tested in the simulator, not on an instrument. Each played
 one piece for about half a minute with no dropouts; on the Elite the processor touched 100% once. On the SMK-37, holding four
 or more effects while recording over USB can cause brief dropouts. The saved pieces came
 through both updates unchanged. Test builds the day before played all eight Addis pieces on the FM-1, for a few seconds each.
