@@ -833,7 +833,7 @@ clock from a Korg nanoKEY Fold, over a plain stereo cable. Type B hasn't been tr
   On the Bodhran the key chooses the stroke: the low keys open and deep, getting tighter, higher and brighter up the
   keys, so a run up them is a flourish; the top few keys tap the frame's edge and the very top one is a swish. From 1.11 a key held on the Bodhran or the Darbuka rolls, as a player's fingers do, until it is let go: two strokes a sixteenth (on the Darbuka the key's stroke and the other hand's lighter ka in turn), quietly under the music, swelling a little as it goes, starting after a sixteenth and a half held, so a tap is still one stroke. CC 93
   gives Sequence 2's drum its groove (as Bodh Reel, Bodh Jig, D. Düyek and D. Sofyan do on the knob): 0 to 31 none
-  (its pattern), 32 to 63 a jig's, 64 to 79 Düyek's, 80 to 95 Sofyan's, 96 to 107 the chaal, 108 to 111 the matsuri (1.12), 112 and up a reel's; the Tumbao has no number here, and is chosen with CC 90 (an AISLING before the
+  (its pattern), 32 to 63 a jig's, 64 to 79 Düyek's, 80 to 95 Sofyan's, 96 to 99 the tumbao, its bass with it (1.13; 1.11 and 1.12 play the chaal), 100 to 107 the chaal, 108 to 111 the matsuri (1.12), 112 and up a reel's (an AISLING before the
   Darbuka plays a reel for 64 and up; 1.10's for 96 and up, the chaal too); either drum plays any of them; not saved. The keys' hits have two voices of their own and
   never take one of the pattern's; a string (Harp, Bouzouki, Dulcimer) has no spare, so with six notes ringing a
   key's pluck cuts the quietest short, as the pattern's own next note would. From 1.9.1 the patterns take

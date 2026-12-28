@@ -1659,7 +1659,8 @@ static void evolve_turn(int e)                   /* (a step a detent; now and th
 #define CC_KEYS 91
 #define CC_CVOICE 92
 #define CC_GROOVE 93                             /* (SESH) the drum's groove on Sequence 2: 0-31 off, 32-63 a jig's, 64-79
-                                                  * Duyek's, 80-95 Sofyan's, (1.11) 96-111 the Dhol's chaal, 112 up a
+                                                  * Duyek's, 80-95 Sofyan's, (1.13) 96-99 the congas' tumbao, (1.11)
+                                                  * 100-107 the Dhol's chaal, (1.12) 108-111 the matsuri, 112 up a
                                                   * reel's (an older AISLING: 64 or 96 up a reel's, so the new ones fall
                                                   * back to it) */
 #define CC_TABLE 94                              /* (SESH) in, to a lead with faders: the musicians at its table (0: none).
@@ -1715,7 +1716,7 @@ static void cc_in(int n, int v)
         return;
     }
     if (n == CC_GROOVE) {
-        en_groove(v >= 112 ? 1 : v >= 108 ? 6 : v >= 96 ? 5 : v >= 80 ? 4 : v >= 64 ? 3 : v >= 32 ? 2 : 0);
+        en_groove(v >= 112 ? 1 : v >= 108 ? 6 : v >= 100 ? 5 : v >= 96 ? 7 : v >= 80 ? 4 : v >= 64 ? 3 : v >= 32 ? 2 : 0);
         return;
     }
     if (n == CC_TABLE) {

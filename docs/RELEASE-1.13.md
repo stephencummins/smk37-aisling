@@ -14,7 +14,7 @@ pack of eight pieces, Addis. For the FM-1 and the SMK-37 Elite.
   bowed, so notes ring on over each other, up to four at once on the Lead, with the slow sway of the motor. When both layers play it, the
   Sequence's steps back while the Lead has the tune.
 - **The Tumbao** (Sequence 2, after T. Matsuri): a pair of congas playing the pattern of that name, with a break at some phrases'
-  ends, and a plucked bass going round under them on the chord's root.
+  ends, and a plucked bass going round under them on the chord's root. Over MIDI, CC 93 at 96 to 99 asks for it.
 - **A xylophone on the screen** in place of the harp while the Tumbao plays: five wooden bars, one for each layer, that fill
   and jump as the layers play.
 - **Two Ethiopian scales** on the Key page: **Bati** (C E F G B) and **Anchihoye** (C Db F Gb A). Two others were here already
@@ -38,8 +38,8 @@ go into the next version.
 ## Tried
 
 The release files were installed on 28 December 2026 on one FM-1 and one SMK-37 Elite, each with the Addis pack. Each played
-one piece for about half a minute with no dropouts; on the Elite the processor touched 100% once. The saved pieces came
+one piece for about half a minute with no dropouts; on the Elite the processor touched 100% once. On the SMK-37, holding four
+or more effects while recording over USB can cause brief dropouts. The saved pieces came
 through both updates unchanged. Test builds the day before played all eight Addis pieces on the FM-1, for a few seconds each.
 The microphone works on the FM-1 through one USB sound card, with no crackles, tried on a test build of the same code; other
-sound cards have not been tried, and the delay on the voice has not been measured. The rest was tested in the simulator. A
-session of several instruments has not been tried with 1.13.
+sound cards have not been tried, and the delay on the voice has not been measured. The rest was tested in the simulator. A session (SESH) of two, an FM-1 and an SMK-37 Elite, each leading in turn, with the Irish pieces and with Addis: they start, stop, change tune and keep time together, with no dropouts. Three or more have not been tried with 1.13.

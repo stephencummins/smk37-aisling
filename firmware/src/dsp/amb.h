@@ -179,7 +179,8 @@ int en_voice_piece(int layer);                  /* (1.11) the piece's own voice 
  * register, a MIDI note as played; a note off does nothing (a pluck rings its own length). Not saved */
 void en_keys(int layer);
 void en_groove(int on);                         /* (SESH) Sequence 2's Bodhran plays a groove of its own, not its pattern:
-                                                  * 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's */
+                                                  * 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's, 5 the
+                                                  * chaal, 6 the matsuri, 7 the congas' tumbao, its bass with it */
 void en_bar(int kind);                          /* (a first step: never saved, no screen of its own) the bar: 0 sixteen
                                                   * sixteenths, as ever; 1 eighteen, nine eighths in threes (a slip
                                                   * jig's); 2 eighteen, in two, two, two and three (an aksak nine).

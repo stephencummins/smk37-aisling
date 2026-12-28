@@ -571,7 +571,7 @@ void en_follow(int root, int kind) { post(C_FOLLOW, kind, root); }
 void en_hands(int on) { post(C_HANDS, on != 0, 0); }
 void en_voice(int layer, int v) { post(C_VOICE, layer & 3, v < 0 ? -1 : v); }
 void en_keys(int layer) { post(C_KEYS, (unsigned)layer < 3u ? layer : 0, 0); }
-void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 6 ? 1 : on, 0); }
+void en_groove(int on) { post(C_GROOVE, on < 0 ? 0 : on > 7 ? 1 : on, 0); }
 void en_bar(int kind) { post(C_BAR, kind < 0 || kind > 2 ? 0 : kind, 0); }
 void en_perf(uint32_t f) { post(C_PERF, (int)(f & 0xFFu), 0); }
 void en_day(int p, int o) { post(C_DAY, p, o); }
@@ -2697,7 +2697,7 @@ static const char CG_BREAK[][17] = {
 #define CG_GROOVE_VEL 0.6f
 #define BR_GROOVE_VEL 0.2f                       /* (its level: its strokes ~10 dB under the Lead at their peaks, ~25 dB in all, on Connemara: gentle, under the tune) */
 static uint8_t br_groove, br_bar, br_trip, br_left;   /* (br_groove: 0 off, 1 a reel's, 2 a jig's, 3 Duyek's, 4 Sofyan's,
-                                                  * 5 the chaal, 6 the matsuri) */
+                                                  * 5 the chaal, 6 the matsuri, 7 the tumbao) */
 static char br_q[3];                             /* the strokes waiting after this sixteenth's, br_gap apart */
 static float br_gap;
 static uint32_t gr_rng = 0x2545F491u;
