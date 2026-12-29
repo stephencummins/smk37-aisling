@@ -342,6 +342,10 @@ def check(img, syms, dis, rt):
     bss = sym("_bss_end") - 0x01C08000
     pool = sym("_pool_end") - sym("_pool_start")
     notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}")
+    rambuf = sym("_rambuf_end")
+    notes.append(f"RAM beside the flash driver: {rambuf - 0x01C00000} B of {0x6000}")
+    if not 0x01C00000 < rambuf <= 0x01C06000:     # the debug area follows it
+        errors.append("RAMTEXT region overflow")
     if 96 * 1024 - bss < BOARD["ram_spare"]:     # the FM-1: no overflow; the SMK: >= 1.5 KiB spare (2 KiB until 1.8: RUN4's state)
         errors.append("RAM region overflow" if bss > 96 * 1024 else
                       f"RAM headroom {96 * 1024 - bss} B < {BOARD['ram_spare']} B")

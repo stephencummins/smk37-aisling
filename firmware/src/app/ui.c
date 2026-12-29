@@ -2883,7 +2883,7 @@ static void draw_header(void)
     if (h == ui.sig[0])
         return;
     ui.sig[0] = h;
-    cv_begin(240, HDR_H, K_BG);
+    cv_begin_wall(240, HDR_H, K_BG, 0, 0);
     if (msg) {
         /* (1.3) in the flash's uncial hand, in capitals, where it has the letters and the room; else as before */
         char u[2][24];
@@ -3450,6 +3450,55 @@ static void xylo_bar(int i, int32_t h, int32_t j, uint16_t dark, uint16_t lit, u
     cv_rect(x + 2, y0, XY_BW - 4, 1, pin);
     cv_rect(x + XY_BW / 2 - 1, y0 + n, 2, 2, K_BG), cv_rect(x + XY_BW / 2 - 1, y0 + len - n - 2, 2, 2, K_BG);
 }
+/* (1.13.1) a piece whose Sequence is the Koto or the Shamisen: the five layers on a koto stood on end, a long board of pale
+ * wood with its grain, dark ends; between the five, its other strings, fine. Each string stands on its own bridge (ji),
+ * the row of them stepping down the board. The Sequence's sixteen beads along its head, Sequence 2's studs along its
+ * foot. The harp's tables, filled for it (hp_ok 5) */
+#define KT_X0 13
+#define KT_X1 74
+static int32_t kt_arch(int32_t x) { const int32_t d = x - 43; return d * d / 240; }   /* its ends, bowed */
+static int kt_piece(void) { const int v = en_voice_piece(1); return v == EN_SV_KOTO || v == EN_SV_SHAM; }
+static void koto_init(void)
+{
+    int i;
+    for (i = 0; i < HARP_W; i++)
+        neck_y[i] = 9;                           /* (the strings from under the head) */
+    for (i = 0; i < BEAD_N; i++) {
+        bead_x[i] = stud_x[i] = (uint8_t)(14 + i * 58 / 15);
+        bead_y[i] = (uint8_t)(6 + kt_arch(bead_x[i]));
+        stud_y[i] = (uint8_t)(102 - kt_arch(stud_x[i]));
+    }
+    for (i = 0; i < 5; i++)
+        str_b[i] = 92;
+    hp_ok = 5;
+}
+static void koto_wood(int32_t dx, int32_t dy, int a)
+{
+    const uint16_t w0 = mix(K_BG, K_ACC, 10), wood = mix(K_BG, w0, a), hi = mix(K_BG, mix(w0, K_TEXT, 5), a),
+                   edge = mix(K_BG, mix(K_BG, K_ACC, 5), a), gilt = mix(K_BG, mix(w0, K_TEXT, 10), a),
+                   face = mix(K_BG, mix(K_BG, K_ACC, 3), a), grain = mix(K_BG, mix(K_BG, K_ACC, 4), a);
+    const int32_t ox = HARP_X + dx, oy = HARP_Y + dy;
+    int32_t x, k;
+    if (hp_ok != 5)
+        koto_init();
+    for (x = KT_X0 - 3; x <= KT_X1 + 2; x++) {                       /* the board: its face, a dark head and foot */
+        const int32_t t = 2 + kt_arch(x), b = 107 - kt_arch(x);
+        cv_rect(ox + x, oy + t, 1, b - t, (x * 5 & 15) < 4 ? grain : face);
+        cv_rect(ox + x, oy + t, 1, 9, wood), cv_rect(ox + x, oy + t, 1, 1, hi), cv_rect(ox + x, oy + t + 9, 1, 1, gilt);
+        cv_rect(ox + x, oy + b - 9, 1, 9, wood), cv_rect(ox + x, oy + b - 1, 1, 1, edge), cv_rect(ox + x, oy + b - 10, 1, 1, gilt);
+    }
+    k = 2 + kt_arch(KT_X0 - 3);
+    cv_rect(ox + KT_X0 - 3, oy + k, 2, 105 - 2 * (k - 2), wood), cv_rect(ox + KT_X1 + 1, oy + k, 2, 105 - 2 * (k - 2), edge);
+    for (k = 0; k < 4; k++)                                          /* its other strings, between the layers' */
+        cv_rect(ox + STR_X0 + 5 + k * 21 / 2, oy + 13, 1, 82, edge);
+}
+/* a string's bridge: a little ivory arch astride it, lower on the board the further right */
+static void koto_ji(int i)
+{
+    const int32_t x = HARP_X + str_x(i), y = HARP_Y + 58 + STR_SLOT[i] * 6;
+    const uint16_t c = mix(mix(K_BG, K_ACC, 10), K_TEXT, 12);
+    cv_rect(x - 2, y, 5, 2, c), cv_rect(x - 3, y + 2, 2, 3, c), cv_rect(x + 2, y + 2, 2, 3, c);
+}
 /* a string of it, still: dark its length, lit from the soundboard up as far as f (0..1), a pin at each end */
 static void harp_string(int32_t dx, int32_t dy, int i, float f, uint16_t dark, uint16_t lit, uint16_t pin)
 {
@@ -3481,6 +3530,8 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
         kanun_wood(0, 0, 16);
     else if (en_voice_piece(3) == EN_S2_TUMB)    /* (1.13) the tumbao's: a xylophone, its bars the strings */
         xylo_wood(0, 0, 16);
+    else if (kt_piece())                         /* (1.13.1) the Koto's and the Shamisen's: a koto */
+        koto_wood(0, 0, 16);
     else
         harp_wood(0, 0, 16);
     ph++;
@@ -3548,6 +3599,8 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
             amp[i] = amp[i] * 0.8f < 0.2f ? 0.0f : amp[i] * 0.8f;
             shaking = 1;
         }
+        if (hp_ok == 5)
+            koto_ji(i);
         {                                        /* its filter: a tick across it, up from its middle the brighter */
             const int32_t o = (int32_t)(fm_clampf(en_fo[i], -4.5f, 4.5f) * (float)len / 10.0f);
             cv_rect(x - 3 - (hp_ok == 4), y0 + len / 2 - o, hp_ok == 4 ? 9 : 7, 1, K_TEXT);
@@ -3767,7 +3820,7 @@ static void grid_band(int32_t oy)                 /* the whole screen, in two ba
     static const char *const GROUP[4] = {"ECHO", "FILTER", "SPACE", "MOVES"};   /* (BERLIN's) */
     const uint16_t GCOL[4] = {K_SEA, K_HEATHER, K_GORSE, K_BAININ};   /* (1.8) green, blue, orange, white */
     int r, c;
-    cv_begin(240, 120, K_BG);
+    cv_begin_wall(240, 120, K_BG, 0, (uint32_t)oy);
     text_c(120, 0 - oy, &FONT_US, "EFFECTS", K_ACC);
     if (ui.fx) {                                 /* (1.8) what's held, by name ("REPEAT + LOW") */
         char t[96], u[12];
@@ -3845,7 +3898,7 @@ static void ptrisk(int own)
     if (own) {
         if (at == ptr_at)
             return;
-        cv_begin(PTR_W, PTR_H, K_BG);
+        cv_begin_wall(PTR_W, PTR_H, K_BG, PTR_X, MAIN_Y + PTR_Y);
     }
     ptr_at = at;
     plait(ox + 2, ox + 18, oy + 8, mix(K_BG, K_EIRE, 7));
@@ -3862,7 +3915,7 @@ static void draw_pmap(void)
         return;
     }
     ui.sig[1] = 0x504D4150u;
-    cv_begin(240, MAIN_H, K_BG);
+    cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
     for (k = 0; k < PERF_N; k++) {
         const int blk = PKEY[k].g == PG_BLACK, n = blk ? b++ : w++, soon = PKEY[k].d == PK_SOON;
         const int32_t x = 2 + (n & 3) * 59, y = (blk ? 84 : 0) + (n >> 2) * 20;
@@ -3923,7 +3976,7 @@ static void pflash_band(uint32_t m, int32_t oy, int32_t hh, int fade)
     more = n > PF_MAX ? n - (PF_MAX - 1) : 0;
     if (more)
         n = PF_MAX;
-    cv_begin(240, (uint32_t)hh, K_BG);
+    cv_begin_wall(240, (uint32_t)hh, K_BG, 0, (uint32_t)oy);
     for (k = 0; k < PERF_N && j < n; k++) {
         int32_t y0, bh;
         uint16_t col, ink = mix(K_BG, K_PANEL, fade);
@@ -4247,7 +4300,7 @@ static void draw_oct(uint32_t now)
     c = mix(K_BG, c, f);
     for (f2 = -(r + 6); f2 <= r + 6; f2++) {     /* (a disc behind it, the middle hidden) */
         int32_t w = (int32_t)fm_sqrtf((float)((r + 6) * (r + 6) - f2 * f2));
-        cv_rect(CX - w, cy + f2, 2 * w + 1, 1, K_BG);
+        cv_clear(CX - w, cy + f2, 2 * w + 1, 1, K_BG);
     }
     arc_th(CX, cy, r, 5.0f, ui.oct_v, tr, c, K_BG, 0);
     if ((ui.mutes & LAYER_MUTE[l]) == LAYER_MUTE[l]) {
@@ -4258,7 +4311,7 @@ static void draw_oct(uint32_t now)
     }
     {
         int32_t w = text_w(&FONT_XS, LAYER_NAME[l]);
-        cv_round(CX - w / 2 - 4, cy + r - 2, w + 8, 14, 4, K_BG);
+        cv_clear(CX - w / 2 - 4, cy + r - 2, w + 8, 14, K_BG);
         text_c(CX, cy + r - 2, &FONT_XS, LAYER_NAME[l], c);
     }
 }
@@ -4412,7 +4465,7 @@ static void draw_main(void)
                      (uint32_t)(knob_get(k) + 1000) ^ (uint32_t)proj.light << 24);
             if (h != ui.sig[1]) {
                 ui.sig[1] = h;
-                cv_begin(240, MAIN_H, K_BG);
+                cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
                 draw_dial(k);
                 cv_blit(0, MAIN_Y);
             }
@@ -4426,7 +4479,7 @@ static void draw_main(void)
         h = hash(h, (uint32_t)oct_ring_on(now) | (uint32_t)flash_on(now) << 1);
         if (h != ui.sig[1] || oct_ring_on(now) || flash_on(now)) {
             ui.sig[1] = h;
-            cv_begin(240, MAIN_H, K_BG);
+            cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
             draw_pattern();
             draw_oct(now);
             draw_flash(now);
@@ -4441,7 +4494,7 @@ static void draw_main(void)
         h = hash(h, (uint32_t)flash_on(now) | (uint32_t)proj.light << 1 | (uint32_t)proj.par[P_ROOT] << 4 | proj.pool << 8);
         if (h != ui.sig[1] || flash_on(now)) {
             ui.sig[1] = h;
-            cv_begin(240, MAIN_H, K_BG);
+            cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
             draw_slots();
             draw_flash(now);
             cv_blit(0, MAIN_Y);
@@ -4455,7 +4508,7 @@ static void draw_main(void)
             h = hash(h, en_chord[i]);
         if (h != ui.sig[1] || flash_on(now)) {
             ui.sig[1] = h;
-            cv_begin(240, MAIN_H, K_BG);
+            cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
             draw_key();
             draw_flash(now);
             cv_blit(0, MAIN_Y);
@@ -4475,7 +4528,7 @@ static void draw_main(void)
                         (uint32_t)proj.par[P_TAPB] << 13 | (uint32_t)proj.par[P_TAPBT] << 21);
         if (h != ui.sig[1] || oct_ring_on(now) || card_on(now) || flash_on(now)) {
             ui.sig[1] = h;
-            cv_begin(240, MAIN_H, K_BG);
+            cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
             draw_steps(l, rp);
             draw_oct(now);
             draw_card(now);
@@ -4489,7 +4542,7 @@ static void draw_main(void)
                  (uint32_t)flash_on(now));
         if (h != ui.sig[1] || flash_on(now)) {
             ui.sig[1] = h;
-            cv_begin(240, MAIN_H, K_BG);
+            cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
             draw_setlist();
             draw_flash(now);
             cv_blit(0, MAIN_Y);
@@ -4515,7 +4568,7 @@ static void draw_main(void)
     h = hash(h, ui.view | (uint32_t)oct_ring_on(now) << 8 | (uint32_t)(en_voice_piece(3) >= EN_S2_DARB) << 9 |
                  (uint32_t)(en_voice_piece(3) >= EN_S2_DHOL) << 10 |
                  (uint32_t)(en_voice_piece(3) >= EN_S2_TAIKO) << 11 |
-                 (uint32_t)(en_voice_piece(3) == EN_S2_TUMB) << 12);   /* (1.11: the kanun, the dhol or the harp; the xylophone) */
+                 (uint32_t)(en_voice_piece(3) == EN_S2_TUMB) << 12 | (uint32_t)kt_piece() << 13);   /* (1.11: the kanun, the dhol or the harp; the xylophone) */
     if (parent_of(ui.view) >= 0) {               /* a sound or FM page: redrawn as its values move */
         for (i = 0; i < 4; i++)
             h = hash(h, (uint32_t)(proj.par[VIEW_KNOB[ui.view][i]] + 64));
@@ -4525,7 +4578,7 @@ static void draw_main(void)
     if (h == ui.sig[1] && !moving && !oct_ring_on(now) && !card_on(now) && !flash_on(now))
         return;
     ui.sig[1] = h;
-    cv_begin(240, MAIN_H, K_BG);
+    cv_begin_wall(240, MAIN_H, K_BG, 0, MAIN_Y);
     draw_stars();
     moving = (uint8_t)(draw_orbits() | en_playing);
     draw_ring();                                 /* (the chord's progress, round it: over the orbits, under its name) */
@@ -4560,12 +4613,12 @@ static void draw_main(void)
         else
             text_c(SCX, SCY - 6, &FONT_XS, nm, ch_c);
         if (en_following) {                      /* (SESH) a leader's chord: its own place in its Loop means nothing */
-            cv_round(SCX - 12, SCY + 14, 24, 11, 3, K_BG);
+            cv_clear(SCX - 12, SCY + 14, 24, 11, K_BG);
             text_c(SCX, SCY + 11, &FONT_XS, "SESH", K_DIM);
         } else if ((proj.par[P_PMODE] & EN_PLOOP) && en_prog_pos >= 0 && prog_count()) {   /* Loop: where it is ("2/4") */
             char t[8];
             t[0] = (char)('1' + en_prog_pos), t[1] = '/', t[2] = (char)('0' + prog_count()), t[3] = 0;
-            cv_round(SCX - 12, SCY + 14, 24, 11, 3, K_BG);     /* (1.4.1) clear of the orbits' dots: it is small */
+            cv_clear(SCX - 12, SCY + 14, 24, 11, K_BG);     /* (1.4.1) clear of the orbits' dots: it is small */
             text_c(SCX, SCY + 11, &FONT_XS, t, K_DIM);
         }
     }
@@ -4669,7 +4722,7 @@ static void draw_knobs(void)
     if (h == ui.sig[2])
         return;
     ui.sig[2] = h;
-    cv_begin(240, KNB_H, K_BG);
+    cv_begin_wall(240, KNB_H, K_BG, 0, KNB_Y);
     {   /* the rule; at its right end, where you are: the page, then the dots */
         char t[12];
         int k;
@@ -4705,7 +4758,7 @@ static void draw_knobs(void)
             char v[8];
             const int en = knob_get(K_ENERGY);
             knob_text(K_ENERGY, v);
-            cv_rect(0, 0, 240, 12, K_BG);
+            cv_clear(0, 0, 240, 12, K_BG);
             xt = cv_text(6, -1, &FONT_XS, "ENERGY", K_TEXT) + 5;
             xt = cv_text(xt, -1, &FONT_XS, v + (v[0] == '+'), K_ACC) + 6;
             cv_round(xt, 3, 50, 5, 2, K_LINE);
@@ -4719,7 +4772,7 @@ static void draw_knobs(void)
                                                                           * whole width */
             char hp[48];
             caps(hp, KNOB_HELP[ui.view][ui.touched], sizeof hp);
-            cv_rect(0, 0, 240, 12, K_BG);
+            cv_clear(0, 0, 240, 12, K_BG);
             xt = cv_text(6, -1, &FONT_XS, hp, K_TEXT) + 5;
             if (xt < 234)
                 plait(xt, 234, 5, K_LINE);
@@ -5463,6 +5516,7 @@ static int sleep_input(void)
     return 1;
 }
 
+static void wall_sync(void);
 static void pal_sync(void)
 {
     const uint16_t *want = KPAL[screen_light()];
@@ -5470,6 +5524,72 @@ static void pal_sync(void)
         kpal = want;
         memset(ui.sig, 0, sizeof ui.sig);        /* every band drawn again */
     }
+    wall_sync();
+}
+/* (1.13.1) the wall's squares and colours: grown from the piece's name, coloured by its pack, faint enough to read over */
+static const struct { const char *pack; uint32_t c[4]; } WALLS[] = {
+    {"", {0x7a5aa8, 0x3f8a5a, 0xa884c8, 0x6fae7c}},                    /* the eight: heather and green */
+    {"Addis", {0x2e9a4a, 0xe8b830, 0xd23a2e, 0xe8b830}},
+    {"Bosphorus", {0x1fa8a0, 0x2a5fb0, 0x60c8c0, 0x3a88d0}},
+    {"Engawa", {0x4a5ab0, 0xe8487e, 0x5a6ac0, 0xf0689a}},
+    {"Mela", {0xf0a020, 0xe0408a, 0xf06a28, 0xc03a9a}},
+    {"Still Air", {0x8ac8e8, 0xb8e0f0, 0x6aa0d0, 0xa0b8e0}},
+    {"Wind Chimes", {0xb8703a, 0x4aa088, 0xd08a50, 0x78b8a0}},
+    {"Saints & Sinners", {0x7a3ab0, 0xa02848, 0x3a50b0, 0xc08a30}},
+};
+static uint8_t wall_pct[2] = {22, 22};           /* dark, light: how much of the colour, in 100 */
+static uint32_t wall_fnv(uint32_t h, const char *s)
+{
+    for (; *s; s++)
+        h = (h ^ (uint8_t)*s) * 0x01000193u;
+    return h;
+}
+static void wall_sync(void)
+{
+    static const uint8_t RULES[13] = {30, 45, 73, 86, 89, 105, 110, 124, 135, 137, 149, 150, 193}, SHADE[4] = {70, 85, 100, 85};
+    static uint32_t was;
+    const char *pk = bank ? pack_title() : "";
+    const uint32_t light = screen_light() ? 1u : 0u, ps = wall_fnv(0x811c9dc5u, pk);
+    uint32_t seed = wall_fnv(ps, piece_name(proj.piece)), key = (seed ^ light) | 1u << 31, c[4], i, x, y, lit, tries;
+    if (key == was)
+        return;
+    was = key;
+#ifdef EN_HOST
+    if (getenv("AMB_WALL"))
+        wall_pct[0] = wall_pct[1] = (uint8_t)atoi(getenv("AMB_WALL"));
+#endif
+    for (tries = 0; tries < 32u; tries++) {      /* (some seeds die out or fill up: the next that leaves a picture) */
+        const uint32_t rule = RULES[(seed >> 16) % 13u];
+        wall_row[0] = (uint16_t)seed;
+        for (lit = 0, y = 0; y < 16u; y++)
+            for (x = 0; x < 16u; x++) {
+                if (y) {
+                    const uint32_t p = wall_row[y - 1];
+                    const uint32_t n = (p >> ((x + 15u) & 15u) & 1u) << 2 | (p >> x & 1u) << 1 | (p >> ((x + 1u) & 15u) & 1u);
+                    if (!x)
+                        wall_row[y] = 0;
+                    wall_row[y] |= (uint16_t)((rule >> n & 1u) << x);
+                }
+                lit += wall_row[y] >> x & 1u;
+            }
+        if (lit >= 70u && lit <= 170u)
+            break;
+        seed = (seed ^ seed >> 15) * 0x01000193u + 0x9E3779B9u;
+    }
+    for (i = 0; i < 4u; i++)                     /* a pack the list doesn't know: colours out of its name */
+        c[i] = ((ps >> i * 3u) * 0x9E3779B1u >> 8 & 0x7F7F7Fu) + 0x404040u;
+    for (x = 0; x < sizeof WALLS / sizeof WALLS[0]; x++)
+        if (str_begins(WALLS[x].pack, pk) && str_begins(pk, WALLS[x].pack))   /* (no strcmp here) */
+            for (i = 0; i < 4u; i++)
+                c[i] = WALLS[x].c[i];
+    for (x = 0; x < 16u; x++) {
+        const uint32_t bg = K_BG, k = c[x >> 2], a = wall_pct[light] * SHADE[x & 3u], z = 10000u - a;
+        const uint32_t r = ((bg >> 11) * 255u / 31u * z + (k >> 16) * a) / 10000u,
+                       g = ((bg >> 5 & 63u) * 255u / 63u * z + (k >> 8 & 255u) * a) / 10000u,
+                       b = ((bg & 31u) * 255u / 31u * z + (k & 255u) * a) / 10000u;
+        wall_col[x] = swap16(RGB(r, g, b));
+    }
+    memset(ui.sig, 0, sizeof ui.sig);            /* every band drawn again */
 }
 /* (1.8) the idle quilt: on the Aisling page, after 10 s with nothing touched, the whole screen turns into patchwork, 8 x 8
  * blocks: (1.8.1) Celtic ones (a knot's crossing, a ringed cross) among traditional pieces (half-square
