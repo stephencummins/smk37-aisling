@@ -163,9 +163,9 @@ p.small { color: var(--brand-muted); font-size: 12.5px; }
 LANDING = """<!doctype html>
 <html lang="en">
 <head>
-__HEAD_COMMON__<title>AISLING · Irish ambient for the SMK-37 Elite</title>
-<meta name="description" content="AISLING, the generative Irish ambient instrument for the M-VAVE FM-1, ported to the M-VAVE SMK-37 Elite: the same engine and pieces on a 37-key keyboard. It runs on an Elite; a download follows.">
-<meta property="og:title" content="AISLING · Irish ambient for the SMK-37 Elite">
+__HEAD_COMMON__<title>AISLING · generative ambient for the SMK-37 Elite</title>
+<meta name="description" content="AISLING, the generative ambient instrument for the M-VAVE FM-1 that starts in Ireland, ported to the M-VAVE SMK-37 Elite: the same engine and pieces on a 37-key keyboard. It runs on an Elite; a download follows.">
+<meta property="og:title" content="AISLING · generative ambient for the SMK-37 Elite">
 <meta property="og:description" content="The FM-1's AISLING, ported to the M-VAVE SMK-37 Elite. It runs on an Elite; a download follows.">
 <meta property="og:url" content="__SITE__">
 <style>
@@ -204,7 +204,7 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <!--AISLING-BAR-->
 <main class="bench">
 <div class="strip">
-<p class="lab"><b>aisling</b> · Irish ambient for the M-VAVE SMK-37 Elite</p>
+<p class="lab"><b>aisling</b> · generative ambient for the M-VAVE SMK-37 Elite</p>
 <p class="lab">v1.13 · __BY__</p>
 </div>
 
@@ -214,7 +214,7 @@ ol.stages b.lead { font-weight: 600; color: var(--brand-ink); }
 <h1>Aisling <span>SMK-37</span></h1>
 <p class="mg-gloss">For the SMK-37 Elite only (not the SMK-37 Pro), on M-VAVE's firmware V016.</p>
 </div>
-<p class="mg-deck">The FM-1's Irish ambient on a 37-key keyboard: the same engine, the same eight pieces, with pads for the effects and faders for the mix.</p>
+<p class="mg-deck">The FM-1's AISLING on a 37-key keyboard: the same engine, the same eight pieces, with pads for the effects and faders for the mix.</p>
 </div>
 <div class="mg-pic px"><img src="img/card-smk37.png" width="240" height="240" alt="A gold 8-bit harp on green, with 37 beside it"></div>
 </div>
