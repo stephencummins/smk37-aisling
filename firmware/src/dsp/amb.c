@@ -15,7 +15,7 @@
 #ifdef EN_HOST
 #define EN_RAMBUF
 #else
-#define EN_RAMBUF __attribute__((section(".rambuf")))   /* (1.14) the RAM left after the flash driver's code: cleared by its owner, not at start-up */
+#define EN_RAMBUF __attribute__((section(".rambuf")))   /* (1.13.1) the RAM left after the flash driver's code: cleared by its owner, not at start-up */
 #endif
 #define BARRIER() __asm__ volatile("" ::: "memory")
 
@@ -5502,7 +5502,7 @@ static inline void echoes(float in, float *el, float *er)
  * Dub hold stops the line too: the grains keep scattering over what it holds. */
 #define CL_LEN 8192
 #define CL_NG 6
-static int16_t cl_buf[CL_LEN] EN_RAMBUF;        /* (1.14: beside the flash driver's code; cleared in the engine's init) */
+static int16_t cl_buf[CL_LEN] EN_RAMBUF;        /* (1.13.1: beside the flash driver's code; cleared in the engine's init) */
 static int cl_w, cl_ph, cl_live;
 static int32_t cl_next;
 static float cl_acc, cl_fb, cl_pl, cl_pr, cl_cl, cl_cr, cl_dens, pl_back;

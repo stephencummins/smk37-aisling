@@ -66,7 +66,7 @@ static void cv_open(uint32_t w, uint32_t h)
     cv_oy = cv_y0 = 0;
     cv_y1 = (int32_t)h;
 }
-static int32_t cv_wx = -1, cv_wy;                /* (1.14) where this canvas goes on the wall; -1: a plain one */
+static int32_t cv_wx = -1, cv_wy;                /* (1.13.1) where this canvas goes on the wall; -1: a plain one */
 static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
 {
     uint32_t i, n;
@@ -77,7 +77,7 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
         cv_px[i] = swap16(bg);
 }
 
-/* (1.14) the wall: the site's bit-art (web/brand/wall.js) behind the pages, 16 x 16 squares of 15 pixels. ui.c's
+/* (1.13.1) the wall: the site's bit-art (web/brand/wall.js) behind the pages, 16 x 16 squares of 15 pixels. ui.c's
  * wall_sync grows it and picks its colours; painted here in the one pass that clears the canvas. */
 #define WALL_PX 15u
 static uint16_t wall_row[16], wall_col[16];      /* bit x: square x lit; a column's colour, byte-swapped */

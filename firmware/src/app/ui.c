@@ -3450,7 +3450,7 @@ static void xylo_bar(int i, int32_t h, int32_t j, uint16_t dark, uint16_t lit, u
     cv_rect(x + 2, y0, XY_BW - 4, 1, pin);
     cv_rect(x + XY_BW / 2 - 1, y0 + n, 2, 2, K_BG), cv_rect(x + XY_BW / 2 - 1, y0 + len - n - 2, 2, 2, K_BG);
 }
-/* (1.14) a piece whose Sequence is the Koto or the Shamisen: the five layers on a koto stood on end, a long board of pale
+/* (1.13.1) a piece whose Sequence is the Koto or the Shamisen: the five layers on a koto stood on end, a long board of pale
  * wood with its grain, dark ends; between the five, its other strings, fine. Each string stands on its own bridge (ji),
  * the row of them stepping down the board. The Sequence's sixteen beads along its head, Sequence 2's studs along its
  * foot. The harp's tables, filled for it (hp_ok 5) */
@@ -3530,7 +3530,7 @@ static int draw_meters(void)                     /* 1: a string trembles (draw a
         kanun_wood(0, 0, 16);
     else if (en_voice_piece(3) == EN_S2_TUMB)    /* (1.13) the tumbao's: a xylophone, its bars the strings */
         xylo_wood(0, 0, 16);
-    else if (kt_piece())                         /* (1.14) the Koto's and the Shamisen's: a koto */
+    else if (kt_piece())                         /* (1.13.1) the Koto's and the Shamisen's: a koto */
         koto_wood(0, 0, 16);
     else
         harp_wood(0, 0, 16);
@@ -5526,7 +5526,7 @@ static void pal_sync(void)
     }
     wall_sync();
 }
-/* (1.14) the wall's squares and colours: grown from the piece's name, coloured by its pack, faint enough to read over */
+/* (1.13.1) the wall's squares and colours: grown from the piece's name, coloured by its pack, faint enough to read over */
 static const struct { const char *pack; uint32_t c[4]; } WALLS[] = {
     {"", {0x7a5aa8, 0x3f8a5a, 0xa884c8, 0x6fae7c}},                    /* the eight: heather and green */
     {"Addis", {0x2e9a4a, 0xe8b830, 0xd23a2e, 0xe8b830}},

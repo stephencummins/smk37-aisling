@@ -2,7 +2,7 @@
 
 <img src="docs/card-smk37.png" width="240" height="240" alt="AISLING on the SMK-37: a gold 8-bit harp on green, with 37">
 
-**[Download 1.13](https://github.com/stephencummins/smk37-aisling/releases/latest)** ·
+**[Download 1.13.1](https://github.com/stephencummins/smk37-aisling/releases/latest)** ·
 **[Installing](docs/SMK37.md#11-installing-and-going-back)** ·
 **[Controls](https://aisling.stephen8n.com/smk37/controls/)** ·
 **[Manual](https://aisling.stephen8n.com/smk37/manual/)** ·
@@ -15,14 +15,14 @@ By CU_STE · [www.stephen8n.com](https://www.stephen8n.com)
 
 [AISLING](https://github.com/stephencummins/fm1-aisling) is a generative ambient instrument made for the M-VAVE
 FM-1. It starts in Ireland, with harps in a jig's threes over a held drone, a flute far back in the reverb, and surf,
-wind or rain behind; its sound packs travel on to Istanbul, Punjab, Japan and Addis Ababa. Eight pieces play themselves from the moment it's switched on, and never end. The SMK-37 Elite has the FM-1's chip, so this
+wind or rain behind; its sound packs travel on to Istanbul, the Punjab, Tokyo and Addis Ababa. Eight pieces play themselves from the moment it's switched on, and never end. The SMK-37 Elite has the FM-1's chip, so this
 is the same code on a 37-key keyboard: the same engine, pieces, pages and screen, saved the same way. Its buttons and
 knobs take the FM-1's jobs, its middle 27 keys (F3 to G5) are the FM-1's, its 16 pads are PERFORM's effects while
 held, and its 4 faders set the mix.
 
 It is for the **SMK-37 Elite** only: not the SMK-37 Pro, and not the MKE-P37.
 
-**Status: 1.13.** It is the FM-1's 1.13 on the Elite: music from Addis Ababa beside the Irish, Turkish, Punjabi and Japanese, with the Vibes (a vibraphone, on the Lead and on the Sequence), the Tumbao (Sequence 2's congas, with a bass under them and a xylophone on the screen), two Ethiopian five-note scales, Bati and Anchihoye, and the Addis pack of eight pieces, which needs 1.13; and gnomes in the quilt ([the notes](docs/RELEASE-1.13.md)). A test build of it was installed on one Elite with the Addis pack on 27 December 2026, with its own saved pieces checked before and after, and played one piece for half a minute with no dropouts. Its identity is `SMK-37 Elite_3531130`. Under it is 1.12, the FM-1's 1.12 on the Elite: Japanese music beside the Irish, Turkish and Punjabi, with the Koto and the Shamisen (the Sequence's voices), the Taiko (Sequence 2's festival drum, with its matsuri beat), two five-note scales, Miyako and Hirajoshi, and the Engawa pack of eight pieces, which needs 1.12 ([the notes](docs/RELEASE-1.12.md)). A test build of it was installed on one Elite with the Engawa pack on 23 December 2026, and played with no dropouts. Under it is 1.11.1: 1.11 with the kanun's tremolo under a held key and a hand on a Sequence in front of its pattern ([the notes](docs/RELEASE-1.11.1.md)). 1.11 is the FM-1's 1.11 on the Elite: three traditions, AISLING's Irish music now with Turkish and Punjabi. Turkish music, with the Darbuka (Sequence 2's goblet drum, its Düyek and Sofyan grooves, and a kanun on the screen in the harp's place), four Turkish modes (Hicaz, the harmonic minor, and Rast and Uşşak tuned as the makams are), a bar of nine and just intonation on a new Bar & Just page (HOME a third time), rolls on a held drum key, ş and ü on the screen, and the Bosphorus pack of eight pieces, which needs 1.11. Punjabi music, with the Dhol (Sequence 2's barrel drum, playing bhangra's swung chaal, and a dhol on the screen), the Tumbi (a bright one-string voice for the Sequence, picking its notes three times), Lead in 0 (the tune from the first bar), and the Mela pack of eight pieces, which needs 1.11; it was made by an outsider to the music, and corrections are very welcome. Saved pieces from 1.10 come forward as they were. Thanks to the Turkish musicians and listeners who checked it: kingstannis, and hrs and their musician friend. Under it is 1.10. 1.10 is 1.9.1 with the Elite as a session's mixer: when it leads at SESH its four faders are the other musicians' volumes and K1 is its own, each one a pint on the page; and the quilt comes up after twenty seconds untouched, where it was ten. It was installed on one Elite on 18 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_3531100`. Under it is 1.9.1, the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_353191`. Under it is 1.9: SESH, devices that play together as a session band from [the SESH page](https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
+**Status: 1.13.1.** It is 1.13 with a new look: the website's squares behind the pages, and a koto on the screen in the pieces that play one ([the notes](docs/RELEASE-1.13.1.md)). 1.13 is the FM-1's 1.13 on the Elite: music from Addis Ababa beside the Irish, Turkish, Punjabi and Japanese, with the Vibes (a vibraphone, on the Lead and on the Sequence), the Tumbao (Sequence 2's congas, with a bass under them and a xylophone on the screen), two Ethiopian five-note scales, Bati and Anchihoye, and the Addis pack of eight pieces, which needs 1.13; and gnomes in the quilt ([the notes](docs/RELEASE-1.13.md)). A test build of it was installed on one Elite with the Addis pack on 27 December 2026, with its own saved pieces checked before and after, and played one piece for half a minute with no dropouts. Its identity is `SMK-37 Elite_3531131`. Under it is 1.12, the FM-1's 1.12 on the Elite: Japanese music beside the Irish, Turkish and Punjabi, with the Koto and the Shamisen (the Sequence's voices), the Taiko (Sequence 2's festival drum, with its matsuri beat), two five-note scales, Miyako and Hirajoshi, and the Engawa pack of eight pieces, which needs 1.12 ([the notes](docs/RELEASE-1.12.md)). A test build of it was installed on one Elite with the Engawa pack on 23 December 2026, and played with no dropouts. Under it is 1.11.1: 1.11 with the kanun's tremolo under a held key and a hand on a Sequence in front of its pattern ([the notes](docs/RELEASE-1.11.1.md)). 1.11 is the FM-1's 1.11 on the Elite: three traditions, AISLING's Irish music now with Turkish and Punjabi. Turkish music, with the Darbuka (Sequence 2's goblet drum, its Düyek and Sofyan grooves, and a kanun on the screen in the harp's place), four Turkish modes (Hicaz, the harmonic minor, and Rast and Uşşak tuned as the makams are), a bar of nine and just intonation on a new Bar & Just page (HOME a third time), rolls on a held drum key, ş and ü on the screen, and the Bosphorus pack of eight pieces, which needs 1.11. Punjabi music, with the Dhol (Sequence 2's barrel drum, playing bhangra's swung chaal, and a dhol on the screen), the Tumbi (a bright one-string voice for the Sequence, picking its notes three times), Lead in 0 (the tune from the first bar), and the Mela pack of eight pieces, which needs 1.11; it was made by an outsider to the music, and corrections are very welcome. Saved pieces from 1.10 come forward as they were. Thanks to the Turkish musicians and listeners who checked it: kingstannis, and hrs and their musician friend. Under it is 1.10. 1.10 is 1.9.1 with the Elite as a session's mixer: when it leads at SESH its four faders are the other musicians' volumes and K1 is its own, each one a pint on the page; and the quilt comes up after twenty seconds untouched, where it was ten. It was installed on one Elite on 18 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_3531100`. Under it is 1.9.1, the FM-1's 1.9.1 on the Elite: a wind chime (the Atmosphere's Chimes, and the Wind Chimes sound pack, which needs 1.9.1); a Bouzouki that plays a triplet on the beat while a key is held at a session; and harp notes on the keys that ring on under the patterns. It was installed on one Elite on 12 December 2026, from a computer, with its saved pieces checked before and after. Its identity is `SMK-37 Elite_353191`. Under it is 1.9: SESH, devices that play together as a session band from [the SESH page](https://sesh.stephen8n.com/), one leading and the others following its chords and beat as their own instruments (the Elite can take any seat); the bodhrán's groove, a reel's or a jig's (Sequence 2's Bodh Reel and Bodh Jig); and a softer Fiddle. It was installed on one Elite on 10 December 2026, from a computer, with its saved pieces checked before and after, and played in a session with two FM-1s on 11 December: following, and leading them. Under that is 1.8.2:
 
 1.8.2 is the FM-1's 1.8.2 look on the Elite's screen: the main screen drawn around a harp whose five strings are the layers' meters, torcs for the knobs, a triskele before every page's name, purple for Sequence 2 and a more Celtic quilt. Only the look changed. It was installed on one Elite on 7 December 2026, from a computer: it started, reported its identity, and its screens were looked at. Its identity was `SMK-37 Elite_353182`. Under it is 1.8.1:
 
@@ -38,9 +38,9 @@ AISLING's web installer hasn't been tried on an Elite yet, so install from a com
 
 1. **First, a backup of the whole flash** ([section 11](docs/SMK37.md#11-installing-and-going-back)). It holds that
    unit's velocity calibration and its stock presets, and nothing else can bring those back.
-2. `python3 tools/fm1_install.py aisling-smk37-elite-1.13.fwsc --port "SMK-37 Elite"`, with the package from the
-   [release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.13). Its identity is
-   `SMK-37 Elite_3531130`; the installers refuse a package made for the other model.
+2. `python3 tools/fm1_install.py aisling-smk37-elite-1.13.1.fwsc --port "SMK-37 Elite"`, with the package from the
+   [release](https://github.com/stephencummins/smk37-aisling/releases/tag/v1.13.1). Its identity is
+   `SMK-37 Elite_3531131`; the installers refuse a package made for the other model.
 
 **Going back:** the same command with M-VAVE's own `SMK-37 Elite_016.fwsc`. The Elite then runs V016 again.
 
@@ -72,7 +72,7 @@ By CU_STE · [www.stephen8n.com](https://www.stephen8n.com)
 
 AISLING turns the M-VAVE FM-1 into a generative ambient instrument. It starts in Ireland, with harps over a held
 drone, and a flute, a fiddle or a voice leading, in the old modes, with the weather of the west coast behind them; its
-sound packs travel on to Istanbul, Punjab, Japan and Addis Ababa. It plays
+sound packs travel on to Istanbul, the Punjab, Tokyo and Addis Ababa. It plays
 itself from the moment it's switched on, and it never ends. You can play with it: the white keys give you the Lead,
 always in the piece's scale, and it answers you. (AISLING is said ASH-ling. It's Irish for a dream or a vision, and a pun on *AI Synth Link*;
 [Saying the names](docs/MANUAL.md#saying-the-names) has the rest.)
@@ -96,7 +96,7 @@ remembers and answers) and changes what it plays:
   **Fras** (FRASS, a burst of rain);
 - a harp on the main screen and the launch screen, its strings the layers' meters, and a green triskele before each page's name.
 
-**Status: 1.13** (a vibraphone, congas, the Addis pack and gnomes in the quilt: [the notes](docs/RELEASE-1.13.md); see [the releases](https://github.com/stephencummins/fm1-aisling/releases)).
+**Status: 1.13.1** (1.13 with squares behind the pages and a koto on the screen: [the notes](docs/RELEASE-1.13.1.md). 1.13 brought a vibraphone, congas, the Addis pack and gnomes in the quilt: [the notes](docs/RELEASE-1.13.md); see [the releases](https://github.com/stephencummins/fm1-aisling/releases)).
 It runs on the FM-1, installed from the [web installer](https://aisling.stephen8n.com/install/), and
 in the [browser emulator](https://aisling.stephen8n.com/emu/), from the same code.
 
@@ -127,6 +127,15 @@ tried. The [manual](docs/MANUAL.md#11-midi) has the details.
 AMB-1. It doesn't read what they saved (it starts with its own eight recipes), and its first save, a few seconds
 after you change something, replaces theirs; they ignore AISLING's in the same way and replace it when they save.
 Installing another firmware may lose what AISLING saved. AISLING uses no samples.
+
+## What's new in 1.13.1
+
+**A new look: the website's squares behind the pages, and a koto on the screen.**
+
+- **Squares behind the pages.** The patchwork from AISLING's website, faint behind the screen's pages. Each pack has its own colours, and every piece lays its squares out differently.
+- **A koto on the screen.** It takes the harp's place in a piece whose Sequence is the Koto or the Shamisen: all eight of the Engawa pack.
+
+Nothing in the sound has changed. Your saved pieces and your pack stay. [The notes](docs/RELEASE-1.13.1.md).
 
 ## What's new in 1.13
 
